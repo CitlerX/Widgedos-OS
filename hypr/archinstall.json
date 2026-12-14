@@ -42,6 +42,7 @@
   },
   "packages": [
     "widgdows-shell",
+    "widgdows-hyprbars",
     "firefox",
     "code",
     "spotify-launcher",

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Builds the window title bars (hyprbars) for the Hyprland you have now, when a system update
+# brought a newer Hyprland than the one Widgdows OS shipped with. Runs by itself after logging in.
+set -e
+HV=$(hyprctl version -j 2>/dev/null | sed -n 's/.*"tag": *"v\{0,1\}\([0-9.]*\).*/\1/p' | head -n1)
+[ -n "$HV" ] || HV=$(pacman -Q hyprland | awk '{print $2}' | cut -d- -f1)
+OUT="$HOME/.local/share/widgdows/hyprbars/$HV"
+[ -f "/usr/lib/widgdows/hyprbars/$HV/hyprbars.so" ] || [ -f "$OUT/hyprbars.so" ] && exit 0
+command -v make >/dev/null && command -v git >/dev/null || exit 0
+notify-send -a "Widgdows" "Updating window buttons" "Hyprland was updated, so the title bars are being rebuilt. This takes a minute." || true
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+git clone -q --filter=blob:none https://github.com/hyprwm/hyprland-plugins "$T/hp"
+cd "$T/hp"
+PIN=$(grep "# $HV\$" hyprpm.toml | sed -n 's/.*", "\([0-9a-f]\{40\}\)".*/\1/p' | head -n1)
+[ -n "$PIN" ] && git checkout -q "$PIN"
+make -C hyprbars all >/dev/null
+mkdir -p "$OUT" && cp hyprbars/hyprbars.so "$OUT/"
+hyprctl reload >/dev/null
+notify-send -a "Widgdows" "Window buttons are back" "Log out and in once if a window still has no title bar." || true

@@ -19,7 +19,20 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "widgdows-island"
-    mask: Region { item: island }
+    mask: Region { item: island; Region { item: Prefs.notch ? edge : null } }
+
+    // Notch: push the pointer against the top of the screen and the island docks there as a notch
+    // (on top of the menu bar and every app); move away and it floats again
+    readonly property bool notched: Prefs.notch && (edgeHover.hovered || (stay.running || hov.hovered) && wasNotched)
+    property bool wasNotched: false
+    onNotchedChanged: { if (notched) wasNotched = true; else wasNotched = false }
+    Timer { id: stay; interval: 700 }
+    Item {
+        id: edge
+        anchors.top: parent.top; anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width; height: 3
+        HoverHandler { id: edgeHover; onHoveredChanged: if (!hovered) stay.restart() }
+    }
 
     // short visits: a notification or headphones that just connected
     property var visit: null          // { kind: "note"|"phones", ... }
@@ -55,10 +68,10 @@ PanelWindow {
         case "open": return Qt.size(480, Timers.list.length ? 250 : 206);
         case "note": return Qt.size(430, 78);
         case "phones": return Qt.size(330, 60);
-        case "both": return Qt.size(330, 38);
-        case "music": return Qt.size(290, 38);
+        case "both": return Qt.size(400, 38);
+        case "music": return Qt.size(360, 38);
         case "timer": return Qt.size(220, 38);
-        default: return Prefs.mac ? Qt.size(hov.hovered ? 220 : 200, 32) : Qt.size(hov.hovered ? 210 : 180, 34);
+        default: return win.notched ? Qt.size(230, 34) : Qt.size(hov.hovered ? 210 : 180, 34);
         }
     }
 
@@ -66,12 +79,13 @@ PanelWindow {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
         // in the macOS layout it hangs from the top of the screen like a notch
-        y: Prefs.mac ? 0 : 8 * win.s
+        y: win.notched ? 0 : 8 * win.s
+        Behavior on y { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }
         width: win.want.width * win.s
-        height: Math.max(win.want.height, Prefs.mac ? 32 : 0) * win.s
+        height: (win.want.height + (win.notched ? 4 : 0)) * win.s
         radius: Math.min(height / 2, 36 * win.s)
-        topLeftRadius: Prefs.mac ? 0 : radius
-        topRightRadius: Prefs.mac ? 0 : radius
+        topLeftRadius: win.notched ? 0 : radius
+        topRightRadius: win.notched ? 0 : radius
         color: "black"
         clip: true
         Behavior on width { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }
@@ -87,59 +101,63 @@ PanelWindow {
         // idle: the time
         SystemClock { id: clk; precision: SystemClock.Minutes }
         Text {
-            visible: opacity > 0; opacity: win.mode === "idle" && !Prefs.mac ? 1 : 0
+            visible: opacity > 0; opacity: win.mode === "idle" ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 180 } }
             anchors.centerIn: parent
             text: Qt.formatTime(clk.date, Prefs.clock24 ? "HH:mm" : "h:mm") + "   " + Qt.formatDate(clk.date, "ddd d")
             color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold
         }
 
-        // compact: music on the left, equaliser or timer on the right
+        // compact: equaliser, the song (title, then artist), a divider and the time (and a running timer)
         Item {
-            anchors.fill: parent; anchors.leftMargin: 8 * win.s; anchors.rightMargin: 14 * win.s
+            anchors.fill: parent; anchors.leftMargin: 16 * win.s; anchors.rightMargin: 16 * win.s
             visible: opacity > 0; opacity: ["music", "timer", "both"].indexOf(win.mode) >= 0 ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 180 } }
-            ClippingRectangle {
+            Row {   // equaliser
+                id: eq
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2.5 * win.s; height: 16 * win.s
+                visible: win.mode !== "timer"
+                Repeater {
+                    model: 4
+                    Rectangle {
+                        required property int index
+                        width: 3 * win.s; radius: 1.5 * win.s; color: "white"
+                        anchors.bottom: parent.bottom
+                        height: (Player.playing ? 6 : 4 + index * 2) * win.s
+                        SequentialAnimation on height {
+                            running: Player.playing; loops: Animation.Infinite
+                            NumberAnimation { to: (9 + index * 2.5) * win.s; duration: 260 + index * 70; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 4 * win.s; duration: 300 + index * 50; easing.type: Easing.InOutSine }
+                        }
+                    }
+                }
+            }
+            Glyph { visible: win.mode === "timer"; anchors.verticalCenter: parent.verticalCenter; name: "timer"; color: "#ff9f0a"; font.pixelSize: 18 * win.s }
+            Row {
                 visible: win.mode !== "timer"
                 anchors.verticalCenter: parent.verticalCenter
-                width: 26 * win.s; height: width; radius: 7 * win.s; color: "#333"
-                Image { anchors.fill: parent; source: Player.art; fillMode: Image.PreserveAspectCrop; sourceSize.width: 64 }
-            }
-            Row {
-                visible: win.mode === "timer"
-                anchors.verticalCenter: parent.verticalCenter; x: 6 * win.s; spacing: 6 * win.s
-                Glyph { name: "timer"; color: "#ff9f0a"; font.pixelSize: 18 * win.s }
-            }
-            Text {
-                visible: win.mode !== "timer"
-                anchors.verticalCenter: parent.verticalCenter; x: 36 * win.s
-                width: parent.width - 36 * win.s - right.width - 12 * win.s; elide: Text.ElideRight
-                text: Player.title; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.Medium
+                x: eq.width + 10 * win.s
+                width: parent.width - x - right.width - 12 * win.s; clip: true
+                spacing: 6 * win.s
+                Text { id: songT; anchors.baseline: artT.baseline; text: Player.title; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold
+                       width: Math.min(implicitWidth, parent.width * 0.68); elide: Text.ElideRight }
+                Text { id: artT; anchors.verticalCenter: parent.verticalCenter; text: Player.artist; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 12 * win.s
+                       width: Math.min(implicitWidth, parent.width - songT.width - 6 * win.s); elide: Text.ElideRight }
             }
             Row {
                 id: right
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 10 * win.s
                 Text {
-                    visible: !!Timers.next
+                    visible: !!Timers.next; anchors.verticalCenter: parent.verticalCenter
                     text: Timers.next ? Timers.fmt(Timers.left(Timers.next)) : ""
-                    color: "#ff9f0a"; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 }
+                    color: "#ff9f0a"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 }
                 }
-                Row {   // equaliser
-                    visible: Player.playing; spacing: 2.5 * win.s; anchors.verticalCenter: parent.verticalCenter
-                    Repeater {
-                        model: 4
-                        Rectangle {
-                            required property int index
-                            width: 3 * win.s; radius: 1.5 * win.s; color: "#ff7a59"
-                            anchors.bottom: parent.bottom
-                            height: 5 * win.s
-                            SequentialAnimation on height {
-                                running: Player.playing; loops: Animation.Infinite
-                                NumberAnimation { to: (10 + index * 3) * win.s; duration: 260 + index * 70; easing.type: Easing.InOutSine }
-                                NumberAnimation { to: 4 * win.s; duration: 300 + index * 50; easing.type: Easing.InOutSine }
-                            }
-                        }
-                    }
+                Rectangle { visible: win.mode !== "timer"; anchors.verticalCenter: parent.verticalCenter; width: 1; height: 18 * win.s; color: Qt.rgba(1, 1, 1, 0.3) }
+                Text {
+                    visible: win.mode !== "timer"; anchors.verticalCenter: parent.verticalCenter
+                    text: Qt.formatTime(clk.date, Prefs.clock24 ? "HH:mm" : "h:mm")
+                    color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 }
                 }
             }
         }

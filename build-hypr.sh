@@ -18,6 +18,9 @@ say "1/4 The Widgdows Shell package"
 if git clone -q --depth 1 https://aur.archlinux.org/linux-wallpaperengine-v3-bin.git "$W/lwe" \
    && ( cd "$W/lwe" && PKGDEST="$W/repo" makepkg -s -f --noconfirm --needed ); then echo "Wallpaper Engine for Linux: built"
 else echo "Wallpaper Engine for Linux: could not be built, left out"; fi
+# Traffic lights on every window (hyprbars, built for the Hyprland in Arch today). Optional too.
+if ( cd "$H/hyprbars" && PKGDEST="$W/repo" makepkg -s -f --noconfirm --needed ); then echo "hyprbars: built"; HB=1
+else echo "hyprbars: could not be built, windows get no title bars"; HB=0; fi
 repo-add -q "$W/repo/widgdows.db.tar.gz" "$W"/repo/*.pkg.tar.zst
 
 say "2/4 Arch Linux ISO profile (releng)"
@@ -37,6 +40,7 @@ printf '\n[widgdows]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$W/re
 
 # Packages on the live USB
 printf '%s\n' widgdows-shell sudo firefox spotify-launcher mesa vulkan-swrast >> "$P/packages.x86_64"
+[ "$HB" = 1 ] && echo widgdows-hyprbars >> "$P/packages.x86_64"
 
 # A live user with the Widgdows desktop, logged in automatically on the first screen
 echo 'liveuser:x:1000:1000:Widgdows:/home/liveuser:/bin/bash' >> "$A/etc/passwd"

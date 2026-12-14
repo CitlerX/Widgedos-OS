@@ -69,6 +69,45 @@ hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|island|fx|deskt
 -- System Settings opens as a centred floating window
 hl.window_rule({ match = { class = "^org.quickshell$", title = "^System Settings$" }, float = true, center = true, size = "940 660" })
 
+-- macOS traffic lights on every window: the hyprbars plugin, built for this Hyprland version
+-- (packaged by Widgdows OS; after a Hyprland update widgdows-titlebars-build makes a new one in your home folder)
+do
+    local hv, home = hl.version(), os.getenv("HOME") or ""
+    local function exists(p) local f = io.open(p, "r"); if f then f:close() return true end return false end
+    local so
+    for _, p in ipairs({ "/usr/lib/widgdows/hyprbars/" .. hv .. "/hyprbars.so", home .. "/.local/share/widgdows/hyprbars/" .. hv .. "/hyprbars.so" }) do
+        if not so and exists(p) then so = p end
+    end
+    if so then hl.plugin.load(so)
+    else hl.on("hyprland.start", function() hl.exec_cmd("widgdows-titlebars-build") end) end
+end
+hl.on("config.reloaded", function()
+    if not (hl.plugin and hl.plugin.hyprbars) then return end
+    hl.config({ plugin = { hyprbars = {
+        bar_height = 30,
+        bar_color = "rgba(262628f0)",
+        ["col.text"] = "rgba(ffffffc8)",
+        bar_text_size = 11,
+        bar_text_font = "Inter",
+        bar_text_align = "center",
+        bar_buttons_alignment = "left",
+        bar_blur = true,
+        bar_part_of_window = true,
+        bar_precedence_over_border = true,
+        bar_padding = 13,
+        bar_button_padding = 8,
+        icon_on_hover = true,
+        inactive_button_color = "rgba(58585cff)",
+        on_double_click = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'",
+    } } })
+    -- close, minimize (into the dock), zoom: left to right like macOS
+    hl.plugin.hyprbars.add_button({ bg_color = "rgba(ff5f57ff)", fg_color = "rgba(4d0000b0)", size = 13, icon = "×", action = "hyprctl dispatch 'hl.dsp.window.close()'" })
+    hl.plugin.hyprbars.add_button({ bg_color = "rgba(febc2eff)", fg_color = "rgba(5a3a00b0)", size = 13, icon = "−", action = qs .. " ipc call windows minimize" })
+    hl.plugin.hyprbars.add_button({ bg_color = "rgba(28c840ff)", fg_color = "rgba(00440cb0)", size = 13, icon = "+", action = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'" })
+    -- System Settings draws its own traffic lights in its sidebar
+    hl.window_rule({ match = { class = "^org.quickshell$" }, ["hyprbars:no_bar"] = "true" })
+end)
+
 -- keys
 local mod = "SUPER"
 hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call launcher toggle"), { release = true })  -- tap Super: apps
