@@ -9,7 +9,6 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("swaybg -m fill -i " .. W .. "/wallpapers/widgdows-glass-3840x2160.png")
     hl.exec_cmd(qs)
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("dunst")
@@ -29,7 +28,7 @@ hl.config({
         active_opacity = 1.0,
         inactive_opacity = 0.97,
         shadow = { enabled = true, range = 28, render_power = 3, color = 0x99000000 },
-        blur = { enabled = true, size = 7, passes = 3, vibrancy = 0.12, noise = 0.02 },
+        blur = { enabled = true, size = 9, passes = 4, vibrancy = 0.25, contrast = 1.05, brightness = 0.9, noise = 0.015, popups = true },
     },
     animations = { enabled = true },
     dwindle = { preserve_split = true },
@@ -53,8 +52,9 @@ hl.animation({ leaf = "layersIn",   enabled = true, speed = 3,   bezier = "glide
 hl.animation({ leaf = "layersOut",  enabled = true, speed = 2,   bezier = "glide", style = "fade" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4,   bezier = "glide", style = "slide" })
 
--- frosted glass behind the dock, launcher, settings and desktop cards
-hl.layer_rule({ match = { namespace = "^widgdows-(dock|launcher|settings|desktop)$" }, blur = true, ignore_alpha = 0.25 })
+-- liquid glass: Hyprland blurs what is behind the dock, the launcher and the settings panel
+-- (the desktop cards bend the wallpaper themselves, in the shell)
+hl.layer_rule({ match = { namespace = "^widgdows-(dock|launcher|settings)$" }, blur = true, ignore_alpha = 0.01 })
 
 -- keys
 local mod = "SUPER"

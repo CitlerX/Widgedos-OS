@@ -26,13 +26,11 @@ PanelWindow {
         ["code", "code"]
     ]
 
-    Rectangle {
+    Item {
         id: bar
         width: row.width + 28 * win.s
         height: 78 * win.s
-        radius: height / 2
-        color: Theme.card
-        border.width: 1; border.color: Theme.line
+        GlassPanel { anchors.fill: parent; radius: height / 2; bezel: 30 * win.s; fill: 0.22; tint: 0.05 }
         Row {
             id: row
             anchors.centerIn: parent

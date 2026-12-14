@@ -3,17 +3,23 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 
-// The desktop layer on each screen: the clock on the left, the cards on the right (under all windows)
+// The desktop on each screen: wallpaper, the dot-matrix clock and the liquid glass cards (under all windows)
 PanelWindow {
     id: win
     required property ShellScreen modelData
     screen: modelData
     readonly property real s: Math.max(0.6, (modelData ? modelData.height : 1080) / 1080)
+    readonly property string wp: "/usr/share/widgdows/wallpapers/"
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Bottom
+    WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "widgdows-desktop"
-    color: "transparent"
+    color: "black"
+
+    Image { anchors.fill: parent; source: win.wp + "widgdows-glass-3840x2160.png"; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+    // the frosted copy the glass cards look through
+    Image { id: frostImg; anchors.fill: parent; source: win.wp + "widgdows-glass-frost.png"; fillMode: Image.PreserveAspectCrop; visible: false }
+    ShaderEffectSource { id: frost; anchors.fill: parent; sourceItem: frostImg; hideSource: true; visible: false }
 
     ClockWidget {
         s: win.s
@@ -25,8 +31,8 @@ PanelWindow {
         anchors.right: parent.right; anchors.rightMargin: 90 * win.s
         anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -40 * win.s
         spacing: 16 * win.s
-        DeviceCard { s: win.s; Layout.fillWidth: true }
-        TogglesCard { s: win.s; Layout.fillWidth: true }
-        MediaCard { s: win.s; Layout.fillWidth: true }
+        DeviceCard { s: win.s; glass: frost; Layout.fillWidth: true }
+        TogglesCard { s: win.s; glass: frost; Layout.fillWidth: true }
+        MediaCard { s: win.s; glass: frost; Layout.fillWidth: true }
     }
 }

@@ -29,8 +29,8 @@ PanelWindow {
         anchors.centerIn: parent
         width: 860 * win.s; height: 620 * win.s
         radius: 34 * win.s
-        color: Qt.rgba(0.05, 0.05, 0.05, 0.82)
-        border.width: 1; border.color: Theme.line
+        color: "transparent"
+        GlassPanel { anchors.fill: parent; radius: parent.radius; bezel: 34 * win.s; fill: 0.42; tint: 0.04 }
         MouseArea { anchors.fill: parent }   // clicks inside do not close it
         Column {
             anchors.fill: parent; anchors.margins: 28 * win.s

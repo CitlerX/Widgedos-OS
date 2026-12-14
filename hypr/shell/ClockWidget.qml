@@ -8,12 +8,12 @@ Column {
     SystemClock { id: clock; precision: SystemClock.Minutes }
     Text {
         text: Qt.formatDateTime(clock.date, "hh")
-        font.family: Theme.dots; font.pixelSize: 250 * parent.s; font.weight: Font.Black
+        font.family: Theme.dots; font.pixelSize: 250 * parent.s; font.weight: 800; font.variableAxes: ({ "ROND": 100 })
         color: Theme.text
     }
     Text {
         text: Qt.formatDateTime(clock.date, "mm")
-        font.family: Theme.dots; font.pixelSize: 250 * parent.s; font.weight: Font.Black
+        font.family: Theme.dots; font.pixelSize: 250 * parent.s; font.weight: 800; font.variableAxes: ({ "ROND": 100 })
         color: Theme.text
     }
     Text {

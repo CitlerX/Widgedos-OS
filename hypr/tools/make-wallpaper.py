@@ -42,4 +42,6 @@ if __name__ == '__main__':
     for w, h in ((2560, 1440), (1920, 1080)):
         cv2.imwrite(os.path.join(OUT, f'widgdows-glass-{w}x{h}.png'), cv2.resize(big, (w, h), interpolation=cv2.INTER_AREA))
     cv2.imwrite(os.path.join(OUT, 'widgdows-glass-1080x1920.png'), render(1080, 1920))
+    # frosted copy for the liquid glass cards: they bend this picture at their edges
+    cv2.imwrite(os.path.join(OUT, 'widgdows-glass-frost.png'), cv2.GaussianBlur(cv2.resize(big, (1920, 1080), interpolation=cv2.INTER_AREA), (0, 0), 22))
     print('wallpapers written to', OUT)

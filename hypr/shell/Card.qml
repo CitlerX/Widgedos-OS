@@ -1,12 +1,11 @@
 import QtQuick
 
-// A rounded glass card
-Rectangle {
+// A liquid glass card on the desktop
+Item {
+    id: c
     property real s: 1
+    property Item glass: null          // the frosted wallpaper (set by Desktop)
     default property alias content: inner.data
-    radius: 30 * s
-    color: Theme.card
-    border.width: 1
-    border.color: Theme.line
-    Item { id: inner; anchors.fill: parent; anchors.margins: 22 * parent.s }
+    GlassPanel { anchors.fill: parent; source: c.glass; radius: 34 * c.s; bezel: 30 * c.s; refraction: 34 * c.s }
+    Item { id: inner; anchors.fill: parent; anchors.margins: 24 * c.s }
 }

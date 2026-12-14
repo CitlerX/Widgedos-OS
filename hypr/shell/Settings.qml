@@ -36,8 +36,8 @@ PanelWindow {
         anchors.bottom: parent.bottom; anchors.bottomMargin: 120 * win.s
         width: 560 * win.s; height: col.implicitHeight + 56 * win.s
         radius: 34 * win.s
-        color: Qt.rgba(0.05, 0.05, 0.05, 0.85)
-        border.width: 1; border.color: Theme.line
+        color: "transparent"
+        GlassPanel { anchors.fill: parent; radius: parent.radius; bezel: 34 * win.s; fill: 0.42; tint: 0.04 }
         focus: true
         Keys.onEscapePressed: ShellState.settingsOpen = false
         MouseArea { anchors.fill: parent }
