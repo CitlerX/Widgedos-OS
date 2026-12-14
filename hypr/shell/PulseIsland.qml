@@ -15,7 +15,7 @@ PanelWindow {
     anchors { top: true }
     implicitWidth: 640 * s
     implicitHeight: 280 * s
-    exclusiveZone: Prefs.islandReserve && !Prefs.mac ? Math.round(46 * s) : 0
+    exclusiveZone: Prefs.islandReserve && !Prefs.showMenuBar ? Math.round(46 * s) : 0
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "widgdows-island"

@@ -23,6 +23,8 @@ Singleton {
     property alias layout: data.layout                // "orchard" or "mac" (menu bar, notch, classic dock)
     property alias weatherCity: data.weatherCity      // empty: find the city from the internet connection
     readonly property bool mac: data.layout === "mac"
+    property alias menuBar: data.menuBar              // the menu bar at the top (always on in the macOS layout)
+    readonly property bool showMenuBar: data.layout === "mac" || data.menuBar
     property alias notch: data.notch                  // the island becomes a notch when the pointer reaches the top
 
     FileView {
@@ -53,6 +55,7 @@ Singleton {
             property string layout: "orchard"
             property string weatherCity: ""
             property bool notch: true
+            property bool menuBar: true
         }
     }
 }

@@ -11,7 +11,7 @@ PanelWindow {
     id: bar
     required property ShellScreen modelData
     screen: modelData
-    visible: Prefs.mac
+    visible: Prefs.showMenuBar
     readonly property real s: Math.max(0.6, (modelData ? modelData.height : 1080) / 1080)
     readonly property real h: Math.round(32 * s)
     anchors { top: true; left: true; right: true }
