@@ -1,4 +1,4 @@
--- Widgdows OS: Hyprland settings (Hyprland 0.55+ Lua config).
+-- Widgdows OS (Orchard desktop): Hyprland settings (Hyprland 0.55+ Lua config).
 -- Your own ~/.config/hypr/hyprland.lua loads this file first; put your changes after that line.
 local W  = "/usr/share/widgdows"
 local qs = "qs -p " .. W .. "/shell"
@@ -11,7 +11,7 @@ hl.env("QT_QPA_PLATFORM", "wayland")
 hl.on("hyprland.start", function()
     hl.exec_cmd(qs)
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
-    hl.exec_cmd("dunst")
+    -- the shell shows notifications itself (Pulse Island + Controls), so no separate notification daemon
 end)
 
 hl.config({
@@ -41,26 +41,43 @@ hl.config({
     },
 })
 
--- smooth, springy motion
-hl.curve("glide", { type = "bezier", points = { {0.22, 1}, {0.36, 1} } })
-hl.curve("soft",  { type = "spring", mass = 1, stiffness = 220, damping = 24 })
-hl.animation({ leaf = "windowsIn",  enabled = true, speed = 4,   spring = "soft",  style = "popin 88%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 2,   bezier = "glide", style = "popin 88%" })
-hl.animation({ leaf = "windows",    enabled = true, speed = 4,   spring = "soft" })
-hl.animation({ leaf = "fade",       enabled = true, speed = 3,   bezier = "glide" })
-hl.animation({ leaf = "layersIn",   enabled = true, speed = 3,   bezier = "glide", style = "fade" })
-hl.animation({ leaf = "layersOut",  enabled = true, speed = 2,   bezier = "glide", style = "fade" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 4,   bezier = "glide", style = "slide" })
+-- Orchard window animations: windows spring open and shrink away, everything moves with one soft spring.
+-- (Minimize is drawn by the shell: the window flows into its place in the PulseBar.)
+hl.curve("glide",  { type = "bezier", points = { {0.22, 1}, {0.36, 1} } })
+hl.curve("snappy", { type = "bezier", points = { {0.32, 0.72}, {0, 1} } })
+hl.curve("away",   { type = "bezier", points = { {0.55, 0}, {1, 0.45} } })
+hl.curve("soft",   { type = "spring", mass = 1, stiffness = 220, damping = 24 })
+hl.curve("bouncy", { type = "spring", mass = 1, stiffness = 260, damping = 19 })
+hl.animation({ leaf = "windowsIn",   enabled = true, speed = 4,   spring = "bouncy", style = "popin 82%" })
+hl.animation({ leaf = "windowsOut",  enabled = true, speed = 2.5, bezier = "away",   style = "popin 86%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 4,   spring = "soft" })
+hl.animation({ leaf = "fadeIn",      enabled = true, speed = 2.5, bezier = "glide" })
+hl.animation({ leaf = "fadeOut",     enabled = true, speed = 2,   bezier = "away" })
+hl.animation({ leaf = "fadeSwitch",  enabled = true, speed = 3,   bezier = "glide" })
+hl.animation({ leaf = "border",      enabled = true, speed = 4,   bezier = "glide" })
+hl.animation({ leaf = "layersIn",    enabled = true, speed = 3,   bezier = "snappy", style = "slide" })
+hl.animation({ leaf = "layersOut",   enabled = true, speed = 2,   bezier = "away",   style = "fade" })
+hl.animation({ leaf = "workspaces",  enabled = true, speed = 4.5, bezier = "snappy", style = "slidefade 18%" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "snappy", style = "slidefadevert 30%" })
 
--- liquid glass: Hyprland blurs what is behind the dock, the launcher and the settings panel
--- (the desktop cards bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
-hl.layer_rule({ match = { namespace = "^widgdows-(dock|launcher|settings|desktop)$" }, blur = true, ignore_alpha = 0.01 })
+-- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls
+-- (desktop widgets bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
+hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|grove|controls|desktop)$" }, blur = true, ignore_alpha = 0.01 })
+-- these animate themselves; the island, the minimize effect and the desktop should not slide around
+hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|island|fx|desktop)$" }, no_anim = true })
+
+-- System Settings opens as a centred floating window
+hl.window_rule({ match = { class = "^org.quickshell$", title = "^System Settings$" }, float = true, center = true, size = "940 660" })
 
 -- keys
 local mod = "SUPER"
 hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call launcher toggle"), { release = true })  -- tap Super: apps
 hl.bind(mod .. " + SPACE",   hl.dsp.exec_cmd(qs .. " ipc call launcher toggle"))
 hl.bind(mod .. " + I",       hl.dsp.exec_cmd(qs .. " ipc call settings toggle"))
+hl.bind(mod .. " + A",       hl.dsp.exec_cmd(qs .. " ipc call controls toggle"))
+hl.bind(mod .. " + W",       hl.dsp.exec_cmd(qs .. " ipc call widgets edit"))
+hl.bind(mod .. " + M",       hl.dsp.exec_cmd(qs .. " ipc call windows minimize"))
+hl.bind(mod .. " + SHIFT + M", hl.dsp.exec_cmd(qs .. " ipc call windows restoreLast"))
 hl.bind(mod .. " + RETURN",  hl.dsp.exec_cmd("kitty"))
 hl.bind(mod .. " + E",       hl.dsp.exec_cmd("nautilus"))
 hl.bind(mod .. " + B",       hl.dsp.exec_cmd("firefox"))

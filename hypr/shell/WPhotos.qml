@@ -1,0 +1,50 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Widgets
+
+// Photos from ~/Pictures, a new one every 15 seconds
+Item {
+    id: w
+    property real s: 1
+    property Item glass: null
+    property var item: ({})
+    implicitWidth: 320 * s; implicitHeight: 240 * s
+    property var pics: []
+    property int at: 0
+    Process {
+        id: find; running: true
+        command: ["sh", "-c", "find \"$HOME/Pictures\" -maxdepth 3 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) ! -path '*/Screenshots/*' 2>/dev/null | shuf -n 200"]
+        stdout: StdioCollector { onStreamFinished: w.pics = text.split("\n").filter(x => x) }
+    }
+    property bool showA: true
+    property string srcA: ""
+    property string srcB: ""
+    onPicsChanged: { at = 0; srcA = pics.length ? "file://" + pics[0] : ""; showA = true }
+    Timer {
+        interval: 15000; repeat: true; running: w.pics.length > 1
+        onTriggered: {
+            w.at = (w.at + 1) % w.pics.length;
+            if (w.showA) w.srcB = "file://" + w.pics[w.at]; else w.srcA = "file://" + w.pics[w.at];
+            w.showA = !w.showA;
+        }
+    }
+    Timer { interval: 600000; repeat: true; running: true; onTriggered: find.running = true }
+    GlassPanel { anchors.fill: parent; source: w.glass; radius: 30 * w.s; bezel: 26 * w.s; refraction: 26 * w.s; hue: Theme.hue("photos", 0.4) }
+    ClippingRectangle {
+        anchors.fill: parent; anchors.margins: 7 * w.s; radius: 24 * w.s; color: "transparent"
+        visible: w.pics.length > 0
+        // two pictures that cross-fade
+        Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 640; source: w.srcB }
+        Image {
+            anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 640; source: w.srcA
+            opacity: w.showA ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 1200 } }
+        }
+    }
+    Column {
+        anchors.centerIn: parent; spacing: 6 * w.s; visible: w.pics.length === 0
+        Glyph { anchors.horizontalCenter: parent.horizontalCenter; name: "photos"; font.pixelSize: 44 * w.s }
+        Text { text: "Put photos in Pictures"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 15 * w.s }
+    }
+}

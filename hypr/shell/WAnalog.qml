@@ -1,0 +1,35 @@
+import QtQuick
+import Quickshell
+
+// A round glass clock with hands
+Item {
+    id: w
+    property real s: 1
+    property Item glass: null
+    property var item: ({})
+    implicitWidth: 200 * s; implicitHeight: 200 * s
+    SystemClock { id: clock; precision: SystemClock.Seconds }
+    readonly property real hh: clock.hours % 12 + clock.minutes / 60
+    GlassPanel { anchors.fill: parent; source: w.glass; radius: width / 2; bezel: 34 * w.s; refraction: 30 * w.s; hue: Theme.hue("clock", 0.38) }
+    Repeater {
+        model: 12
+        Rectangle {
+            required property int index
+            x: w.width / 2 - width / 2; y: w.height * 0.09
+            width: (index % 3 ? 2 : 4) * w.s; height: (index % 3 ? 9 : 14) * w.s; radius: width / 2
+            color: index % 3 ? Theme.dim : Theme.text; antialiasing: true
+            transform: Rotation { origin.x: width / 2; origin.y: w.height * 0.41; angle: index * 30 }
+        }
+    }
+    component Hand: Rectangle {
+        property real turn: 0
+        property real len: 0.3
+        x: w.width / 2 - width / 2; y: w.height / 2 - w.height * len
+        height: w.height * len + 10 * w.s; radius: width / 2; antialiasing: true
+        transform: Rotation { origin.x: width / 2; origin.y: w.height * len; angle: turn }
+    }
+    Hand { width: 7 * w.s; len: 0.24; color: Theme.text; turn: w.hh * 30 }
+    Hand { width: 5 * w.s; len: 0.34; color: Theme.text; turn: clock.minutes * 6 + clock.seconds * 0.1 }
+    Hand { width: 2 * w.s; len: 0.38; color: "#ff9f0a"; turn: clock.seconds * 6 }
+    Rectangle { anchors.centerIn: parent; width: 10 * w.s; height: width; radius: width / 2; color: "#ff9f0a" }
+}

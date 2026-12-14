@@ -45,7 +45,6 @@
     "firefox",
     "code",
     "spotify-launcher",
-    "dunst",
     "discord",
     "steam",
     "flatpak",
@@ -67,7 +66,8 @@
   "services": [
     "NetworkManager",
     "bluetooth",
-    "tailscaled"
+    "tailscaled",
+    "power-profiles-daemon"
   ],
   "custom_commands": [
     "/usr/bin/widgdows-apply",

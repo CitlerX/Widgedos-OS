@@ -1,33 +1,59 @@
-// Widgdows Shell: the Widgdows OS desktop on Hyprland (Quickshell)
+// Widgdows Shell: the Orchard desktop for Widgdows OS on Hyprland (Quickshell).
+// PulseBar, Pulse Island, Grove, Controls, desktop widgets and window animations.
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 ShellRoot {
-    Variants {
-        model: Quickshell.screens
-        delegate: Component { Desktop {} }
-    }
-    Variants {
-        model: Quickshell.screens
-        delegate: Component { Dock {} }
-    }
-    Launcher {}
-    Settings {}
-    WallpaperPicker {}
+    Variants { model: Quickshell.screens; delegate: Component { Desktop {} } }
+    Variants { model: Quickshell.screens; delegate: Component { PulseBar {} } }
+    Variants { model: Quickshell.screens; delegate: Component { PulseIsland {} } }
+    Variants { model: Quickshell.screens; delegate: Component { MinimizeFx {} } }
+    Grove {}
+    Controls {}
+    SystemSettings {}
 
-    // qs -p /usr/share/widgdows/shell ipc call launcher toggle   (Hyprland binds the Super key to this)
+    // bring back Night Shift and the app colour scheme after logging in
+    Timer {
+        interval: 1500; running: true
+        onTriggered: {
+            if (Prefs.nightShift) Quickshell.execDetached(["sh", "-c", "pkill hyprsunset; hyprsunset -t 4200 >/dev/null 2>&1 &"]);
+            Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", Prefs.darkMode ? "prefer-dark" : "default"]);
+        }
+    }
+
+    // qs -p /usr/share/widgdows/shell ipc call <target> <function>   (Hyprland's key bindings use these)
     IpcHandler {
         target: "launcher"
-        function toggle(): void { ShellState.toggleLauncher() }
+        function toggle(): void { ShellState.toggleGrove() }
     }
     IpcHandler {
-        target: "wallpaper"
-        function open(): void { ShellState.openWallpaper() }
-        function set(id: string): void { Prefs.wallpaper = id }
+        target: "controls"
+        function toggle(): void { ShellState.toggleControls() }
     }
     IpcHandler {
         target: "settings"
-        function toggle(): void { ShellState.toggleSettings() }
+        function toggle(): void { if (ShellState.settingsOpen) ShellState.settingsOpen = false; else ShellState.openSettings("") }
+        function open(pane: string): void { ShellState.openSettings(pane) }
+    }
+    IpcHandler {
+        target: "widgets"
+        function edit(): void { ShellState.closeAll(); Widgets.editing = !Widgets.editing }
+        function add(type: string): void { Widgets.add(type) }
+    }
+    IpcHandler {
+        target: "windows"
+        function minimize(): void { Hypr.minimize(Hyprland.activeToplevel) }
+        function restoreLast(): void { const m = Hypr.minimized; if (m.length) Hypr.restore(m[m.length - 1]) }
+    }
+    IpcHandler {
+        target: "wallpaper"
+        function set(id: string): void { Prefs.wallpaper = id }
+        function open(): void { ShellState.openSettings("wallpaper") }
+    }
+    IpcHandler {
+        target: "timer"
+        function start(minutes: real): void { Timers.start(minutes) }
     }
 }

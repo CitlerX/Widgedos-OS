@@ -13,6 +13,8 @@ ShaderEffect {
     property real dark: 0.22
     property real fill: 0.18
     property real pressed: 0
+    property color hue: "transparent"            // coloured glass (Orchard widgets)
+    property real reduce: Prefs.reduceTransparency ? 1 : 0
 
     // values the shader reads
     property size itemSize: Qt.size(width, height)
@@ -29,7 +31,7 @@ ShaderEffect {
     onYChanged: Qt.callLater(place)
     onWidthChanged: Qt.callLater(place)
     Component.onCompleted: Qt.callLater(place)
-    Timer { interval: 1000; repeat: true; running: g.source !== null; onTriggered: g.place() }
+    Timer { interval: Widgets.dragging ? 16 : 1000; repeat: true; running: g.source !== null; onTriggered: g.place() }
 
     ShaderEffectSource {
         id: blank

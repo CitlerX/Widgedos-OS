@@ -2,13 +2,19 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Shared state between the dock, the app launcher and the settings panel
+// Shared state between PulseBar, Pulse Island, Grove, Controls and System Settings
 Singleton {
-    property bool launcherOpen: false
-    property bool settingsOpen: false
-    property bool wallpaperOpen: false
-    function toggleLauncher() { settingsOpen = false; launcherOpen = !launcherOpen }
-    function toggleSettings() { launcherOpen = false; wallpaperOpen = false; settingsOpen = !settingsOpen }
-    function openWallpaper() { settingsOpen = false; launcherOpen = false; wallpaperOpen = true }
-    function run(cmd) { launcherOpen = false; settingsOpen = false; wallpaperOpen = false; Quickshell.execDetached(["sh", "-c", cmd]) }
+    id: st
+    property bool groveOpen: false
+    property bool controlsOpen: false
+    property bool settingsOpen: false     // the System Settings window
+    property string settingsPane: "general"
+    property bool islandOpen: false
+    property var bars: ({})       // screen name -> PulseBar (for where minimized windows go)
+    function closeAll() { groveOpen = false; controlsOpen = false; islandOpen = false }
+    function toggleGrove() { const o = !groveOpen; closeAll(); groveOpen = o }
+    function toggleControls() { const o = !controlsOpen; closeAll(); controlsOpen = o }
+    function openSettings(pane) { closeAll(); settingsPane = pane || settingsPane; settingsOpen = true }
+    function run(cmd) { closeAll(); Quickshell.execDetached(["sh", "-c", cmd]) }
+    function launch(entry) { closeAll(); if (entry) entry.execute() }
 }

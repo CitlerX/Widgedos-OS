@@ -8,6 +8,18 @@ Singleton {
     property alias wallpaper: data.wallpaper        // "widgdows" or "we:<workshop id>"
     property alias weFps: data.weFps
     property alias weMuted: data.weMuted
+    property alias accent: data.accent
+    property alias dockScale: data.dockScale
+    property alias dockMagnify: data.dockMagnify
+    property alias showWidgets: data.showWidgets
+    property alias clock24: data.clock24
+    property alias nightShift: data.nightShift
+    property alias reduceTransparency: data.reduceTransparency
+    property alias pinned: data.pinned
+    property alias islandReserve: data.islandReserve
+    property alias dnd: data.dnd
+    property alias darkMode: data.darkMode
+    property alias barAutoHide: data.barAutoHide
 
     FileView {
         id: file
@@ -18,9 +30,22 @@ Singleton {
         onLoadFailed: error => { if (error === FileViewError.FileNotFound) writeAdapter() }
         JsonAdapter {
             id: data
-            property string wallpaper: "widgdows"
+            property string wallpaper: "photo:lake-sherburne"
             property int weFps: 30
             property bool weMuted: true
+            property string accent: "#0a84ff"
+            property real dockScale: 1.0
+            property bool dockMagnify: true
+            property bool showWidgets: true
+            property bool clock24: true
+            property bool nightShift: false
+            property bool reduceTransparency: false
+            // PulseBar apps (desktop file ids)
+            property var pinned: ["org.gnome.Nautilus", "firefox", "kitty", "discord", "steam", "spotify-launcher", "code"]
+            property bool islandReserve: true
+            property bool dnd: false
+            property bool darkMode: true
+            property bool barAutoHide: false
         }
     }
 }

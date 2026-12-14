@@ -1,0 +1,236 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Widgets
+import Quickshell.Bluetooth
+
+// Pulse Island: the black pill at the top. It grows for music, timers, notifications and headphones,
+// and opens into controls when you click it.
+PanelWindow {
+    id: win
+    required property ShellScreen modelData
+    screen: modelData
+    readonly property real s: Math.max(0.6, (modelData ? modelData.height : 1080) / 1080)
+    anchors { top: true }
+    implicitWidth: 640 * s
+    implicitHeight: 280 * s
+    exclusiveZone: Prefs.islandReserve ? Math.round(46 * s) : 0
+    color: "transparent"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "widgdows-island"
+    mask: Region { item: island }
+
+    // short visits: a notification or headphones that just connected
+    property var visit: null          // { kind: "note"|"phones", ... }
+    Timer { id: visitEnd; interval: 5000; onTriggered: win.visit = null }
+    function show(v, ms) { visit = v; visitEnd.interval = ms || 5000; visitEnd.restart() }
+    Connections {
+        target: Notifs
+        function onArrived(n) {
+            if (Prefs.dnd && n.urgency !== 2) return;
+            win.show({ kind: "note", app: n.appName, title: n.summary, body: n.body, icon: n.appIcon, image: n.image, n: n }, 6000);
+        }
+    }
+    Connections {
+        target: Timers
+        function onFinished(t) { win.show({ kind: "note", app: "Timer", title: t.label + " is done", body: "", icon: "", image: "" }, 8000) }
+    }
+    Instantiator {   // headphones connecting
+        model: Bluetooth.devices
+        delegate: QtObject {
+            required property var modelData
+            property bool isOn: modelData.connected
+            onIsOnChanged: if (isOn) win.show({ kind: "phones", name: modelData.name || modelData.deviceName, dev: modelData }, 4500)
+        }
+    }
+
+    readonly property string mode: ShellState.islandOpen ? "open"
+        : visit ? visit.kind
+        : Player.playing && Timers.next ? "both"
+        : Player.playing ? "music"
+        : Timers.next ? "timer" : "idle"
+    readonly property size want: {
+        switch (mode) {
+        case "open": return Qt.size(480, Timers.list.length ? 250 : 206);
+        case "note": return Qt.size(430, 78);
+        case "phones": return Qt.size(330, 60);
+        case "both": return Qt.size(330, 38);
+        case "music": return Qt.size(290, 38);
+        case "timer": return Qt.size(220, 38);
+        default: return Qt.size(hov.hovered ? 210 : 180, 34);
+        }
+    }
+
+    Rectangle {
+        id: island
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 8 * win.s
+        width: win.want.width * win.s
+        height: win.want.height * win.s
+        radius: Math.min(height / 2, 36 * win.s)
+        color: "black"
+        clip: true
+        Behavior on width { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }
+        Behavior on height { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }
+        HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
+        TapHandler {
+            onTapped: {
+                if (win.mode === "note" && win.visit.n) { win.visit = null; Notifs.unread = 0; ShellState.toggleControls() }
+                else ShellState.islandOpen = !ShellState.islandOpen;
+            }
+        }
+
+        // idle: the time
+        SystemClock { id: clk; precision: SystemClock.Minutes }
+        Text {
+            visible: opacity > 0; opacity: win.mode === "idle" ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 180 } }
+            anchors.centerIn: parent
+            text: Qt.formatTime(clk.date, Prefs.clock24 ? "HH:mm" : "h:mm") + "   " + Qt.formatDate(clk.date, "ddd d")
+            color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold
+        }
+
+        // compact: music on the left, equaliser or timer on the right
+        Item {
+            anchors.fill: parent; anchors.leftMargin: 8 * win.s; anchors.rightMargin: 14 * win.s
+            visible: opacity > 0; opacity: ["music", "timer", "both"].indexOf(win.mode) >= 0 ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 180 } }
+            ClippingRectangle {
+                visible: win.mode !== "timer"
+                anchors.verticalCenter: parent.verticalCenter
+                width: 26 * win.s; height: width; radius: 7 * win.s; color: "#333"
+                Image { anchors.fill: parent; source: Player.art; fillMode: Image.PreserveAspectCrop; sourceSize.width: 64 }
+            }
+            Row {
+                visible: win.mode === "timer"
+                anchors.verticalCenter: parent.verticalCenter; x: 6 * win.s; spacing: 6 * win.s
+                Glyph { name: "timer"; color: "#ff9f0a"; font.pixelSize: 18 * win.s }
+            }
+            Text {
+                visible: win.mode !== "timer"
+                anchors.verticalCenter: parent.verticalCenter; x: 36 * win.s
+                width: parent.width - 36 * win.s - right.width - 12 * win.s; elide: Text.ElideRight
+                text: Player.title; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.Medium
+            }
+            Row {
+                id: right
+                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 10 * win.s
+                Text {
+                    visible: !!Timers.next
+                    text: Timers.next ? Timers.fmt(Timers.left(Timers.next)) : ""
+                    color: "#ff9f0a"; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 }
+                }
+                Row {   // equaliser
+                    visible: Player.playing; spacing: 2.5 * win.s; anchors.verticalCenter: parent.verticalCenter
+                    Repeater {
+                        model: 4
+                        Rectangle {
+                            required property int index
+                            width: 3 * win.s; radius: 1.5 * win.s; color: "#ff7a59"
+                            anchors.bottom: parent.bottom
+                            height: 5 * win.s
+                            SequentialAnimation on height {
+                                running: Player.playing; loops: Animation.Infinite
+                                NumberAnimation { to: (10 + index * 3) * win.s; duration: 260 + index * 70; easing.type: Easing.InOutSine }
+                                NumberAnimation { to: 4 * win.s; duration: 300 + index * 50; easing.type: Easing.InOutSine }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // a notification
+        RowLayout {
+            anchors.fill: parent; anchors.margins: 14 * win.s; spacing: 12 * win.s
+            visible: opacity > 0; opacity: win.mode === "note" ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 200 } }
+            ClippingRectangle {
+                Layout.preferredWidth: 46 * win.s; Layout.preferredHeight: 46 * win.s; radius: 12 * win.s; color: "#2c2c2e"
+                Image {
+                    anchors.fill: parent; fillMode: Image.PreserveAspectCrop; sourceSize.width: 96
+                    source: !win.visit ? "" : win.visit.image ? win.visit.image : !win.visit.icon ? "" : win.visit.icon.startsWith("/") ? "file://" + win.visit.icon : win.visit.icon.indexOf("://") > 0 ? win.visit.icon : Quickshell.iconPath(win.visit.icon, true)
+                }
+                Glyph { anchors.centerIn: parent; name: "bell"; font.pixelSize: 22 * win.s; visible: !win.visit || (!win.visit.image && !win.visit.icon) }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true; spacing: 1
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: win.visit ? win.visit.title || win.visit.app || "" : ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: win.visit ? (win.visit.body || win.visit.app || "").replace(/<[^>]*>/g, "") : ""; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 13 * win.s }
+            }
+        }
+
+        // headphones connected
+        RowLayout {
+            anchors.fill: parent; anchors.leftMargin: 18 * win.s; anchors.rightMargin: 14 * win.s; spacing: 12 * win.s
+            visible: opacity > 0; opacity: win.mode === "phones" ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Glyph { name: "headphones"; font.pixelSize: 26 * win.s }
+            Column {
+                Layout.fillWidth: true
+                Text { text: "Connected"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 11 * win.s }
+                Text { width: parent.width; elide: Text.ElideRight; text: win.visit && win.visit.name ? win.visit.name : ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.DemiBold }
+            }
+            Ring {
+                visible: !!(win.visit && win.visit.dev && win.visit.dev.batteryAvailable)
+                implicitWidth: 34 * win.s; implicitHeight: implicitWidth; thickness: 4 * win.s; color: "#30d158"
+                value: win.visit && win.visit.dev ? win.visit.dev.battery : 0
+                label: win.visit && win.visit.dev ? Math.round(win.visit.dev.battery * 100) : ""
+            }
+        }
+
+        // open: the player and timers
+        ColumnLayout {
+            anchors.fill: parent; anchors.margins: 18 * win.s; spacing: 12 * win.s
+            visible: opacity > 0; opacity: win.mode === "open" ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 220 } }
+            RowLayout {
+                spacing: 14 * win.s
+                Vinyl { Layout.preferredWidth: 84 * win.s; Layout.preferredHeight: 84 * win.s; size: 84 * win.s; art: Player.art; spinning: Player.playing }
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 2
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.title || "Nothing playing"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 16 * win.s; font.weight: Font.Bold }
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.artist || (Player.active ? Player.active.identity : "Open Spotify to play music"); color: Theme.dim; font.family: Theme.ui; font.pixelSize: 13 * win.s }
+                    Item { Layout.preferredHeight: 6 * win.s }
+                    Rectangle {
+                        Layout.fillWidth: true; height: 4 * win.s; radius: 2 * win.s; color: Qt.rgba(1, 1, 1, 0.2)
+                        Rectangle { height: parent.height; radius: parent.radius; color: "white"; width: Player.length > 0 ? parent.width * Math.min(1, Player.position / Player.length) : 0 }
+                        TapHandler { onTapped: (e) => { if (Player.active && Player.active.canSeek && Player.length > 0) Player.active.position = e.position.x / parent.width * Player.length } }
+                    }
+                }
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter; spacing: 34 * win.s
+                Glyph { name: "prev"; font.pixelSize: 28 * win.s; TapHandler { onTapped: Player.prev() } }
+                Glyph { name: Player.playing ? "pause" : "play"; font.pixelSize: 36 * win.s; TapHandler { onTapped: Player.toggle() } }
+                Glyph { name: "next"; font.pixelSize: 28 * win.s; TapHandler { onTapped: Player.next() } }
+            }
+            RowLayout {
+                Layout.fillWidth: true; spacing: 8 * win.s
+                Glyph { name: "timer"; color: "#ff9f0a"; font.pixelSize: 18 * win.s }
+                Repeater {
+                    model: [1, 5, 10, 25]
+                    Rectangle {
+                        required property int modelData
+                        Layout.fillWidth: true; implicitHeight: 28 * win.s; radius: height / 2; color: Qt.rgba(1, 0.62, 0.04, 0.2)
+                        Text { anchors.centerIn: parent; text: modelData + " min"; color: "#ffb340"; font.family: Theme.ui; font.pixelSize: 12 * win.s; font.weight: Font.DemiBold }
+                        TapHandler { onTapped: Timers.start(modelData) }
+                    }
+                }
+            }
+            Flow {
+                Layout.fillWidth: true; spacing: 8 * win.s; visible: Timers.list.length > 0
+                Repeater {
+                    model: Timers.list
+                    Rectangle {
+                        required property var modelData
+                        width: tl.implicitWidth + 34 * win.s; height: 28 * win.s; radius: height / 2; color: "#2c2c2e"
+                        Text { id: tl; x: 12 * win.s; anchors.verticalCenter: parent.verticalCenter; text: Timers.fmt(Timers.left(modelData)); color: "#ff9f0a"; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 } }
+                        Glyph { anchors.right: parent.right; anchors.rightMargin: 8 * win.s; anchors.verticalCenter: parent.verticalCenter; name: "close"; font.pixelSize: 14 * win.s; color: Theme.dim; TapHandler { onTapped: Timers.cancel(modelData.id) } }
+                    }
+                }
+            }
+        }
+    }
+}

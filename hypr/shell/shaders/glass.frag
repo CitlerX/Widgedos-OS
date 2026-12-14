@@ -17,6 +17,8 @@ layout(std140, binding = 0) uniform buf {
     float fill;       // see-through mode: how solid the pane is
     float useSrc;     // 1 = bend the wallpaper texture, 0 = see-through (blurred by Hyprland)
     float pressed;    // 0..1 extra glow when touched
+    vec4 hue;         // coloured glass (Orchard widgets): rgb colour, a = strength
+    float reduce;     // 1 = "Reduce transparency": nearly solid panes
 };
 layout(binding = 1) uniform sampler2D srcTex;
 
@@ -48,11 +50,14 @@ void main() {
         col.r = texture(srcTex, (at + shift * 1.08) / screenSize).r;
         col.g = texture(srcTex, (at + shift) / screenSize).g;
         col.b = texture(srcTex, (at + shift * 0.92) / screenSize).b;
+        vec3 h = hue.rgb * (1.12 - 0.30 * qt_TexCoord0.y);   // a little lighter at the top
+        col = mix(col, h, hue.a);
         col = mix(col, vec3(1.0), tint) * (1.0 - dark);
+        col = mix(col, mix(vec3(0.11), hue.rgb * 0.5, hue.a), reduce * 0.85);
         alpha = 1.0;
     } else {
-        col = vec3(mix(0.06, 1.0, tint));
-        alpha = fill + curve * 0.10;
+        col = mix(vec3(mix(0.06, 1.0, tint)), hue.rgb * (1.12 - 0.30 * qt_TexCoord0.y), hue.a);
+        alpha = mix(fill + hue.a * 0.30 + curve * 0.10, 0.94, reduce);
     }
     // light on the glass: a bright thin rim (stronger where the light comes from), a soft inner glow
     float rim = smoothstep(1.6, 0.0, abs(d + 0.9));

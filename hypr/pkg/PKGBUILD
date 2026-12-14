@@ -1,16 +1,17 @@
 # Widgdows Shell: the Widgdows OS desktop for Hyprland (Quickshell), with its settings, wallpaper and font.
 # Built by build-hypr.sh from the files in ../ (the hypr folder).
 pkgname=widgdows-shell
-pkgver=1.0.0
+pkgver=2.0.0
 pkgrel=1
-pkgdesc="Widgdows OS desktop for Hyprland: dot-matrix clock, glass cards, dock, app launcher, settings"
+pkgdesc="Widgdows OS desktop for Hyprland (Orchard): PulseBar, Pulse Island, Grove, Controls, desktop widgets, window animations, System Settings"
 arch=(any)
 url="https://github.com/CitlerX/Widgedos-OS"
-license=(MIT OFL-1.1)
+license=(MIT OFL-1.1 CC0-1.0)
 depends=(hyprland quickshell qt6-svg qt6-imageformats qt6-wayland hyprlock hyprpolkitagent
          xdg-desktop-portal-hyprland xdg-desktop-portal-gtk kitty nautilus ttf-nerd-fonts-symbols inter-font
          noto-fonts noto-fonts-emoji brightnessctl playerctl networkmanager network-manager-applet bluez bluez-utils
-         blueman pipewire pipewire-pulse wireplumber pavucontrol nwg-look nwg-displays grim slurp wl-clipboard dunst)
+         blueman pipewire pipewire-pulse wireplumber pavucontrol nwg-look nwg-displays grim slurp wl-clipboard hyprsunset power-profiles-daemon pacman-contrib pciutils
+         libnotify sound-theme-freedesktop glib2 qt6-declarative)
 
 optdepends=('linux-wallpaperengine: Wallpaper Engine wallpapers from Steam' 'steam: games, and Wallpaper Engine wallpapers')
 
@@ -21,6 +22,12 @@ package() {
   install -Dm644 "$h/hyprland.lua" "$h/hyprlock.conf" "$h/archinstall.json" "$h/os-release" -t "$pkgdir/usr/share/widgdows/"
   install -Dm644 "$h"/wallpapers/*.png -t "$pkgdir/usr/share/widgdows/wallpapers/"
   install -Dm644 "$h"/wallpapers/*.png -t "$pkgdir/usr/share/backgrounds/widgdows/"
+  # Orchard photo wallpapers (made from budgie-backgrounds by build-hypr.sh)
+  if compgen -G "$h/wallpapers/photos/*.jp*g" >/dev/null || compgen -G "$h/wallpapers/photos/*.png" >/dev/null; then
+    install -d "$pkgdir/usr/share/widgdows/wallpapers/photos"
+    find "$h/wallpapers/photos" -maxdepth 1 \( -name '*.jpg' -o -name '*.png' \) -exec install -m644 -t "$pkgdir/usr/share/widgdows/wallpapers/photos/" {} +
+    [ -f "$h/wallpapers/photos/LICENSE" ] && install -Dm644 "$h/wallpapers/photos/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/photos-LICENSE"
+  fi
   install -Dm644 "$h/fonts/Doto.ttf" "$pkgdir/usr/share/fonts/widgdows/Doto.ttf"
   install -Dm644 "$h/fonts/Doto-OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/Doto-OFL.txt"
   install -Dm755 "$h"/bin/widgdows-session "$h"/bin/widgdows-apply -t "$pkgdir/usr/bin/"
