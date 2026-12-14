@@ -20,7 +20,7 @@ if [ -n "${APP_DIR:-}" ]; then mkdir -p "$W/app/dist"; cp -a "$APP_DIR" "$W/app/
 git clone -q "$APP_REPO" "$W/app"
 git -C "$W/app" checkout -q "$APP_REF"
 git -C "$W/app" apply "$HERE/app/widgdows-linux.patch"
-( cd "$W/app" && npm ci --no-audit --no-fund && npx electron-builder --linux dir --publish never ); fi
+( cd "$W/app" && npm ci --no-audit --no-fund --omit=optional && npx electron-builder --linux dir --publish never -c.npmRebuild=false ); fi
 [ -x "$W/app/dist/linux-unpacked/widgdows" ] || { echo "Widgdows build failed"; exit 1; }
 
 say "2/4 CachyOS ISO recipe"
