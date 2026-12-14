@@ -89,7 +89,8 @@ say "4/4 Building the ISO"
 sudo mkarchiso -v -w "$W/work" -o "$W/iso" "$P"
 ISO=$(ls "$W"/iso/*.iso | head -n1)
 NAME="Widgdows-OS-Hyprland-$(date +%Y.%m.%d).iso"
-mv "$ISO" "$OUT/$NAME"
+sudo mv "$ISO" "$OUT/$NAME"
+sudo chown "$(id -u):$(id -g)" "$OUT/$NAME"
 ( cd "$OUT" && sha256sum "$NAME" > "$NAME.sha256" )
 sudo rm -rf "$W"
 say "Done: out/$NAME"
