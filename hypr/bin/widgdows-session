@@ -1,0 +1,3 @@
+#!/bin/sh
+# Starts the Widgdows OS desktop (Hyprland with the Widgdows Shell)
+if command -v start-hyprland >/dev/null 2>&1; then exec start-hyprland; else exec Hyprland; fi

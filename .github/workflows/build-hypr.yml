@@ -1,0 +1,73 @@
+name: Build Widgdows OS (Hyprland)
+
+# Builds the Hyprland edition of Widgdows OS on Arch Linux, on every push to the hyprland branch or by hand.
+on:
+  push:
+    branches: [hyprland]
+  workflow_dispatch:
+
+concurrency:
+  group: build-hypr
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ISO
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    container:
+      image: archlinux:base-devel
+      options: --privileged
+      volumes:
+        - /usr/share/dotnet:/host/dotnet
+        - /usr/local/lib/android:/host/android
+        - /opt/ghc:/host/ghc
+    steps:
+      - name: Free disk space
+        run: rm -rf /host/dotnet/* /host/android/* /host/ghc/* || true
+
+      - uses: actions/checkout@v4
+
+      - name: Build tools
+        run: |
+          pacman-key --init
+          pacman -Syu --noconfirm archiso git github-cli
+
+      - name: Build user
+        run: |
+          useradd builder -m
+          echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+          chmod -R a+rw .
+          git config --system --add safe.directory '*'
+
+      - name: Build Widgdows OS
+        run: sudo -H -E -u builder ./build-hypr.sh
+
+      - name: Name of the ISO
+        id: iso
+        run: echo "name=$(basename "$(ls out/*.iso | head -n1)" .iso)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.iso.outputs.name }}
+          path: out/*
+          compression-level: 0
+          retention-days: 30
+
+      - name: Publish a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          f=$(ls *.iso | head -n1)
+          size=$(stat -c %s "$f")
+          files=("$f.sha256")
+          if [ "$size" -gt 2000000000 ]; then split -b 1900M -d -a 1 "$f" "$f.part"; files+=("$f".part*); join="Download both .part files and put them together: on Windows (Command Prompt) \`copy /b $f.part0 + $f.part1 $f\`, on Linux \`cat $f.part* > $f\`."
+          else files+=("$f"); join="Download the .iso file."; fi
+          tag="hypr-v$(date +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
+          printf 'Widgdows OS, Hyprland edition: Arch Linux with Hyprland and the Widgdows desktop.\n\n%s\n\nTry it in VirtualBox (EFI on, 3D acceleration on) or write it to a USB stick with Rufus (DD mode) or Ventoy.\n' "$join" > notes.md
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target hyprland --title "Widgdows OS Hyprland $(date +%Y.%m.%d)" --notes-file notes.md "${files[@]}"

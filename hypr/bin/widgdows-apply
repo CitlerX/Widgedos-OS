@@ -1,0 +1,11 @@
+#!/bin/bash
+# Run once on a new Widgdows OS system (by the installer): name, and the Widgdows desktop for every user.
+install -m644 /usr/share/widgdows/os-release /etc/os-release
+while IFS=: read -r name _ uid gid _ home _; do
+    [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] && [ -d "$home" ] || continue
+    mkdir -p "$home/.config/hypr"
+    [ -f "$home/.config/hypr/hyprland.lua" ] || cp /etc/skel/.config/hypr/hyprland.lua "$home/.config/hypr/hyprland.lua"
+    chown -R "$uid:$gid" "$home/.config"
+done < /etc/passwd
+sed -i '/^\[widgdows\]/,/^$/d' /etc/pacman.conf
+exit 0

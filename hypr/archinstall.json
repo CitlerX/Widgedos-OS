@@ -1,0 +1,22 @@
+{
+  "archinstall-language": "English",
+  "audio_config": { "audio": "pipewire" },
+  "bootloader_config": { "bootloader": "Systemd-boot", "uki": false, "removable": false },
+  "hostname": "widgdows",
+  "kernels": ["linux"],
+  "locale_config": { "kb_layout": "dk", "sys_enc": "UTF-8", "sys_lang": "en_US" },
+  "network_config": { "type": "nm" },
+  "ntp": true,
+  "swap": { "enabled": true, "algorithm": "zstd" },
+  "timezone": "Europe/Copenhagen",
+  "profile_config": {
+    "greeter": "ly",
+    "profile": { "main": "Desktop", "details": ["Hyprland"] }
+  },
+  "packages": ["widgdows-shell", "firefox", "code", "spotify-launcher", "dunst"],
+  "services": ["NetworkManager", "bluetooth"],
+  "custom_commands": [
+    "/usr/bin/widgdows-apply",
+    "for h in /home/*/; do u=$(basename \"$h\"); su - \"$u\" -c 'curl -fsSL https://claude.ai/install.sh | bash' || true; done"
+  ]
+}

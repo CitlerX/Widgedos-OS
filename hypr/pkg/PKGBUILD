@@ -1,0 +1,33 @@
+# Widgdows Shell: the Widgdows OS desktop for Hyprland (Quickshell), with its settings, wallpaper and font.
+# Built by build-hypr.sh from the files in ../ (the hypr folder).
+pkgname=widgdows-shell
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Widgdows OS desktop for Hyprland: dot-matrix clock, glass cards, dock, app launcher, settings"
+arch=(any)
+url="https://github.com/CitlerX/Widgedos-OS"
+license=(MIT OFL-1.1)
+depends=(hyprland quickshell qt6-svg qt6-imageformats qt6-wayland swaybg hyprlock hyprpolkitagent
+         xdg-desktop-portal-hyprland xdg-desktop-portal-gtk kitty nautilus ttf-nerd-fonts-symbols inter-font
+         noto-fonts noto-fonts-emoji brightnessctl playerctl networkmanager network-manager-applet bluez bluez-utils
+         blueman pipewire pipewire-pulse wireplumber pavucontrol nwg-look nwg-displays grim slurp wl-clipboard dunst)
+
+package() {
+  local h="$startdir/.."
+  install -d "$pkgdir/usr/share/widgdows"
+  cp -r "$h/shell" "$pkgdir/usr/share/widgdows/shell"
+  install -Dm644 "$h/hyprland.lua" "$h/hyprlock.conf" "$h/archinstall.json" "$h/os-release" -t "$pkgdir/usr/share/widgdows/"
+  install -Dm644 "$h"/wallpapers/*.png -t "$pkgdir/usr/share/widgdows/wallpapers/"
+  install -Dm644 "$h"/wallpapers/*.png -t "$pkgdir/usr/share/backgrounds/widgdows/"
+  install -Dm644 "$h/fonts/Doto.ttf" "$pkgdir/usr/share/fonts/widgdows/Doto.ttf"
+  install -Dm644 "$h/fonts/Doto-OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/Doto-OFL.txt"
+  install -Dm755 "$h"/bin/widgdows-session "$h"/bin/widgdows-apply -t "$pkgdir/usr/bin/"
+  install -Dm644 "$h/skel/.config/hypr/hyprland.lua" "$pkgdir/etc/skel/.config/hypr/hyprland.lua"
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/wayland-sessions/widgdows.desktop" <<DESK
+[Desktop Entry]
+Name=Widgdows OS
+Comment=Hyprland with the Widgdows desktop
+Exec=widgdows-session
+Type=Application
+DESK
+}

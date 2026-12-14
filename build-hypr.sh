@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Builds Widgdows OS (Hyprland edition) from scratch on Arch Linux:
+# Arch's official ISO profile (releng) + the Widgdows desktop (Hyprland + Widgdows Shell).
+# Runs as a normal user with sudo on Arch (GitHub Actions runs it in an Arch container). Needs: archiso git base-devel.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+H="$HERE/hypr"
+W="$HERE/work-hypr"
+OUT="$HERE/out"
+say() { printf '\n==> %s\n' "$*"; }
+
+sudo rm -rf "$W"; mkdir -p "$W/repo" "$OUT"
+
+say "1/4 The Widgdows Shell package"
+( cd "$H/pkg" && PKGDEST="$W/repo" makepkg -f -d --noconfirm )
+repo-add -q "$W/repo/widgdows.db.tar.gz" "$W"/repo/*.pkg.tar.zst
+
+say "2/4 Arch Linux ISO profile (releng)"
+cp -r "${RELENG:-/usr/share/archiso/configs/releng}" "$W/profile"
+P="$W/profile"; A="$P/airootfs"
+
+say "3/4 Making it Widgdows OS"
+# The live system gets the same package repository on the USB stick, so the installer can install the Widgdows Shell
+mkdir -p "$A/opt/widgdows" "$A/etc"
+cp -r "$W/repo" "$A/opt/widgdows/repo"
+cp "$P/pacman.conf" "$A/etc/pacman.conf"
+printf '\n[widgdows]\nSigLevel = Optional TrustAll\nServer = file:///opt/widgdows/repo\n' >> "$A/etc/pacman.conf"
+# ... and the ISO build uses the repository where it was just built
+printf '\n[widgdows]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$W/repo" >> "$P/pacman.conf"
+
+# Packages on the live USB
+printf '%s\n' widgdows-shell sudo firefox spotify-launcher mesa vulkan-swrast >> "$P/packages.x86_64"
+
+# A live user with the Widgdows desktop, logged in automatically on the first screen
+echo 'liveuser:x:1000:1000:Widgdows:/home/liveuser:/bin/bash' >> "$A/etc/passwd"
+echo 'liveuser::14871::::::' >> "$A/etc/shadow"
+printf 'root:x:0:root\nwheel:x:998:liveuser\nliveuser:x:1000:\n' > "$A/etc/group"
+printf 'root:::root\nwheel:!*::liveuser\nliveuser:!*::\n' > "$A/etc/gshadow"
+mkdir -p "$A/etc/sudoers.d"
+echo 'liveuser ALL=(ALL) NOPASSWD: ALL' > "$A/etc/sudoers.d/liveuser"
+sed -i 's/--autologin root/--autologin liveuser/' "$A/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+grep -q 'autologin liveuser' "$A/etc/systemd/system/getty@tty1.service.d/autologin.conf" || { echo "Could not set the live auto-login"; exit 1; }
+cp -a "$H/live/home" "$A/"
+cat > "$A/etc/systemd/system/widgdows-live-home.service" <<'UNIT'
+[Unit]
+Description=Widgdows OS live user's home
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/chown -R liveuser:liveuser /home/liveuser
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+ln -sf ../widgdows-live-home.service "$A/etc/systemd/system/multi-user.target.wants/widgdows-live-home.service"
+install -Dm755 "$H/bin/widgdows-welcome" "$H/bin/widgdows-install" -t "$A/usr/local/bin/"
+mkdir -p "$A/usr/share/applications"
+cat > "$A/usr/share/applications/widgdows-install.desktop" <<'DESK'
+[Desktop Entry]
+Type=Application
+Name=Install Widgdows OS
+Exec=kitty --class widgdows-welcome -e widgdows-install
+Icon=system-software-install
+DESK
+
+# NetworkManager and Bluetooth instead of systemd-networkd and iwd (the shell's Wi-Fi switch talks to NetworkManager)
+rm -f "$A"/etc/systemd/system/multi-user.target.wants/{systemd-networkd,iwd}.service \
+      "$A/etc/systemd/system/sockets.target.wants/systemd-networkd.socket" \
+      "$A/etc/systemd/system/network-online.target.wants/systemd-networkd-wait-online.service" \
+      "$A/etc/systemd/system/dbus-org.freedesktop.network1.service"
+ln -sf /usr/lib/systemd/system/NetworkManager.service "$A/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+ln -sf /usr/lib/systemd/system/bluetooth.service "$A/etc/systemd/system/multi-user.target.wants/bluetooth.service"
+
+# Name
+install -m644 "$H/os-release" "$A/etc/os-release"
+echo widgdows > "$A/etc/hostname"
+rm -f "$A/etc/motd"
+sed -i -e 's/^iso_name=.*/iso_name="widgdows-os"/' \
+       -e 's/^iso_label=.*/iso_label="WIDGDOWS_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"/' \
+       -e 's|^iso_publisher=.*|iso_publisher="Widgdows OS <https://github.com/CitlerX/Widgedos-OS>"|' \
+       -e 's|^iso_application=.*|iso_application="Widgdows OS Live/Install"|' "$P/profiledef.sh"
+sed -i '/^file_permissions=(/a\  ["/etc/sudoers.d"]="0:0:750"\n  ["/etc/sudoers.d/liveuser"]="0:0:440"\n  ["/etc/gshadow"]="0:0:400"\n  ["/home/liveuser"]="1000:1000:750"\n  ["/usr/local/bin/widgdows-welcome"]="0:0:755"\n  ["/usr/local/bin/widgdows-install"]="0:0:755"' "$P/profiledef.sh"
+# Boot menu
+grep -rl 'Arch Linux' "$P/efiboot" "$P/syslinux" "$P/grub" 2>/dev/null | xargs -r sed -i 's/Arch Linux/Widgdows OS/g'
+
+say "4/4 Building the ISO"
+[ -z "${SKIP_ISO:-}" ] || { echo "SKIP_ISO set: the profile is in $P"; exit 0; }
+sudo mkarchiso -v -w "$W/work" -o "$W/iso" "$P"
+ISO=$(ls "$W"/iso/*.iso | head -n1)
+NAME="Widgdows-OS-Hyprland-$(date +%Y.%m.%d).iso"
+mv "$ISO" "$OUT/$NAME"
+( cd "$OUT" && sha256sum "$NAME" > "$NAME.sha256" )
+sudo rm -rf "$W"
+say "Done: out/$NAME"

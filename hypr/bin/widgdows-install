@@ -1,0 +1,17 @@
+#!/bin/bash
+# Installs Widgdows OS with the Arch Linux installer (archinstall). Widgdows' settings are filled in already.
+clear
+printf '\n   \033[1mInstall Widgdows OS\033[0m\n\n'
+printf '   In the menu, set at least:\n'
+printf '     - Disk configuration   (the disk to install on: everything on it is erased)\n'
+printf '     - Authentication       (your user name and password)\n'
+printf '     - Graphics driver      (under Profile: pick Nvidia for an Nvidia card)\n'
+printf '   Then choose Install.\n\n   Press Enter to start. '
+read -r
+if ! ping -c1 -W3 archlinux.org >/dev/null 2>&1; then
+    printf '\n   No internet. Connect first (Super + I, then Network), then run this again.\n   Press Enter. '
+    read -r; exit 1
+fi
+sudo archinstall --config /usr/share/widgdows/archinstall.json
+printf '\n   Done. Restart the computer and take out the USB stick. Press Enter. '
+read -r
