@@ -41,6 +41,17 @@ Singleton {
         music: "#ff5e3a", calendar: "#ff375f", battery: "#30d158", system: "#5e5ce6",
         clock: "#0a84ff", photos: "#64d2ff", notes: "#ffd60a", weather: "#40c8e0", timer: "#ff9f0a"
     })
+    // per-widget style (the widget editor): colours, fonts
+    readonly property var swatches: ["", "#0a84ff", "#5e5ce6", "#bf5af2", "#ff375f", "#ff453a", "#ff9f0a", "#ffd60a", "#30d158", "#64d2ff", "#8e8e93", "#1c1c1e", "#ffffff"]
+    readonly property var fonts: ({ inter: "Inter", doto: "Doto", serif: "Noto Serif", mono: "Noto Sans Mono" })
+    function fontOf(k) { return fonts[k] || ui }
+    // the colour a widget's glass gets: its own pick, else its default, with the chosen strength
+    function styleHue(item, def) {
+        const st = item && item.strength !== undefined ? item.strength : -1;
+        if (item && item.hue) { const c = Qt.color(item.hue); return Qt.rgba(c.r, c.g, c.b, st >= 0 ? st : 0.45) }
+        if (st >= 0) { const d = Qt.color(def); return Qt.rgba(d.r, d.g, d.b, d.a > 0 ? st : 0) }
+        return def;
+    }
     function hue(name, strength) { const c = Qt.color(hues[name] || "#8e8e93"); return Qt.rgba(c.r, c.g, c.b, strength === undefined ? 0.42 : strength) }
     function icon(name) { return String.fromCodePoint(ic[name]) }
 }

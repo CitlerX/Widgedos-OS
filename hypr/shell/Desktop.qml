@@ -58,8 +58,9 @@ PanelWindow {
         for (const it of items) {
             let at = -1;
             for (let i = 0; i < lm.count; i++) if (lm.get(i).wid === it.id) { at = i; break }
-            if (at < 0) lm.append({ wid: it.id, type: it.type, fx: it.x, fy: it.y, note: it.note || "", small: !!it.small, wide: !!it.wide });
-            else { lm.setProperty(at, "fx", it.x); lm.setProperty(at, "fy", it.y); lm.setProperty(at, "note", it.note || "") }
+            const js = JSON.stringify(it);
+            if (at < 0) lm.append({ wid: it.id, type: it.type, fx: it.x, fy: it.y, json: js });
+            else { lm.setProperty(at, "fx", it.x); lm.setProperty(at, "fy", it.y); if (lm.get(at).json !== js) lm.setProperty(at, "json", js) }
         }
     }
     Connections { target: Widgets; function onItemsChanged() { win.sync() } }
@@ -81,13 +82,19 @@ PanelWindow {
         GlassPanel { anchors.fill: parent; radius: parent.radius; bezel: 20 * win.s; fill: 0.5; tint: 0.08 }
         Row {
             id: doneRow; anchors.centerIn: parent; spacing: 18 * win.s
-            Text { anchors.verticalCenter: parent.verticalCenter; text: "Drag widgets to move them"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 15 * win.s }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: "Drag to move · click to style"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 15 * win.s }
             Rectangle {
                 width: 88 * win.s; height: 34 * win.s; radius: height / 2; color: Theme.accent
                 Text { anchors.centerIn: parent; text: "Done"; color: "white"; font.family: Theme.ui; font.pixelSize: 15 * win.s; font.weight: Font.DemiBold }
                 TapHandler { onTapped: Widgets.editing = false }
             }
         }
+    }
+    WidgetInspector {
+        visible: Widgets.editing && !!it
+        // on the other side of the screen from the widget being styled
+        x: it && it.x > 0.45 ? 30 * win.s : parent.width - width - 30 * win.s
+        anchors.top: parent.top; anchors.topMargin: 140 * win.s
     }
     WidgetGallery {
         visible: Widgets.editing

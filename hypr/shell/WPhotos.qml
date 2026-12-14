@@ -9,6 +9,7 @@ Item {
     property real s: 1
     property Item glass: null
     property var item: ({})
+    readonly property string ui: Theme.fontOf(item ? item.font : "")
     implicitWidth: (item.wide ? 352 : 320) * s; implicitHeight: (item.wide ? 170 : 240) * s
     property var pics: []
     property int at: 0
@@ -30,9 +31,9 @@ Item {
         }
     }
     Timer { interval: 600000; repeat: true; running: true; onTriggered: find.running = true }
-    GlassPanel { anchors.fill: parent; source: w.glass; radius: 30 * w.s; bezel: 26 * w.s; refraction: 26 * w.s; hue: Theme.hue("photos", 0.4) }
+    GlassPanel { anchors.fill: parent; source: w.glass; radius: (w.item && w.item.radius !== undefined ? w.item.radius : 30) * w.s; bezel: 26 * w.s; refraction: 26 * w.s; hue: Theme.styleHue(w.item, Theme.hue("photos", 0.4)) }
     ClippingRectangle {
-        anchors.fill: parent; anchors.margins: 7 * w.s; radius: 24 * w.s; color: "transparent"
+        anchors.fill: parent; anchors.margins: 7 * w.s; radius: Math.max(0, (w.item && w.item.radius !== undefined ? w.item.radius : 30) - 6) * w.s; color: "transparent"
         visible: w.pics.length > 0
         // two pictures that cross-fade
         Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 640; source: w.srcB }
@@ -45,6 +46,6 @@ Item {
     Column {
         anchors.centerIn: parent; spacing: 6 * w.s; visible: w.pics.length === 0
         Glyph { anchors.horizontalCenter: parent.horizontalCenter; name: "photos"; font.pixelSize: 44 * w.s }
-        Text { text: "Put photos in Pictures"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 15 * w.s }
+        Text { text: "Put photos in Pictures"; color: Theme.text; font.family: w.ui; font.pixelSize: 15 * w.s }
     }
 }

@@ -4,7 +4,6 @@ import QtQuick.Layouts
 // Now playing: a spinning record, the song, a progress bar and buttons
 Card {
     id: w
-    property var item: ({})
     implicitWidth: 420 * s; implicitHeight: 200 * s
     hue: Theme.hue("music", 0.42); pad: 20
     RowLayout {
@@ -22,8 +21,8 @@ Card {
         }
         ColumnLayout {
             Layout.fillWidth: true; spacing: 4 * w.s
-            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.title || "Nothing playing"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 19 * w.s; font.weight: Font.Bold }
-            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.artist || "Play something in Spotify"; color: Qt.rgba(1, 1, 1, 0.72); font.family: Theme.ui; font.pixelSize: 15 * w.s }
+            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.title || "Nothing playing"; color: Theme.text; font.family: w.ui; font.pixelSize: 19 * w.s; font.weight: Font.Bold }
+            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.artist || "Play something in Spotify"; color: Qt.rgba(1, 1, 1, 0.72); font.family: w.ui; font.pixelSize: 15 * w.s }
             Item { Layout.preferredHeight: 6 * w.s }
             Rectangle {
                 Layout.fillWidth: true; height: 4 * w.s; radius: 2 * w.s; color: Qt.rgba(1, 1, 1, 0.22)
@@ -31,9 +30,9 @@ Card {
             }
             RowLayout {
                 Layout.fillWidth: true
-                Text { text: Player.fmt(Player.position); color: Theme.dim; font.family: Theme.ui; font.pixelSize: 11 * w.s }
+                Text { text: Player.fmt(Player.position); color: Theme.dim; font.family: w.ui; font.pixelSize: 11 * w.s }
                 Item { Layout.fillWidth: true }
-                Text { text: Player.length > 0 ? "-" + Player.fmt(Player.length - Player.position) : ""; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 11 * w.s }
+                Text { text: Player.length > 0 ? "-" + Player.fmt(Player.length - Player.position) : ""; color: Theme.dim; font.family: w.ui; font.pixelSize: 11 * w.s }
             }
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter; spacing: 26 * w.s

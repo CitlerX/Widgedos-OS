@@ -3,18 +3,17 @@ import QtQuick
 // A sticky note (saved with the widget layout)
 Card {
     id: w
-    property var item: ({})
     implicitWidth: 300 * s; implicitHeight: 240 * s
     hue: Theme.hue("notes", 0.38); pad: 18
-    Text { id: head; text: "Notes"; color: "#ffd60a"; font.family: Theme.ui; font.pixelSize: 17 * w.s; font.weight: Font.Bold }
+    Text { id: head; text: "Notes"; color: "#ffd60a"; font.family: w.ui; font.pixelSize: 17 * w.s; font.weight: Font.Bold }
     Flickable {
         anchors.top: head.bottom; anchors.topMargin: 8 * w.s; anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
         contentHeight: edit.implicitHeight; clip: true
         TextEdit {
             id: edit
             width: parent.width; wrapMode: TextEdit.Wrap
-            text: w.item.note || ""
-            color: Theme.text; font.family: Theme.ui; font.pixelSize: 16 * w.s
+            Component.onCompleted: text = w.item.note || ""
+            color: Theme.text; font.family: w.ui; font.pixelSize: 16 * w.s
             selectByMouse: true; selectionColor: Theme.accent
             onTextChanged: if (activeFocus) saveLater.restart()
             Text { visible: !edit.text && !edit.activeFocus; text: "Click to write…"; color: Theme.dim; font: edit.font }

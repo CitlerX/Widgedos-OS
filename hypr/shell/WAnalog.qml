@@ -7,10 +7,11 @@ Item {
     property real s: 1
     property Item glass: null
     property var item: ({})
+    readonly property string ui: Theme.fontOf(item ? item.font : "")
     implicitWidth: 200 * s; implicitHeight: 200 * s
     SystemClock { id: clock; precision: SystemClock.Seconds }
     readonly property real hh: clock.hours % 12 + clock.minutes / 60
-    GlassPanel { anchors.fill: parent; source: w.glass; radius: width / 2; bezel: 34 * w.s; refraction: 30 * w.s; hue: Theme.hue("clock", 0.38) }
+    GlassPanel { anchors.fill: parent; source: w.glass; radius: width / 2; bezel: 34 * w.s; refraction: 30 * w.s; hue: Theme.styleHue(w.item, Theme.hue("clock", 0.38)) }
     Repeater {
         model: 12
         Rectangle {

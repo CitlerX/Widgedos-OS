@@ -8,9 +8,8 @@ Item {
     required property string type
     required property real fx
     required property real fy
-    required property string note
-    required property bool small
-    required property bool wide
+    required property string json
+    readonly property var cfg: JSON.parse(json)
     property real s: 1
     property Item glass: null
     property real areaW: 1920
@@ -32,14 +31,14 @@ Item {
 
     WidgetView {
         id: view
-        type: f.type; s: f.s; glass: f.glass; config: ({ id: f.wid, note: f.note, small: f.small, wide: f.wide })
+        type: f.type; s: f.s * (f.cfg.scale || 1); glass: f.glass; config: f.cfg
         layer.enabled: Widgets.editing
         layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 1; shadowOpacity: 0.5; shadowVerticalOffset: 10 }
     }
 
     // edit mode: a gentle wiggle
     property real wob: 0
-    rotation: Widgets.editing && !drag.active ? wob : 0
+    rotation: Widgets.editing && !drag.active && Widgets.selected !== f.wid ? wob : 0
     SequentialAnimation on wob {
         running: Widgets.editing; loops: Animation.Infinite
         NumberAnimation { to: 0.7; duration: 140 + (f.wid.length % 5) * 12; easing.type: Easing.InOutSine }
@@ -60,8 +59,13 @@ Item {
         cursorShape: Qt.ClosedHandCursor
         onActiveChanged: {
             Widgets.dragging = active;
-            if (!active) Widgets.move(f.wid, f.x / f.areaW, f.y / f.areaH);
+            if (!active) Widgets.move(f.wid, f.x / f.areaW, f.y / f.areaH); else Widgets.selected = f.wid;
         }
     }
-    TapHandler { onLongPressed: Widgets.editing = true; gesturePolicy: TapHandler.DragThreshold }
+    TapHandler { onLongPressed: Widgets.editing = true; onTapped: if (Widgets.editing) Widgets.selected = f.wid; gesturePolicy: TapHandler.DragThreshold }
+    Rectangle {   // selected for styling
+        visible: Widgets.editing && Widgets.selected === f.wid
+        anchors.fill: parent; anchors.margins: -5 * f.s; radius: 38 * f.s; color: "transparent"
+        border.width: 2.5 * f.s; border.color: Theme.accent
+    }
 }

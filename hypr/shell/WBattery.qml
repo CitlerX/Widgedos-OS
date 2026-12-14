@@ -5,7 +5,6 @@ import Quickshell.Bluetooth
 // Batteries: this computer and connected Bluetooth devices (headphones, mouse, controller)
 Card {
     id: w
-    property var item: ({})
     implicitWidth: 320 * s; implicitHeight: 150 * s
     hue: Theme.hue("battery", 0.36); pad: 18
     readonly property var rows: {
@@ -32,7 +31,7 @@ Card {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: modelData.value < 0 ? "On" : Math.round(modelData.value * 100) + "%"
-                    color: Theme.text; font.family: Theme.ui; font.pixelSize: 15 * w.s; font.weight: Font.DemiBold
+                    color: Theme.text; font.family: w.ui; font.pixelSize: 15 * w.s; font.weight: Font.DemiBold
                 }
             }
         }
