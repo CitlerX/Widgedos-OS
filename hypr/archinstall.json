@@ -80,6 +80,7 @@
     "flatpak install -y --noninteractive --system flathub org.vinegarhq.Sober || true",
     "flatpak install -y --noninteractive --system flathub com.visualstudio.code || true",
     "for h in /home/*/; do u=$(basename \"$h\"); su - \"$u\" -c 'curl -fsSL https://claude.ai/install.sh | bash' || true; su - \"$u\" -c 'curl -fsSL https://opencode.ai/install | bash' || true; done",
+    "for h in /home/*/; do u=$(basename \"$h\"); su - \"$u\" -c 'curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh | sh' || true; done",
     "for h in /home/*/; do u=$(basename \"$h\"); usermod -aG vboxusers,gamemode \"$u\" || true; done"
   ]
 }
