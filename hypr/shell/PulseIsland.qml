@@ -63,7 +63,10 @@ PanelWindow {
         : Player.playing && Timers.next ? "both"
         : Player.playing ? "music"
         : Timers.next ? "timer" : "idle"
-    readonly property size want: {
+    // pointing at the island makes it swell a little (more when it is a notch); clicking opens it
+    readonly property bool swell: hov.hovered && ["idle", "music", "timer", "both"].indexOf(mode) >= 0
+    readonly property size want: Qt.size(baseWant.width + (swell ? 36 : 0), baseWant.height + (swell ? 8 : 0))
+    readonly property size baseWant: {
         switch (mode) {
         case "open": return Qt.size(480, Timers.list.length ? 250 : 206);
         case "note": return Qt.size(430, 78);
@@ -71,7 +74,7 @@ PanelWindow {
         case "both": return Qt.size(400, 38);
         case "music": return Qt.size(360, 38);
         case "timer": return Qt.size(220, 38);
-        default: return win.notched ? Qt.size(230, 34) : Qt.size(hov.hovered ? 210 : 180, 34);
+        default: return win.notched ? Qt.size(230, 34) : Qt.size(180, 34);
         }
     }
 
