@@ -17,6 +17,18 @@ arch-chroot "$R" pacman -S --needed --noconfirm playerctl libpulse brightnessctl
 # Steam for games (Proton). Not fatal if it fails.
 arch-chroot "$R" pacman -S --needed --noconfirm steam || echo "steam could not be installed"
 
+# Claude: the desktop app (from Anthropic's download server) and Claude Code for each user
+/usr/bin/widgdows-claude-install "$R" || echo "the Claude app could not be installed"
+arch-chroot "$R" pacman -S --needed --noconfirm qemu-base edk2-ovmf virtiofsd || echo "Cowork's virtual machine tools could not be installed"
+mkdir -p "$R/etc/profile.d" "$R/etc/fish/conf.d"
+echo 'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac' > "$R/etc/profile.d/local-bin.sh"
+echo 'fish_add_path -g ~/.local/bin' > "$R/etc/fish/conf.d/local-bin.fish"
+while IFS=: read -r name _ uid _ _ home _; do
+  [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] && [ -d "$R$home" ] || continue
+  arch-chroot "$R" usermod -aG kvm "$name" || true
+  arch-chroot "$R" su - "$name" -c 'curl -fsSL https://claude.ai/install.sh | bash' || echo "Claude Code could not be installed for $name"
+done < "$R/etc/passwd"
+
 arch-chroot "$R" /usr/bin/widgdows-os-apply --users --initramfs
 echo "== done"
 exit 0

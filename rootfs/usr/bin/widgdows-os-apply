@@ -18,7 +18,7 @@ fi
 
 # New users get Widgdows at login (and not the CachyOS welcome app)
 cp -rT "$S/skel" /etc/skel
-for f in /etc/xdg/autostart/*hello*.desktop; do
+for f in /etc/xdg/autostart/*hello*.desktop /etc/skel/.config/autostart/*hello*.desktop; do
   [ -e "$f" ] && printf '[Desktop Entry]\nHidden=true\n' > "/etc/skel/.config/autostart/$(basename "$f")"
 done
 

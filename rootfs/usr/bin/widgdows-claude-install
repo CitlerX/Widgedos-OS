@@ -1,0 +1,24 @@
+#!/bin/bash
+# Installs (or updates) the Claude desktop app from Anthropic's own download server.
+#   sudo widgdows-claude-install          install or update on this system
+#   widgdows-claude-install <root>        install into another system (used by the installer)
+# Anthropic makes the Linux app for Ubuntu and Debian (beta). Widgdows OS is Arch-based, so the official
+# package is unpacked here; if the app does not start, Claude Code (`claude` in a terminal) still works.
+set -euo pipefail
+R="${1:-/}"
+BASE=https://downloads.claude.ai/claude-desktop/apt/stable
+[ "$(id -u)" = 0 ] || { echo "Run it with sudo: sudo widgdows-claude-install"; exit 1; }
+
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+F=$(curl -fsS "$BASE/dists/stable/main/binary-amd64/Packages" | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' | sort -V | tail -n1 | cut -d' ' -f2)
+[ -n "$F" ] || { echo "Could not find the Claude app on downloads.claude.ai"; exit 1; }
+echo "Downloading $(basename "$F")"
+curl -fL --progress-bar -o "$T/claude.deb" "$BASE/$F"
+
+( cd "$T" && bsdtar -xf claude.deb && mkdir root && bsdtar -C root -xf data.tar.* )
+rm -rf "$T/root/etc/apt" "$T/root/usr/share/keyrings" "$T/root/etc/default"   # apt only, not used on Arch
+( cd "$T/root" && find . -type f -o -type l | sed 's|^\./||' ) > "$T/files.txt"
+cp -a "$T/root/." "$R/"
+mkdir -p "$R/usr/share/widgdows-os"; cp "$T/files.txt" "$R/usr/share/widgdows-os/claude-desktop.files"   # list of files, to remove it again
+find "$R/usr/lib" "$R/opt" -path '*laude*' -name chrome-sandbox -exec chmod 4755 {} + 2>/dev/null || true
+echo "Claude is installed. Start it from the start menu, or run claude-desktop."

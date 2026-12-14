@@ -44,8 +44,10 @@ install -m644 "$HERE/rootfs/usr/share/widgdows-os/os-release" "$A/airootfs/etc/o
 install -m644 "$HERE/live/hostname" "$A/airootfs/etc/hostname"
 # Helper programs Widgdows uses (music, sound, brightness, glass)
 printf '%s\n' playerctl libpulse brightnessctl xorg-xprop libxss >> "$A/packages_desktop.x86_64"
+# The live session shows Widgdows, not the CachyOS welcome window ("Install Widgdows OS" is on the desktop)
+sed -i '/^cachyos-hello$/d' "$A/packages_desktop.x86_64"
 # Permissions inside the ISO
-sed -i '/^file_permissions=(/a\  ["/opt/widgdows/chrome-sandbox"]="0:0:4755"\n  ["/usr/bin/widgdows"]="0:0:755"\n  ["/usr/bin/widgdows-session"]="0:0:755"\n  ["/usr/bin/widgdows-os-apply"]="0:0:755"\n  ["/usr/bin/widgdows-os-install-target"]="0:0:755"\n  ["/usr/bin/widgdows-calamares-setup"]="0:0:755"' "$A/profiledef.sh"
+sed -i '/^file_permissions=(/a\  ["/opt/widgdows/chrome-sandbox"]="0:0:4755"\n  ["/usr/bin/widgdows"]="0:0:755"\n  ["/usr/bin/widgdows-session"]="0:0:755"\n  ["/usr/bin/widgdows-os-apply"]="0:0:755"\n  ["/usr/bin/widgdows-os-install-target"]="0:0:755"\n  ["/usr/bin/widgdows-calamares-setup"]="0:0:755"\n  ["/usr/bin/widgdows-claude-install"]="0:0:755"' "$A/profiledef.sh"
 sed -i -e 's|^iso_publisher=.*|iso_publisher="Widgdows OS <https://github.com/CitlerX/Widgedos-OS>"|' \
        -e 's|^iso_application=.*|iso_application="Widgdows OS Live/Install"|' "$A/profiledef.sh"
 # The installer: Widgdows OS name, logo, colours and the step that installs Widgdows OS
