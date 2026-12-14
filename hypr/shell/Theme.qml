@@ -22,7 +22,7 @@ Singleton {
         bluetoothOff: 0xF00B2, sun: 0xF05A8, headphones: 0xF02CB, play: 0xF040A, pause: 0xF03E4,
         next: 0xF04AD, prev: 0xF04AE, music: 0xF075A, lock: 0xF033E, logout: 0xF0343,
         restart: 0xF0709, power: 0xF0425, search: 0xF0349, volume: 0xF057E, monitor: 0xF0379,
-        palette: 0xF03D8, image: 0xF02E9, steam: 0xF04D3
+        palette: 0xF03D8, image: 0xF02E9, steam: 0xF04D3, discord: 0xF066F
     })
     function icon(name) { return String.fromCodePoint(ic[name]) }
 }

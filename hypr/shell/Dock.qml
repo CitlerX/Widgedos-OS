@@ -22,6 +22,8 @@ PanelWindow {
         ["terminal", "kitty"],
         ["folder", "nautilus"],
         ["firefox", "firefox"],
+        ["discord", "discord"],
+        ["steam", "steam"],
         ["spotify", "spotify-launcher || spotify"],
         ["code", "code"]
     ]

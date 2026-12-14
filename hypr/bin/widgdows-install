@@ -12,15 +12,16 @@ if ! ping -c1 -W3 archlinux.org >/dev/null 2>&1; then
     printf '\n   No internet. Connect first (Super + I, then Network), then run this again.\n   Press Enter. '
     read -r; exit 1
 fi
-# Steam and Wallpaper Engine for Linux go in too when they can be installed
 cfg=/tmp/widgdows-archinstall.json
 sudo pacman -Sy >/dev/null 2>&1
-extra=()
-for p in steam linux-wallpaperengine-v3-bin; do pacman -Si "$p" >/dev/null 2>&1 && extra+=("$p"); done
-python3 - "$cfg" "${extra[@]}" <<'PY'
-import json, sys
+# only packages that can be found right now (one missing package would stop the whole installation)
+python3 - "$cfg" <<'PY'
+import json, subprocess, sys
 c = json.load(open('/usr/share/widgdows/archinstall.json'))
-c['packages'] += sys.argv[2:]
+ok = [p for p in c['packages'] if subprocess.run(['pacman', '-Si', p], capture_output=True).returncode == 0]
+skipped = sorted(set(c['packages']) - set(ok))
+if skipped: print('   Left out (not available right now):', ', '.join(skipped))
+c['packages'] = ok
 json.dump(c, open(sys.argv[1], 'w'), indent=2)
 PY
 sudo archinstall --config "$cfg"

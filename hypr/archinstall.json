@@ -1,23 +1,85 @@
 {
   "archinstall-language": "English",
-  "audio_config": { "audio": "pipewire" },
-  "bootloader_config": { "bootloader": "Systemd-boot", "uki": false, "removable": false },
+  "audio_config": {
+    "audio": "pipewire"
+  },
+  "bootloader_config": {
+    "bootloader": "Systemd-boot",
+    "uki": false,
+    "removable": false
+  },
   "hostname": "widgdows",
-  "kernels": ["linux"],
-  "locale_config": { "kb_layout": "dk", "sys_enc": "UTF-8", "sys_lang": "en_US" },
-  "network_config": { "type": "nm" },
-  "mirror_config": { "optional_repositories": ["multilib"] },
+  "kernels": [
+    "linux"
+  ],
+  "locale_config": {
+    "kb_layout": "dk",
+    "sys_enc": "UTF-8",
+    "sys_lang": "en_US"
+  },
+  "network_config": {
+    "type": "nm"
+  },
+  "mirror_config": {
+    "optional_repositories": [
+      "multilib"
+    ]
+  },
   "ntp": true,
-  "swap": { "enabled": true, "algorithm": "zstd" },
+  "swap": {
+    "enabled": true,
+    "algorithm": "zstd"
+  },
   "timezone": "Europe/Copenhagen",
   "profile_config": {
     "greeter": "ly",
-    "profile": { "main": "Desktop", "details": ["Hyprland"] }
+    "profile": {
+      "main": "Desktop",
+      "details": [
+        "Hyprland"
+      ]
+    }
   },
-  "packages": ["widgdows-shell", "firefox", "code", "spotify-launcher", "dunst"],
-  "services": ["NetworkManager", "bluetooth"],
+  "packages": [
+    "widgdows-shell",
+    "firefox",
+    "code",
+    "spotify-launcher",
+    "dunst",
+    "discord",
+    "steam",
+    "flatpak",
+    "git",
+    "python",
+    "tailscale",
+    "wireguard-tools",
+    "mpv",
+    "vlc",
+    "7zip",
+    "filelight",
+    "mangohud",
+    "gamemode",
+    "lutris",
+    "virtualbox",
+    "virtualbox-host-modules-arch",
+    "linux-wallpaperengine-v3-bin"
+  ],
+  "services": [
+    "NetworkManager",
+    "bluetooth",
+    "tailscaled"
+  ],
   "custom_commands": [
     "/usr/bin/widgdows-apply",
-    "for h in /home/*/; do u=$(basename \"$h\"); su - \"$u\" -c 'curl -fsSL https://claude.ai/install.sh | bash' || true; done"
+    "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true",
+    "flatpak install -y --noninteractive --system flathub com.brave.Browser || true",
+    "flatpak install -y --noninteractive --system flathub com.google.Chrome || true",
+    "flatpak install -y --noninteractive --system flathub com.heroicgameslauncher.hgl || true",
+    "flatpak install -y --noninteractive --system flathub org.prismlauncher.PrismLauncher || true",
+    "flatpak install -y --noninteractive --system flathub dev.lizardbyte.app.Sunshine || true",
+    "flatpak install -y --noninteractive --system flathub org.vinegarhq.Sober || true",
+    "flatpak install -y --noninteractive --system flathub com.visualstudio.code || true",
+    "for h in /home/*/; do u=$(basename \"$h\"); su - \"$u\" -c 'curl -fsSL https://claude.ai/install.sh | bash' || true; su - \"$u\" -c 'curl -fsSL https://opencode.ai/install | bash' || true; done",
+    "for h in /home/*/; do u=$(basename \"$h\"); usermod -aG vboxusers,gamemode \"$u\" || true; done"
   ]
 }
