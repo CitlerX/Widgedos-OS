@@ -1,7 +1,7 @@
 #!/bin/sh
 # Started at every login (from ~/.config/autostart/widgdows.desktop).
-# First login: puts on the Widgdows look (dark theme, red vinyl wallpaper) and opens the Widgdows editor so you can pick a layout.
-# Later logins: starts Widgdows quietly with the layout you saved.
+# First login: puts on the Widgdows look (dark theme, red vinyl wallpaper).
+# Every login: starts Widgdows (dock, notch, start menu on the Meta key, widgets).
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 if [ ! -f "$CFG/widgdows-os-firstlogin" ]; then
@@ -12,8 +12,6 @@ if [ ! -f "$CFG/widgdows-os-firstlogin" ]; then
   mkdir -p "$CFG" && touch "$CFG/widgdows-os-firstlogin"
 fi
 
-if [ -f "$CFG/Widgdows/layout.json" ]; then
-  exec /usr/bin/widgdows --hidden
-else
-  exec /usr/bin/widgdows
-fi
+# Widgdows is the desktop from the first second: the first start puts up the notch, the dock and widgets by itself
+# (the "Island + dock" layout, which fits any screen). Change everything later in the editor (Ctrl+Alt+E).
+exec /usr/bin/widgdows --hidden --starter=island

@@ -1,26 +1,3 @@
-From c39d42a7230a2cb446108e98d2d1cae079f4f337 Mon Sep 17 00:00:00 2001
-From: Widgdows <widgdows@users.noreply.github.com>
-Date: Mon, 14 Dec 2026 16:51:02 +0100
-Subject: [PATCH] Linux version for KDE Plasma (CachyOS): KWin bridge, .desktop
- apps and icons, playerctl, pactl, Plasma panel and Meta key
-
----
- linux/README.md               |  41 ++
- linux/install.sh              |  57 +++
- linux/kwin/widgdows-bridge.js |  71 +++
- linux/linux.js                | 402 ++++++++++++++++
- linux/uninstall.sh            |  18 +
- main.js                       |  69 ++-
- package-lock.json             | 881 +++++++++++++++++++++++++++++++---
- package.json                  |  28 +-
- preload.js                    |   1 +
- 9 files changed, 1483 insertions(+), 85 deletions(-)
- create mode 100644 linux/README.md
- create mode 100644 linux/install.sh
- create mode 100644 linux/kwin/widgdows-bridge.js
- create mode 100644 linux/linux.js
- create mode 100644 linux/uninstall.sh
-
 diff --git a/linux/README.md b/linux/README.md
 new file mode 100644
 index 0000000..a985508
@@ -641,7 +618,7 @@ index 0000000..6e78676
 +rm -rf "$DEST"
 +echo "Widgdows is removed. Your layouts are still in ~/.config/Widgdows (delete that folder to remove them too)."
 diff --git a/main.js b/main.js
-index 85ab556..f9fb502 100644
+index 85ab556..551481c 100644
 --- a/main.js
 +++ b/main.js
 @@ -1,6 +1,11 @@
@@ -704,7 +681,7 @@ index 85ab556..f9fb502 100644
  function tbSend(c) { tbCfg = c; const sf = screen.getPrimaryDisplay().scaleFactor || 1; cmd(c && !c.restore ? { ...c, reserve: Math.round((c.reserve || 96) * sf) } : c); } // reserve: the dock keeps its own strip, so maximized windows stop above it
  function startStats() {
    let prev = os.cpus();
-@@ -186,14 +196,14 @@ function startStats() {
+@@ -186,14 +196,15 @@ function startStats() {
  /* ===== The app itself: one normal window, which is the editor. The overlay only shows widgets. ===== */
  function createApp() {
    const p = screen.getPrimaryDisplay();
@@ -715,13 +692,15 @@ index 85ab556..f9fb502 100644
    appWin.webContents.on('page-title-updated', e => e.preventDefault()); // keeps the window title fixed so the helper script can recognise the editor and let it cover other windows' buttons
    const sendMax = () => { if (!appWin.isDestroyed()) appWin.webContents.send('maxed', appWin.isMaximized()); };
    appWin.on('maximize', sendMax); appWin.on('unmaximize', sendMax);
-   appWin.loadFile('index.html', { query: { mode: 'app', d: String(p.id), n: '1', p: '1' } });
+-  appWin.loadFile('index.html', { query: { mode: 'app', d: String(p.id), n: '1', p: '1' } });
 -  appWin.once('ready-to-show', () => { if (!startHidden) animShow(appWin); }); hookAnim(appWin);
++  const starter = (process.argv.find(a => a.startsWith('--starter=')) || '').slice(10).replace(/[^a-z]/g, ''); // e.g. --starter=crimson: first start picks this layout by itself (Widgdows OS)
++  appWin.loadFile('index.html', { query: { mode: 'app', d: String(p.id), n: '1', p: '1', ...(starter ? { st: starter } : {}) } });
 +  appWin.once('ready-to-show', () => { if (LX) lx.blur(appWin); if (!startHidden) animShow(appWin); }); hookAnim(appWin);
    appWin.on('close', e => { if (!quitting) { e.preventDefault(); appWin.hide(); } }); // closing the window keeps the widgets running
  }
  /* ===== macOS-style window animations for Widgdows' own windows (editor, Settings): open, close, minimize ("genie" into the dock) ===== */
-@@ -250,6 +260,7 @@ function syncNotch() {
+@@ -250,6 +261,7 @@ function syncNotch() {
        webPreferences: { preload: path.join(__dirname, 'preload.js') } });
      notchWin.setMinimizable(false); notchWin.setAlwaysOnTop(true, 'screen-saver');
      notchWin.setIgnoreMouseEvents(true, { forward: true });
@@ -729,7 +708,7 @@ index 85ab556..f9fb502 100644
      notchWin.loadFile('notch.html');
      notchWin.once('ready-to-show', () => notchWin.showInactive());
    } else notchWin.setBounds(notchBounds());
-@@ -263,6 +274,7 @@ function createStart() {
+@@ -263,6 +275,7 @@ function createStart() {
    startWin = new BrowserWindow({ width: startLook().w, height: startLook().h, show: false, frame: false, transparent: true, resizable: false, skipTaskbar: true, alwaysOnTop: true, hasShadow: false, icon: ICON,
      webPreferences: { preload: path.join(__dirname, 'preload.js') } });
    startWin.setAlwaysOnTop(true, 'pop-up-menu');
@@ -737,7 +716,7 @@ index 85ab556..f9fb502 100644
    startWin.loadFile('start.html');
    startWin.on('blur', () => hideStart());
    startWin.webContents.on('console-message', (_, lv, m) => { if (lv >= 2) logLine('start.html: ' + m); });
-@@ -281,6 +293,7 @@ function toggleStart2() {
+@@ -281,6 +294,7 @@ function toggleStart2() {
    logLine('start: show'); startWin.webContents.send('start-open'); startWin.show(); startWin.focus(); logLine('start: shown');
  }
  function syncWinKey() { // helper script that listens for the Windows key on its own
@@ -745,7 +724,7 @@ index 85ab556..f9fb502 100644
    const st = startCfg().winKey !== false, wi = !!settingsOf().macset, on = process.platform === 'win32' && (st || wi);
    const kf = path.join(app.getPath('userData'), 'winkey.cfg'), want = [st ? 'start' : '', wi ? 'wini' : ''].join(',');
    try { if (!fs.existsSync(kf) || fs.readFileSync(kf, 'utf8') !== want) fs.writeFileSync(kf, want); } catch {}
-@@ -292,6 +305,7 @@ function syncWinKey() { // helper script that listens for the Windows key on its
+@@ -292,6 +306,7 @@ function syncWinKey() { // helper script that listens for the Windows key on its
    } else if (!on && winkeyProc) { winkeyProc.kill(); winkeyProc = null; winkeyOn = false; }
  }
  async function scanApps() { // installed apps = Start menu shortcuts + Windows Store apps
@@ -753,7 +732,7 @@ index 85ab556..f9fb502 100644
    if (appCache && Date.now() - appCacheAt < 60000) return appCache;
    const roots = [path.join(process.env.ProgramData || 'C:\\ProgramData', 'Microsoft', 'Windows', 'Start Menu', 'Programs'), path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs')];
    const out = new Map();
-@@ -312,7 +326,7 @@ async function scanApps() { // installed apps = Start menu shortcuts + Windows S
+@@ -312,7 +327,7 @@ async function scanApps() { // installed apps = Start menu shortcuts + Windows S
  }
  function defaultGroups(apps) { // first time: Pinned + groups from the Start menu folders
    const favs = [];
@@ -762,7 +741,7 @@ index 85ab556..f9fb502 100644
    const by = {}; apps.forEach(a => { if (a.group) (by[a.group] = by[a.group] || []).push(a); });
    const cut = a => ({ name: a.name, path: a.path, uwp: a.uwp });
    if (!favs.length) apps.slice(0, 8).forEach(a => favs.push(a)); // never an empty start menu: fall back to the first apps
-@@ -322,6 +336,7 @@ function defaultGroups(apps) { // first time: Pinned + groups from the Start men
+@@ -322,6 +337,7 @@ function defaultGroups(apps) { // first time: Pinned + groups from the Start men
  }
  function launchItem(it) {
    if (!it) return;
@@ -770,7 +749,7 @@ index 85ab556..f9fb502 100644
    if (it.uwp && /^[\w.!\-_]+$/.test(it.uwp)) spawn('explorer.exe', ['shell:AppsFolder\\' + it.uwp], { detached: true, stdio: 'ignore' }).unref();
    else if (typeof it.path === 'string' && it.path) shell.openPath(it.path);
  }
-@@ -331,6 +346,7 @@ function onMedia(m) { // music from Windows + cover (only fetched when the title
+@@ -331,6 +347,7 @@ function onMedia(m) { // music from Windows + cover (only fetched when the title
    if (title !== lastTitle) { lastTitle = title; fetchArt(); }
  }
  function fetchArt() {
@@ -778,7 +757,7 @@ index 85ab556..f9fb502 100644
    if (process.platform !== 'win32' || !lastTitle) return all('art', '');
    if (artBusy) return; artBusy = true; const mine = lastTitle;
    execFile('powershell', psArgs('art.ps1'), { windowsHide: true, timeout: 15000, maxBuffer: 8e6 }, (e, out) => {
-@@ -349,6 +365,8 @@ function migrateOld() { // moves layout and presets from the old folder (before
+@@ -349,6 +366,8 @@ function migrateOld() { // moves layout and presets from the old folder (before
    } catch {}
  }
  app.whenReady().then(() => {
@@ -787,7 +766,7 @@ index 85ab556..f9fb502 100644
    iconGuardInit();
    if (!gotLock) return;
    logLine(`startup: Windows has been on for ${Math.round(os.uptime())} s, Widgdows needed ${process.uptime().toFixed(1)} s to get ready${process.argv.includes('--hidden') ? ' (started with Windows)' : ''}`);
-@@ -374,10 +392,15 @@ app.whenReady().then(() => {
+@@ -374,10 +393,15 @@ app.whenReady().then(() => {
    for (const k of ['Control+Alt+T', 'Control+Alt+D']) logLine('shortcut ' + k + ' ' + (globalShortcut.register(k, toggleDock) ? 'registered' : 'FAILED (taken by another app)')); // show/hide the dock layer
    globalShortcut.register('Control+Alt+I', () => openSettings('home')); // Widgdows' Settings (macOS style when that is turned on)
    globalShortcut.register('Control+Alt+Space', toggleStart); // fallback if the Windows key can't be caught
@@ -803,7 +782,7 @@ index 85ab556..f9fb502 100644
  function audioStart() {
    if (volProc || process.platform !== 'win32') return;
    volProc = spawn('powershell', psArgs('audio.ps1'), { stdio: ['pipe', 'pipe', 'ignore'] }); let vb = '';
-@@ -388,7 +411,7 @@ function audioStart() {
+@@ -388,7 +412,7 @@ function audioStart() {
    volProc.on('exit', c => { logLine('audio script exited ' + c); volProc = null; });
  }
  const AUDIO_CMD = /^(list|getbright|vol (out|in) \d{1,3}|mute (out|in) [01]|bright \d{1,3}|def [\w{}.#-]{4,200})$/;
@@ -812,7 +791,7 @@ index 85ab556..f9fb502 100644
  ipcMain.handle('audio-state', () => ({ dev: audioDev, br: audioBr }));
  
  /* ===== macOS-style Settings window: Widgdows' own window that mirrors common Windows settings ===== */
-@@ -406,27 +429,27 @@ function openMacSettings(pane) {
+@@ -406,27 +430,27 @@ function openMacSettings(pane) {
      macWin.on('closed', () => { macWin = null; });
    } else { if (pane) macWin.webContents.send('mac-pane', pane); if (macWin.isMinimized()) macWin.restore(); macWin.show(); macWin.focus(); }
  }
@@ -847,7 +826,7 @@ index 85ab556..f9fb502 100644
  });
  
  /* ===== IPC ===== */
-@@ -450,9 +473,10 @@ ipcMain.handle('pick-image', async e => {
+@@ -450,9 +474,10 @@ ipcMain.handle('pick-image', async e => {
    return r.canceled ? null : r.filePaths[0];
  });
  ipcMain.handle('pick-app', async e => {
@@ -859,7 +838,7 @@ index 85ab556..f9fb502 100644
    const icon = (await app.getFileIcon(p, { size: 'large' })).toDataURL();
    let target = ''; if (/\.lnk$/i.test(p)) { try { target = shell.readShortcutLink(p).target; } catch {} }
    return { k: 'app', path: p, target, name: path.basename(p).replace(/\.[^.]+$/, ''), icon };
-@@ -514,6 +538,7 @@ async function iconLoad(p) {
+@@ -514,6 +539,7 @@ async function iconLoad(p) {
    try { return await iconLoad2(p); } finally { try { fs.unlinkSync(iconPending()); } catch {} }
  }
  async function iconLoad2(p) {
@@ -867,7 +846,7 @@ index 85ab556..f9fb502 100644
    if (/^uwp:/.test(p)) { const u = await uwpIcon(p.slice(4)); iconCache.set(p, u || ''); return u || ''; }
    const good = img => img && !img.isEmpty();
    const tries = [];
-@@ -539,9 +564,10 @@ ipcMain.handle('lyrics', async (_, artist, title, dur) => {
+@@ -539,9 +565,10 @@ ipcMain.handle('lyrics', async (_, artist, title, dur) => {
  ipcMain.on('wctl', (_, h, a) => { if (Number(h) && ['close', 'min', 'max'].includes(a)) cmd({ wctl: Number(h), act: a }); });
  ipcMain.on('focus', (_, h) => { if (Number(h)) cmd({ focus: Number(h) }); });
  ipcMain.on('act', (_, a) => {
@@ -880,7 +859,7 @@ index 85ab556..f9fb502 100644
    if (a === 'settings') openSettings('home');
  });
  const toEditor = (ch, it) => { if (!it) return; if (appWin && !appWin.isDestroyed()) return appWin.webContents.send(ch, it); createApp(); appWin.webContents.once('did-finish-load', () => setTimeout(() => appWin.webContents.send(ch, it), 1500)); };
-@@ -559,6 +585,7 @@ ipcMain.on('pin-start', async (_, it, on) => {
+@@ -559,6 +586,7 @@ ipcMain.on('pin-start', async (_, it, on) => {
    const c = readCfg(); c.settings = { ...(c.settings || {}), start: { ...(s || {}), groups } }; writeCfg(c); all('settings', { ...DEF_SET, ...c.settings }); logLine('start: ' + (on ? 'pinned ' : 'unpinned ') + app0.name);
  });
  ipcMain.on('launch', (_, p) => { if (typeof p === 'string' && p) shell.openPath(p); });
@@ -888,7 +867,7 @@ index 85ab556..f9fb502 100644
  ipcMain.on('hit', (e, v) => { if (!editing) { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.setIgnoreMouseEvents(!v, { forward: true }); } });
  ipcMain.on('taskbar', (e, raw, payload) => { // the taskbar is shared by all screens
    const c = readCfg(); c.taskbar = raw; writeCfg(c);
-@@ -604,6 +631,7 @@ async function sysInfo() {
+@@ -604,6 +632,7 @@ async function sysInfo() {
    logLine('sysinfo done'); return { locale: app.getSystemLocale(), langs: app.getPreferredSystemLanguages(), hour12, dark: nativeTheme.shouldUseDarkColors, accent, platform: process.platform };
  }
  async function wallpaperPath() {
@@ -896,7 +875,7 @@ index 85ab556..f9fb502 100644
    const tr = path.join(process.env.APPDATA || '', 'Microsoft', 'Windows', 'Themes', 'TranscodedWallpaper');
    return fs.existsSync(tr) ? tr : (process.platform === 'win32' ? await reg('HKCU\\Control Panel\\Desktop', 'WallPaper') : '');
  }
-@@ -623,13 +651,13 @@ ipcMain.handle('capture', async e => { // reads the screen (also Wallpaper Engin
+@@ -623,13 +652,13 @@ ipcMain.handle('capture', async e => { // reads the screen (also Wallpaper Engin
      return s ? s.thumbnail.toDataURL() : null;
    } catch { return null; } finally { hide.forEach(w => w.setOpacity(1)); }
  });
@@ -913,7 +892,7 @@ index 85ab556..f9fb502 100644
  }));
  
  /* ===== Gallery (GitHub as storage) ===== */
-@@ -692,6 +720,7 @@ ipcMain.on('start-toggle', () => toggleStart());
+@@ -692,6 +721,7 @@ ipcMain.on('start-toggle', () => toggleStart());
  ipcMain.on('power', (_, a) => {
    hideStart();
    const run = { lock: ['rundll32.exe', ['user32.dll,LockWorkStation']], sleep: ['rundll32.exe', ['powrprof.dll,SetSuspendState', '0,1,0']], restart: ['shutdown', ['/r', '/t', '0']], shutdown: ['shutdown', ['/s', '/t', '0']] }[a];
@@ -921,7 +900,7 @@ index 85ab556..f9fb502 100644
    if (run && process.platform === 'win32') execFile(run[0], run[1], { windowsHide: true }, () => {});
  });
  ipcMain.on('open-app', () => openApp());
-@@ -757,7 +786,8 @@ ipcMain.handle('glass-set', async (e, src) => {
+@@ -757,7 +787,8 @@ ipcMain.handle('glass-set', async (e, src) => {
  });
  ipcMain.on('open-special', (_, what) => {
    hideStart();
@@ -931,7 +910,7 @@ index 85ab556..f9fb502 100644
    else if (what === 'downloads') shell.openPath(app.getPath('downloads'));
    else if (what === 'settings') openSettings('home');
  });
-@@ -771,3 +801,4 @@ app.on('will-quit', () => {
+@@ -771,3 +802,4 @@ app.on('will-quit', () => {
    if (winkeyProc) winkeyProc.kill();
    if (tbProc) { try { tbProc.stdin.end(); } catch {} } // closed stdin => the script restores the taskbar
  });
@@ -2543,6 +2522,16 @@ index f7033e2..a054377 100644
    taskbar: (raw, payload) => ipcRenderer.send('taskbar', raw, payload),
    setEdit: v => ipcRenderer.send('set-edit', v),
    quit: () => ipcRenderer.send('quit'),
--- 
-2.43.0
-
+diff --git a/renderer.js b/renderer.js
+index 038ed22..854c147 100644
+--- a/renderer.js
++++ b/renderer.js
+@@ -839,7 +839,7 @@ Promise.all([api.load(Q.d), api.locales(), api.presets()]).then(([d, locs, up])
+   if (APP) api.on('maxed', v => document.body.classList.toggle('maxed', !!v));
+   if (APP) startApp();
+   applyLang(); render(); setInterval(fill, 250); setInterval(moreSync, 250); const pollDisk = () => api.disk().then(d => { S.disk = d; S.diskAt = Date.now(); }).catch(() => {}); pollDisk(); setInterval(pollDisk, 60000);
+-  if (first) showWelcome(); else if (APP && d.widgets && SET.tour !== TOUR_V) setTimeout(() => showTour(), 700);
++  if (first) { showWelcome(); const sb = Q.st && document.querySelector(`#welcome [data-w="${Q.st}"]`); if (sb) sb.click(); } else if (APP && d.widgets && SET.tour !== TOUR_V) setTimeout(() => showTour(), 700);
+   if (!APP && Q.p !== '0') { api.taskbar(T, tbPayload()); const at = () => autoTheme(); if (document.readyState === 'complete') at(); else addEventListener('load', at); }
+ });
+ 

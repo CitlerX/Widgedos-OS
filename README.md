@@ -28,7 +28,7 @@ GitHub builds the ISO on every push to `main` (see the **Actions** tab), or when
 | Boot menu | "Widgdows OS" with its own picture |
 | Live desktop | Widgdows starts by itself; "Install Widgdows OS" is on the desktop |
 | Installer | The CachyOS installer as the Widgdows OS installer: own name, logo and colours; it installs Plasma, Widgdows, the helper tools and Steam |
-| Installed system | Named Widgdows OS, red vinyl boot animation, dark theme and wallpaper, Widgdows at every login (the editor opens the first time to pick a layout) |
+| Installed system | Named Widgdows OS, red vinyl boot animation, dark theme and wallpaper, Widgdows is the desktop from the first login: dock, notch, start menu on the Meta key and widgets (open the editor with Ctrl+Alt+E to change the layout) |
 | Claude | The Claude desktop app is downloaded from Anthropic during the installation, and Claude Code (`claude` in a terminal) is installed for your user. Anthropic makes the Linux app for Ubuntu and Debian (beta), so on Widgdows OS it may not start; Claude Code always works. Update the app with `sudo widgdows-claude-install` |
 | Games | Steam with Proton. Games with Easy Anti-Cheat or BattlEye run when the developer allows Linux; games with kernel anti-cheat (Valorant, League of Legends) do not run on any Linux |
 
