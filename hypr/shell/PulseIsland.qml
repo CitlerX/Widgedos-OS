@@ -15,7 +15,7 @@ PanelWindow {
     anchors { top: true }
     implicitWidth: 640 * s
     implicitHeight: 280 * s
-    exclusiveZone: Prefs.islandReserve ? Math.round(46 * s) : 0
+    exclusiveZone: Prefs.islandReserve && !Prefs.mac ? Math.round(46 * s) : 0
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "widgdows-island"
@@ -58,17 +58,20 @@ PanelWindow {
         case "both": return Qt.size(330, 38);
         case "music": return Qt.size(290, 38);
         case "timer": return Qt.size(220, 38);
-        default: return Qt.size(hov.hovered ? 210 : 180, 34);
+        default: return Prefs.mac ? Qt.size(hov.hovered ? 220 : 200, 32) : Qt.size(hov.hovered ? 210 : 180, 34);
         }
     }
 
     Rectangle {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 8 * win.s
+        // in the macOS layout it hangs from the top of the screen like a notch
+        y: Prefs.mac ? 0 : 8 * win.s
         width: win.want.width * win.s
-        height: win.want.height * win.s
+        height: Math.max(win.want.height, Prefs.mac ? 32 : 0) * win.s
         radius: Math.min(height / 2, 36 * win.s)
+        topLeftRadius: Prefs.mac ? 0 : radius
+        topRightRadius: Prefs.mac ? 0 : radius
         color: "black"
         clip: true
         Behavior on width { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }
@@ -84,7 +87,7 @@ PanelWindow {
         // idle: the time
         SystemClock { id: clk; precision: SystemClock.Minutes }
         Text {
-            visible: opacity > 0; opacity: win.mode === "idle" ? 1 : 0
+            visible: opacity > 0; opacity: win.mode === "idle" && !Prefs.mac ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 180 } }
             anchors.centerIn: parent
             text: Qt.formatTime(clk.date, Prefs.clock24 ? "HH:mm" : "h:mm") + "   " + Qt.formatDate(clk.date, "ddd d")

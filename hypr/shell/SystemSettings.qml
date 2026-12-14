@@ -245,6 +245,14 @@ FloatingWindow {
         MacPane {
             icon: "dock"; tone: "#3a3a3c"; title: "Desktop & PulseBar"; description: "The bar at the bottom, the Pulse Island at the top and the widgets on your desktop."
             MacGroup {
+                title: "Layout"
+                footer: "Orchard: PulseBar with live widgets and the Pulse Island. macOS: a menu bar with the island as its notch, a classic dock and small widgets in the corner. Switching also lays out the widgets for that style."
+                MacRow {
+                    title: "Desktop layout"; divider: false
+                    MacSegmented { options: ["Orchard", "macOS"]; current: Prefs.mac ? 1 : 0; onPicked: i => { const n = i === 1 ? "mac" : "orchard"; if (Prefs.layout !== n) { Prefs.layout = n; Widgets.usePreset(n) } } }
+                }
+            }
+            MacGroup {
                 title: "PulseBar"
                 MacRow { title: "Size"; MacSlider { implicitWidth: 240; value: (Prefs.dockScale - 0.7) / 0.7; onMoved: v => Prefs.dockScale = 0.7 + v * 0.7 } }
                 MacRow { title: "Magnification"; MacSwitch { checked: Prefs.dockMagnify; onToggled: v => Prefs.dockMagnify = v } }
@@ -257,6 +265,18 @@ FloatingWindow {
             }
             MacGroup {
                 title: "Widgets"
+                MacRow {
+                    title: "Weather location"; subtitle: "Leave empty to use where your internet connection is"
+                    Rectangle {
+                        width: 200; height: 26; radius: 6; color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.line
+                        TextInput {
+                            id: cityIn
+                            anchors.fill: parent; anchors.margins: 5; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13; clip: true
+                            text: Prefs.weatherCity; onEditingFinished: Prefs.weatherCity = text.trim()
+                            Text { visible: !cityIn.text; text: "Automatic"; color: Theme.dim; font: cityIn.font }
+                        }
+                    }
+                }
                 MacRow { title: "Show widgets on the desktop"; MacSwitch { checked: Prefs.showWidgets; onToggled: v => Prefs.showWidgets = v } }
                 MacRow { title: "Add, move and remove widgets"; divider: false; MacButton { text: "Edit Widgets…"; onClicked: { ShellState.settingsOpen = false; Widgets.editing = true } } }
             }

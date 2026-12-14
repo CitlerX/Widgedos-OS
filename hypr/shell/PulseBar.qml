@@ -71,7 +71,7 @@ PanelWindow {
         height: bar.u + 18 * bar.s
         HoverHandler { id: hot; onHoveredChanged: if (hovered) bar.reveal = true; else hideLater.restart() }
         HoverHandler { id: track; onPointChanged: if (hovered) row.mx = point.position.x - row.x; onHoveredChanged: if (!hovered) row.mx = -9999 }
-        GlassPanel { anchors.fill: parent; radius: height / 2.4; bezel: 22 * bar.s; fill: 0.42; tint: 0.08 }
+        GlassPanel { anchors.fill: parent; radius: Prefs.mac ? 22 * bar.s : height / 2.4; bezel: 22 * bar.s; fill: 0.42; tint: 0.08 }
 
         Row {
             id: row
@@ -150,7 +150,7 @@ PanelWindow {
 
             // live widgets
             BarItem {   // what's playing
-                visible: !!Player.active
+                visible: !!Player.active && !Prefs.mac
                 u: bar.u; mouseX: row.mx; magnify: false; tip: Player.title
                 baseW: nowRow.implicitWidth + 8 * bar.s
                 Row {
@@ -166,6 +166,7 @@ PanelWindow {
                 onRightClicked: Player.next()
             }
             BarItem {   // keyboard layout: EN English (click to switch)
+                visible: !Prefs.mac
                 u: bar.u; mouseX: row.mx; magnify: false; tip: "Switch keyboard (Alt+Shift)"
                 baseW: kbCol.implicitWidth + 16 * bar.s
                 Column {
@@ -176,13 +177,14 @@ PanelWindow {
                 onClicked: Sys.nextLayout()
             }
             BarItem {   // battery
-                visible: Sys.hasBattery
+                visible: Sys.hasBattery && !Prefs.mac
                 u: bar.u; mouseX: row.mx; magnify: false; tip: Math.round(Sys.battery * 100) + "%" + (Sys.charging ? ", charging" : "")
                 baseW: bar.u * 0.8
                 Ring { anchors.centerIn: parent; width: bar.u * 0.66; height: width; thickness: 4 * bar.s; value: Sys.battery; icon: Sys.charging ? "charging" : ""; label: Math.round(Sys.battery * 100); color: Sys.battery < 0.2 ? "#ff453a" : "#30d158" }
                 onClicked: ShellState.openSettings("battery")
             }
             BarItem {   // clock
+                visible: !Prefs.mac
                 u: bar.u; mouseX: row.mx; magnify: false
                 baseW: clockCol.implicitWidth + 16 * bar.s
                 SystemClock { id: clk; precision: SystemClock.Minutes }
@@ -194,6 +196,7 @@ PanelWindow {
                 onClicked: ShellState.toggleControls()
             }
             BarItem {   // notifications
+                visible: !Prefs.mac
                 u: bar.u; mouseX: row.mx; magnify: false; tip: Prefs.dnd ? "Do not disturb" : (Notifs.list.length + " notifications")
                 baseW: bar.u * 0.75
                 Glyph { anchors.centerIn: parent; name: Prefs.dnd ? "bellOff" : "bell"; font.pixelSize: bar.u * 0.46 }
@@ -206,10 +209,32 @@ PanelWindow {
                 onClicked: { Notifs.unread = 0; ShellState.toggleControls() }
             }
             BarItem {   // Controls
+                visible: !Prefs.mac
                 u: bar.u; mouseX: row.mx; magnify: false; tip: "Controls"
                 baseW: bar.u * 0.75
                 Glyph { anchors.centerIn: parent; name: "controls"; font.pixelSize: bar.u * 0.46 }
                 onClicked: ShellState.toggleControls()
+            }
+            // the macOS layout's dock ends with Downloads and the Trash (the live widgets live in the menu bar there)
+            BarItem {
+                visible: Prefs.mac
+                u: bar.u; mouseX: row.mx; magnify: Prefs.dockMagnify; tip: "Downloads"
+                Rectangle {
+                    anchors.fill: parent; anchors.margins: 3 * bar.s; radius: width * 0.24
+                    gradient: Gradient { GradientStop { position: 0; color: "#6ec6ff" } GradientStop { position: 1; color: "#2a8be0" } }
+                    Glyph { anchors.centerIn: parent; name: "downloads"; font.pixelSize: parent.width * 0.55; color: "white" }
+                }
+                onClicked: ShellState.run("xdg-open \"$(xdg-user-dir DOWNLOAD 2>/dev/null || echo $HOME/Downloads)\"")
+            }
+            BarItem {
+                visible: Prefs.mac
+                u: bar.u; mouseX: row.mx; magnify: Prefs.dockMagnify; tip: Sys.trash > 0 ? "Trash (" + Sys.trash + ")" : "Trash"
+                Rectangle {
+                    anchors.fill: parent; anchors.margins: 3 * bar.s; radius: width * 0.24
+                    color: Qt.rgba(1, 1, 1, 0.16); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.22)
+                    Glyph { anchors.centerIn: parent; name: Sys.trash > 0 ? "trash" : "trashO"; font.pixelSize: parent.width * 0.58 }
+                }
+                onClicked: ShellState.run("nautilus trash:///")
             }
         }
     }

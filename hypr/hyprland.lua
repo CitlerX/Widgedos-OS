@@ -62,7 +62,7 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "s
 
 -- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls
 -- (desktop widgets bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
-hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|grove|controls|desktop)$" }, blur = true, ignore_alpha = 0.01 })
+hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|desktop)$" }, blur = true, ignore_alpha = 0.01 })
 -- these animate themselves; the island, the minimize effect and the desktop should not slide around
 hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|island|fx|desktop)$" }, no_anim = true })
 

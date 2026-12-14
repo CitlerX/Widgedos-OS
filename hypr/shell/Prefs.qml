@@ -20,6 +20,9 @@ Singleton {
     property alias dnd: data.dnd
     property alias darkMode: data.darkMode
     property alias barAutoHide: data.barAutoHide
+    property alias layout: data.layout                // "orchard" or "mac" (menu bar, notch, classic dock)
+    property alias weatherCity: data.weatherCity      // empty: find the city from the internet connection
+    readonly property bool mac: data.layout === "mac"
 
     FileView {
         id: file
@@ -46,6 +49,8 @@ Singleton {
             property bool dnd: false
             property bool darkMode: true
             property bool barAutoHide: false
+            property string layout: "orchard"
+            property string weatherCity: ""
         }
     }
 }

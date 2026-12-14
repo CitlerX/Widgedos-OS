@@ -8,6 +8,7 @@ import Quickshell.Hyprland
 ShellRoot {
     Variants { model: Quickshell.screens; delegate: Component { Desktop {} } }
     Variants { model: Quickshell.screens; delegate: Component { PulseBar {} } }
+    Variants { model: Quickshell.screens; delegate: Component { MenuBar {} } }
     Variants { model: Quickshell.screens; delegate: Component { PulseIsland {} } }
     Variants { model: Quickshell.screens; delegate: Component { MinimizeFx {} } }
     Grove {}
@@ -51,6 +52,10 @@ ShellRoot {
         target: "wallpaper"
         function set(id: string): void { Prefs.wallpaper = id }
         function open(): void { ShellState.openSettings("wallpaper") }
+    }
+    IpcHandler {
+        target: "layout"
+        function set(name: string): void { if (name === "mac" || name === "orchard") { Prefs.layout = name; Widgets.usePreset(name) } }
     }
     IpcHandler {
         target: "timer"

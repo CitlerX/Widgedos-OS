@@ -31,7 +31,10 @@ Singleton {
         back: 0xF004D, brightness: 0xF00DF, mute: 0xF0581, airplane: 0xF001D, download: 0xF01DA, shield: 0xF0565,
         translate: 0xF05CA, star: 0xF04CE, folderO: 0xF0256, games: 0xF0297, web: 0xF059F, dev: 0xF0169,
         media: 0xF0333, office: 0xF09EE, tools: 0xF1064, graphics: 0xF0E0C, btAudio: 0xF0970, album: 0xF0025,
-        calc: 0xF00EC, stop: 0xF04DB, widgets: 0xF072C, move: 0xF01BE, sleep: 0xF04B2, disk: 0xF02CA, gauge: 0xF04C5
+        calc: 0xF00EC, stop: 0xF04DB, widgets: 0xF072C, move: 0xF01BE, sleep: 0xF04B2, disk: 0xF02CA, gauge: 0xF04C5,
+        sunny: 0xF0599, night: 0xF0594, partly: 0xF0595, partlyNight: 0xF0F31, cloudy: 0xF0590, fog: 0xF0591, rain: 0xF0597,
+        pouring: 0xF0596, snow: 0xF0598, storm: 0xF0593, arrow: 0xF0390, trashO: 0xF0A7A, downloads: 0xF024D,
+        sleepMode: 0xF0904, about: 0xF02FD, fullscreen: 0xF0293
     })
     // Orchard: coloured glass for the desktop widgets
     readonly property var hues: ({

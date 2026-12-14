@@ -9,12 +9,12 @@ Item {
     property real s: 1
     property Item glass: null
     property var item: ({})
-    implicitWidth: 320 * s; implicitHeight: 240 * s
+    implicitWidth: (item.wide ? 352 : 320) * s; implicitHeight: (item.wide ? 170 : 240) * s
     property var pics: []
     property int at: 0
     Process {
         id: find; running: true
-        command: ["sh", "-c", "find \"$HOME/Pictures\" -maxdepth 3 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) ! -path '*/Screenshots/*' 2>/dev/null | shuf -n 200"]
+        command: ["sh", "-c", "find \"$HOME/Pictures\" -maxdepth 3 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) ! -path '*/Screenshots/*' 2>/dev/null | shuf -n 200 | grep . || ls -1 /usr/share/widgdows/wallpapers/photos/*.jpg 2>/dev/null"]
         stdout: StdioCollector { onStreamFinished: w.pics = text.split("\n").filter(x => x) }
     }
     property bool showA: true

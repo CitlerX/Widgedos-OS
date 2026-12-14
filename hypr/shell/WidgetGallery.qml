@@ -34,14 +34,14 @@ Item {
                     width: modelData.w * g.s; height: modelData.h * g.s
                     scale: cell.k * (h.hovered ? 1.06 : 1); transformOrigin: Item.TopLeft
                     Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                    WidgetView { type: modelData.type; s: g.s; glass: g.glass; config: ({ id: "", note: "" }); enabled: false }
+                    WidgetView { type: modelData.type; s: g.s; glass: g.glass; config: Object.assign({ id: "", note: "" }, modelData.opts || {}); enabled: false }
                 }
                 Text {
                     anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter
                     text: modelData.name; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * g.s
                 }
                 HoverHandler { id: h; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: Widgets.add(modelData.type, 0.42, 0.30) }
+                TapHandler { onTapped: Widgets.add(modelData.type, 0.42, 0.30, modelData.opts) }
             }
         }
     }

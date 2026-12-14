@@ -9,6 +9,8 @@ Item {
     required property real fx
     required property real fy
     required property string note
+    required property bool small
+    required property bool wide
     property real s: 1
     property Item glass: null
     property real areaW: 1920
@@ -30,7 +32,7 @@ Item {
 
     WidgetView {
         id: view
-        type: f.type; s: f.s; glass: f.glass; config: ({ id: f.wid, note: f.note })
+        type: f.type; s: f.s; glass: f.glass; config: ({ id: f.wid, note: f.note, small: f.small, wide: f.wide })
         layer.enabled: Widgets.editing
         layer.effect: MultiEffect { shadowEnabled: true; shadowBlur: 1; shadowOpacity: 0.5; shadowVerticalOffset: 10 }
     }

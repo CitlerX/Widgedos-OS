@@ -58,7 +58,7 @@ PanelWindow {
         for (const it of items) {
             let at = -1;
             for (let i = 0; i < lm.count; i++) if (lm.get(i).wid === it.id) { at = i; break }
-            if (at < 0) lm.append({ wid: it.id, type: it.type, fx: it.x, fy: it.y, note: it.note || "" });
+            if (at < 0) lm.append({ wid: it.id, type: it.type, fx: it.x, fy: it.y, note: it.note || "", small: !!it.small, wide: !!it.wide });
             else { lm.setProperty(at, "fx", it.x); lm.setProperty(at, "fy", it.y); lm.setProperty(at, "note", it.note || "") }
         }
     }
