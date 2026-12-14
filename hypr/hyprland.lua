@@ -53,8 +53,8 @@ hl.animation({ leaf = "layersOut",  enabled = true, speed = 2,   bezier = "glide
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4,   bezier = "glide", style = "slide" })
 
 -- liquid glass: Hyprland blurs what is behind the dock, the launcher and the settings panel
--- (the desktop cards bend the wallpaper themselves, in the shell)
-hl.layer_rule({ match = { namespace = "^widgdows-(dock|launcher|settings)$" }, blur = true, ignore_alpha = 0.01 })
+-- (the desktop cards bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
+hl.layer_rule({ match = { namespace = "^widgdows-(dock|launcher|settings|desktop)$" }, blur = true, ignore_alpha = 0.01 })
 
 -- keys
 local mod = "SUPER"

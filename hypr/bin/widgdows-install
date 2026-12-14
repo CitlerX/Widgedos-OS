@@ -12,6 +12,17 @@ if ! ping -c1 -W3 archlinux.org >/dev/null 2>&1; then
     printf '\n   No internet. Connect first (Super + I, then Network), then run this again.\n   Press Enter. '
     read -r; exit 1
 fi
-sudo archinstall --config /usr/share/widgdows/archinstall.json
+# Steam and Wallpaper Engine for Linux go in too when they can be installed
+cfg=/tmp/widgdows-archinstall.json
+sudo pacman -Sy >/dev/null 2>&1
+extra=()
+for p in steam linux-wallpaperengine-v3-bin; do pacman -Si "$p" >/dev/null 2>&1 && extra+=("$p"); done
+python3 - "$cfg" "${extra[@]}" <<'PY'
+import json, sys
+c = json.load(open('/usr/share/widgdows/archinstall.json'))
+c['packages'] += sys.argv[2:]
+json.dump(c, open(sys.argv[1], 'w'), indent=2)
+PY
+sudo archinstall --config "$cfg"
 printf '\n   Done. Restart the computer and take out the USB stick. Press Enter. '
 read -r

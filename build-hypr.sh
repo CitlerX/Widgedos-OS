@@ -13,6 +13,10 @@ sudo rm -rf "$W"; mkdir -p "$W/repo" "$OUT"
 
 say "1/4 The Widgdows Shell package"
 ( cd "$H/pkg" && PKGDEST="$W/repo" makepkg -f -d --noconfirm )
+# Wallpaper Engine for Linux, from the AUR (prebuilt for x86-64-v3 CPUs: most made since 2015). Optional: the ISO is built without it if this fails.
+if git clone -q --depth 1 https://aur.archlinux.org/linux-wallpaperengine-v3-bin.git "$W/lwe" \
+   && ( cd "$W/lwe" && PKGDEST="$W/repo" makepkg -s -f --noconfirm --needed ); then echo "Wallpaper Engine for Linux: built"
+else echo "Wallpaper Engine for Linux: could not be built, left out"; fi
 repo-add -q "$W/repo/widgdows.db.tar.gz" "$W"/repo/*.pkg.tar.zst
 
 say "2/4 Arch Linux ISO profile (releng)"
@@ -25,6 +29,8 @@ mkdir -p "$A/opt/widgdows" "$A/etc"
 cp -r "$W/repo" "$A/opt/widgdows/repo"
 cp "$P/pacman.conf" "$A/etc/pacman.conf"
 printf '\n[widgdows]\nSigLevel = Optional TrustAll\nServer = file:///opt/widgdows/repo\n' >> "$A/etc/pacman.conf"
+# multilib (32-bit libraries) so the installer can install Steam
+sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' "$A/etc/pacman.conf"
 # ... and the ISO build uses the repository where it was just built
 printf '\n[widgdows]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$W/repo" >> "$P/pacman.conf"
 

@@ -21,6 +21,8 @@ PanelWindow {
         ["volume", "Sound", "pavucontrol"],
         ["monitor", "Displays", "nwg-displays"],
         ["palette", "Appearance", "nwg-look"],
+        ["image", "Wallpaper", "@wallpaper"],
+        ["steam", "Steam", "steam"],
         ["terminal", "Claude Code", "kitty sh -c 'claude || (echo; echo Claude Code is not installed; read)'"]
     ]
     readonly property var power: [
@@ -62,7 +64,7 @@ PanelWindow {
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData[1]; color: Theme.text; font.family: Theme.ui; font.pixelSize: 15 * win.s }
                         }
                         HoverHandler { id: h; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: ShellState.run(modelData[2]) }
+                        TapHandler { onTapped: modelData[2] === "@wallpaper" ? ShellState.openWallpaper() : ShellState.run(modelData[2]) }
                     }
                 }
             }
