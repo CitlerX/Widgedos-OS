@@ -10,7 +10,7 @@ Singleton {
     readonly property color text: "#f4f4f4"
     readonly property color dim: Qt.rgba(1, 1, 1, 0.55)
     readonly property color on: "#f4f4f4"
-    readonly property color onText: "#0c0c0c"
+    readonly property color ink: "#0c0c0c"
     readonly property color accent: Prefs.accent
     readonly property string dots: "Doto"
     readonly property string ui: "Inter"

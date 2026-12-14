@@ -40,7 +40,7 @@ PanelWindow {
         model: Bluetooth.devices
         delegate: QtObject {
             required property var modelData
-            property bool isOn: modelData.connected
+            property bool isOn: !!modelData && !!modelData.connected
             onIsOnChanged: if (isOn) win.show({ kind: "phones", name: modelData.name || modelData.deviceName, dev: modelData }, 4500)
         }
     }

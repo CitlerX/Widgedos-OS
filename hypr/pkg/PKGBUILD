@@ -22,7 +22,7 @@ package() {
   install -Dm644 "$h/hyprland.lua" "$h/hyprlock.conf" "$h/archinstall.json" "$h/os-release" -t "$pkgdir/usr/share/widgdows/"
   install -Dm644 "$h"/wallpapers/*.png -t "$pkgdir/usr/share/widgdows/wallpapers/"
   install -Dm644 "$h"/wallpapers/*.png -t "$pkgdir/usr/share/backgrounds/widgdows/"
-  # Orchard photo wallpapers (made from budgie-backgrounds by build-hypr.sh)
+  # Orchard photo wallpapers (CC0, from budgie-backgrounds)
   if compgen -G "$h/wallpapers/photos/*.jp*g" >/dev/null || compgen -G "$h/wallpapers/photos/*.png" >/dev/null; then
     install -d "$pkgdir/usr/share/widgdows/wallpapers/photos"
     find "$h/wallpapers/photos" -maxdepth 1 \( -name '*.jpg' -o -name '*.png' \) -exec install -m644 -t "$pkgdir/usr/share/widgdows/wallpapers/photos/" {} +

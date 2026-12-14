@@ -14,7 +14,7 @@ Singleton {
 
     // the gallery: type, name, colour, size in units of 1080p pixels
     readonly property var kinds: [
-        { type: "clock",    name: "Dot clock",   hue: "clock",    w: 520, h: 420, glass: false },
+        { type: "clock",    name: "Dot clock",   hue: "clock",    w: 520, h: 560, glass: false },
         { type: "analog",   name: "Clock",       hue: "clock",    w: 200, h: 200 },
         { type: "calendar", name: "Calendar",    hue: "calendar", w: 320, h: 300 },
         { type: "vinyl",    name: "Now playing", hue: "music",    w: 420, h: 200 },

@@ -16,7 +16,7 @@ Item {
         Behavior on tint { NumberAnimation { duration: 200 } }
         Behavior on fill { NumberAnimation { duration: 200 } }
     }
-    Glyph { anchors.centerIn: parent; name: b.icon; font.pixelSize: 27 * b.s; color: b.active ? Theme.onText : Theme.text }
+    Glyph { anchors.centerIn: parent; name: b.icon; font.pixelSize: 27 * b.s; color: b.active ? Theme.ink : Theme.text }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: tap; onTapped: b.clicked() }
 }

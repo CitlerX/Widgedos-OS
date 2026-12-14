@@ -12,16 +12,7 @@ say() { printf '\n==> %s\n' "$*"; }
 sudo rm -rf "$W"; mkdir -p "$W/repo" "$OUT"
 
 say "1/4 The Widgdows Shell package"
-# Orchard's photo wallpapers: landscape photos from Arch's budgie-backgrounds package, turned into JPEGs
-mkdir -p "$H/wallpapers/photos"
-if sudo pacman -S --noconfirm --needed budgie-backgrounds libjxl >/dev/null; then
-  for n in lake-sherburne valley-midnight high-trestle-trail canyon-wren ocean-waves beacon-street-sunset tea-gardens extreme-desert-hike; do
-    f="/usr/share/backgrounds/budgie/$n.jxl"; [ -f "$f" ] || continue
-    djxl "$f" "$H/wallpapers/photos/$n.jpg" >/dev/null 2>&1 || djxl "$f" "$H/wallpapers/photos/$n.png" >/dev/null 2>&1 || echo "could not convert $n"
-  done
-  cp /usr/share/licenses/budgie-backgrounds/LICENSE "$H/wallpapers/photos/LICENSE" 2>/dev/null || true
-  ls -la "$H/wallpapers/photos"
-else echo "budgie-backgrounds not available: Orchard starts with the Widgdows glass wallpaper"; fi
+# (Orchard's photo wallpapers are in hypr/wallpapers/photos: CC0 photos from budgie-backgrounds)
 ( cd "$H/pkg" && PKGDEST="$W/repo" makepkg -f -d --noconfirm )
 # Wallpaper Engine for Linux, from the AUR (prebuilt for x86-64-v3 CPUs: most made since 2015). Optional: the ISO is built without it if this fails.
 if git clone -q --depth 1 https://aur.archlinux.org/linux-wallpaperengine-v3-bin.git "$W/lwe" \

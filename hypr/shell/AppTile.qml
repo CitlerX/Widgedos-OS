@@ -9,7 +9,7 @@ Item {
     property real s: 1
     property bool selected: false
     signal launched()
-    width: 104 * s; height: 104 * s
+    width: 96 * s; height: 104 * s
     readonly property bool pinned: !!entry && Prefs.pinned.indexOf(entry.id) >= 0
     Rectangle { anchors.fill: parent; radius: 18 * t.s; color: Qt.rgba(1, 1, 1, t.selected ? 0.16 : (h.hovered ? 0.09 : 0)) }
     IconImage {

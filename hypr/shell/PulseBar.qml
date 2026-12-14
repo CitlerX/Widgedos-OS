@@ -71,7 +71,7 @@ PanelWindow {
         height: bar.u + 18 * bar.s
         HoverHandler { id: hot; onHoveredChanged: if (hovered) bar.reveal = true; else hideLater.restart() }
         HoverHandler { id: track; onPointChanged: if (hovered) row.mx = point.position.x - row.x; onHoveredChanged: if (!hovered) row.mx = -9999 }
-        GlassPanel { anchors.fill: parent; radius: height / 2.4; bezel: 22 * bar.s; fill: 0.34; tint: 0.08 }
+        GlassPanel { anchors.fill: parent; radius: height / 2.4; bezel: 22 * bar.s; fill: 0.42; tint: 0.08 }
 
         Row {
             id: row

@@ -7,7 +7,7 @@ Item {
     property real s: 1
     property Item glass: null
     height: 300 * s
-    GlassPanel { anchors.fill: parent; radius: 34 * g.s; bezel: 30 * g.s; fill: 0.55; tint: 0.05 }
+    GlassPanel { anchors.fill: parent; radius: 34 * g.s; bezel: 30 * g.s; fill: 0.80; tint: 0.04 }
     MouseArea { anchors.fill: parent }
     ColumnLayout {
         anchors.fill: parent; anchors.margins: 22 * g.s; spacing: 12 * g.s
@@ -28,7 +28,7 @@ Item {
             delegate: Item {
                 id: cell
                 required property var modelData
-                readonly property real k: Math.min(0.5, 190 * g.s / (modelData.h * g.s))
+                readonly property real k: Math.min(0.5, 150 / modelData.h)
                 width: modelData.w * g.s * k; height: ListView.view.height
                 Item {
                     width: modelData.w * g.s; height: modelData.h * g.s

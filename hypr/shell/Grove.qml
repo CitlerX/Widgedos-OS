@@ -47,6 +47,8 @@ PanelWindow {
         function onGroveOpenChanged() { if (ShellState.groveOpen) { search.text = ""; win.view = "home"; win.sel = 0; search.forceActiveFocus() } }
     }
 
+    // the screen behind dims a little (and Hyprland blurs it): the apps are what matters now
+    Rectangle { anchors.fill: parent; color: "black"; opacity: ShellState.groveOpen ? 0.22 : 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
     MouseArea { anchors.fill: parent; enabled: ShellState.groveOpen; onClicked: ShellState.groveOpen = false }
 
     Item {
@@ -61,7 +63,7 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
         Behavior on anchors.bottomMargin { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-        GlassPanel { anchors.fill: parent; radius: 36 * win.s; bezel: 30 * win.s; fill: 0.5; tint: 0.05 }
+        GlassPanel { anchors.fill: parent; radius: 36 * win.s; bezel: 30 * win.s; fill: 0.66; tint: 0.04 }
         MouseArea { anchors.fill: parent }
 
         ColumnLayout {

@@ -54,7 +54,7 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: 180 } }
         Behavior on scale { NumberAnimation { duration: 240; easing.type: Easing.OutBack } }
         Behavior on anchors.bottomMargin { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-        GlassPanel { anchors.fill: parent; radius: 32 * win.s; bezel: 28 * win.s; fill: 0.5; tint: 0.05 }
+        GlassPanel { anchors.fill: parent; radius: 32 * win.s; bezel: 28 * win.s; fill: 0.68; tint: 0.04 }
         MouseArea { anchors.fill: parent }
         focus: ShellState.controlsOpen
         Keys.onEscapePressed: ShellState.controlsOpen = false
