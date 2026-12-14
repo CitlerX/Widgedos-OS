@@ -1,0 +1,19 @@
+#!/bin/sh
+# Started at every login (from ~/.config/autostart/widgdows.desktop).
+# First login: puts on the Widgdows look (dark theme, red vinyl wallpaper) and opens the Widgdows editor so you can pick a layout.
+# Later logins: starts Widgdows quietly with the layout you saved.
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+if [ ! -f "$CFG/widgdows-os-firstlogin" ]; then
+  if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
+    plasma-apply-lookandfeel --apply org.widgdows.desktop --resetLayout >/dev/null 2>&1 || true
+    sleep 2
+  fi
+  mkdir -p "$CFG" && touch "$CFG/widgdows-os-firstlogin"
+fi
+
+if [ -f "$CFG/Widgdows/layout.json" ]; then
+  exec /usr/bin/widgdows --hidden
+else
+  exec /usr/bin/widgdows
+fi

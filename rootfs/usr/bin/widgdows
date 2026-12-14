@@ -1,0 +1,3 @@
+#!/bin/sh
+# Widgdows runs through XWayland: only X11 lets it place its own windows and keep them above or below other windows
+exec /opt/widgdows/widgdows --ozone-platform=x11 "$@"

@@ -1,0 +1,22 @@
+#!/bin/bash
+# Run by the installer (Calamares) near the end: puts Widgdows OS on the newly installed system.
+#   widgdows-os-install-target <root of the new system>
+R="${1:?root of the new system}"
+LOG=/home/liveuser/widgdows-os-install.log
+exec >>"$LOG" 2>&1
+echo "== Widgdows OS into $R ($(date))"
+
+while read -r p; do
+  [ -n "$p" ] || continue
+  mkdir -p "$R/$(dirname "$p")"; rm -rf "${R:?}/$p"; cp -a "/$p" "$R/$p"
+done < /usr/share/widgdows-os/payload.list
+chmod 4755 "$R/opt/widgdows/chrome-sandbox"
+
+# What Widgdows uses: music, sound, brightness, glass, the boot screen
+arch-chroot "$R" pacman -S --needed --noconfirm playerctl libpulse brightnessctl xorg-xprop libxss plymouth || echo "some helper packages could not be installed"
+# Steam for games (Proton). Not fatal if it fails.
+arch-chroot "$R" pacman -S --needed --noconfirm steam || echo "steam could not be installed"
+
+arch-chroot "$R" /usr/bin/widgdows-os-apply --users --initramfs
+echo "== done"
+exit 0

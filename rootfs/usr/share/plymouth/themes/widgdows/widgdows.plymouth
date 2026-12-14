@@ -1,0 +1,24 @@
+[Plymouth Theme]
+Name=Widgdows
+Description=Widgdows OS boot screen: the red vinyl record
+ModuleName=two-step
+
+[two-step]
+Font=Inter 12
+TitleFont=Inter 26
+ImageDir=/usr/share/plymouth/themes/widgdows
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.70
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.382
+HorizontalAlignment=.5
+VerticalAlignment=.5
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.5
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x0a0a0d
+BackgroundEndColor=0x16070a
+ProgressBarBackgroundColor=0x3a0a10
+ProgressBarForegroundColor=0xb3202b
+MessageBelowAnimation=true

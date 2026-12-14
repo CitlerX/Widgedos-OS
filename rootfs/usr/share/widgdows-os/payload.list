@@ -1,0 +1,11 @@
+opt/widgdows
+usr/bin/widgdows
+usr/bin/widgdows-session
+usr/bin/widgdows-os-apply
+usr/share/applications/widgdows.desktop
+usr/share/icons/hicolor/256x256/apps/widgdows.png
+usr/share/icons/hicolor/512x512/apps/widgdows-os.png
+usr/share/widgdows-os
+usr/share/wallpapers/Widgdows
+usr/share/plasma/look-and-feel/org.widgdows.desktop
+usr/share/plymouth/themes/widgdows

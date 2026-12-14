@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Widgdows
+Comment=Notch, dock, start menu and glass widgets
+Exec=/usr/bin/widgdows %U
+Icon=widgdows
+Categories=Utility;Settings;
+StartupWMClass=Widgdows

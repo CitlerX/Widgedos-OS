@@ -1,0 +1,48 @@
+#!/bin/bash
+# Live ISO only. Run by calamares-online.sh just before the installer opens:
+# turns the CachyOS installer into the Widgdows OS installer.
+S=/etc/calamares/settings.conf
+[ -f "$S" ] || exit 0
+
+# 1. A step near the end that puts Widgdows OS on the new system
+mkdir -p /etc/calamares/modules
+cat > /etc/calamares/modules/shellprocess_widgdows.conf <<'CONF'
+---
+dontChroot: true
+timeout: 3600
+script:
+    - "/usr/bin/widgdows-os-install-target ${ROOT}"
+i18n:
+    name: "Setting up Widgdows OS"
+CONF
+if ! grep -q 'shellprocess@widgdows' "$S"; then
+  sed -i 's/^instances:$/instances:\n- id:       widgdows\n  module:   shellprocess\n  config:   shellprocess_widgdows.conf/' "$S"
+  sed -i 's/^\(\s*\)- shellprocess@cleanup_calamares$/\1- shellprocess@widgdows\n&/' "$S"
+fi
+
+# 2. Widgdows OS is a Plasma system: the desktop step only offers Plasma
+cat > /etc/calamares/modules/packagechooser_desktop.conf <<'CONF'
+---
+mode: required
+method: netinstall-select
+labels:
+    step: "Desktop"
+default: KDE-Desktop
+items:
+    - id: KDE-Desktop
+      name: "Widgdows (KDE Plasma)"
+      description: "Widgdows OS runs on KDE Plasma: the Widgdows dock, notch, start menu and widgets sit on top of it."
+      screenshot: "/usr/share/widgdows-os/calamares/welcome.png"
+CONF
+
+# 3. Installer look and name
+B=/usr/share/calamares/branding
+if [ -d "$B/cachyos" ]; then
+  rm -rf "$B/widgdows"; cp -r "$B/cachyos" "$B/widgdows"
+  cp /usr/share/widgdows-os/calamares/logo.png /usr/share/widgdows-os/calamares/icon.png /usr/share/widgdows-os/calamares/welcome.png "$B/widgdows/"
+  sed -i -e 's/^componentName:.*/componentName:  widgdows/' -e 's/CachyOS/Widgdows OS/g' \
+    -e 's/SidebarBackgroundCurrent:.*/SidebarBackgroundCurrent: "#B3202B"/' -e 's/SidebarTextCurrent:.*/SidebarTextCurrent: "#FFFFFF"/' \
+    -e 's/SidebarBackground:.*/SidebarBackground: "#141016"/' "$B/widgdows/branding.desc"
+  sed -i 's/^branding:.*/branding: widgdows/' "$S"
+fi
+exit 0

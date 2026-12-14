@@ -1,0 +1,14 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [{ "Name": "Widgdows" }],
+    "Category": "",
+    "Description": "Widgdows OS: dark glass, the red vinyl wallpaper and the Widgdows dock",
+    "Id": "org.widgdows.desktop",
+    "License": "MIT",
+    "Name": "Widgdows",
+    "Version": "1.0",
+    "Website": "https://github.com/CitlerX/Widgdows-app"
+  },
+  "X-Plasma-APIVersion": "2"
+}

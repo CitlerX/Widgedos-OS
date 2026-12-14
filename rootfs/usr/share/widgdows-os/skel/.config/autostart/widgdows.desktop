@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Widgdows
+Exec=/usr/bin/widgdows-session
+Icon=widgdows
+X-KDE-autostart-phase=2

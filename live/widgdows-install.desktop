@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install Widgdows OS
+Comment=Install Widgdows OS on this computer
+Exec=/usr/local/bin/calamares-online.sh
+Icon=widgdows-os
+Categories=System;

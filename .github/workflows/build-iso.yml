@@ -1,0 +1,102 @@
+name: Build Widgdows OS ISO
+
+# Builds the whole Widgdows OS ISO on GitHub's servers.
+# Runs on every push to main, and by hand from the Actions tab ("Run workflow").
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Also publish it as a release (download from the Releases page)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: build-iso
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ISO
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    container:
+      image: archlinux:base-devel
+      options: --privileged
+      # big tool folders on the GitHub machine that the build does not need: deleted below to free about 20 GB
+      volumes:
+        - /usr/share/dotnet:/host/dotnet
+        - /usr/local/lib/android:/host/android
+        - /opt/ghc:/host/ghc
+        - /usr/local/share/boost:/host/boost
+    steps:
+      - name: Free disk space
+        run: |
+          rm -rf /host/dotnet/* /host/android/* /host/ghc/* /host/boost/* || true
+          df -h /
+
+      - name: Get the Widgdows OS recipe
+        uses: actions/checkout@v4
+
+      - name: CachyOS repository and keyring
+        run: |
+          pacman-key --init
+          pacman-key --recv-keys F3B607488DB35A47 --keyserver keyserver.ubuntu.com
+          pacman-key --lsign-key F3B607488DB35A47
+          sed -i '/^\[core\]$/i[cachyos]\nServer = https://mirror.cachyos.org/repo/$arch/$repo\n' /etc/pacman.conf
+
+      - name: Build tools
+        run: pacman -Syu --noconfirm archiso cachyos-keyring mkinitcpio-archiso squashfs-tools grub git nodejs npm github-cli
+
+      - name: Build user
+        run: |
+          useradd builder -m
+          echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+          chmod -R a+rw .
+          git config --system --add safe.directory '*'
+
+      - name: Build Widgdows OS
+        run: sudo -H -E -u builder ./build.sh
+
+      - name: Name of the ISO
+        id: iso
+        run: |
+          f=$(ls out/*.iso | head -n1)
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$f" .iso)" >> "$GITHUB_OUTPUT"
+          ls -la out
+
+      # One download in a zip from the Actions page (you must be logged in to GitHub; kept for 30 days)
+      - name: Upload the ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.iso.outputs.name }}
+          path: out/*
+          compression-level: 0
+          retention-days: 30
+
+      # The Releases page allows at most 2 GB per file, so the ISO is split into parts there
+      - name: Publish a release
+        if: github.event_name == 'push' || inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          f=$(ls *.iso | head -n1); n="${f%.iso}"
+          split -b 1900M -d -a 1 "$f" "$f.part"
+          tag="v$(date +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
+          cat > notes.md <<EOF
+          Widgdows OS, built from CachyOS with Widgdows as the desktop.
+
+          **Download:** the ISO is split in parts because GitHub allows at most 2 GB per file. Download all \`.part\` files and put them together:
+          - Windows (Command Prompt, in the download folder): \`copy /b $f.part0 + $f.part1 $f\`  (add \`+ $f.part2\` if there is a third part)
+          - Linux / macOS: \`cat $f.part* > $f\`
+
+          Check it with \`$f.sha256\`, then write it to a USB stick with Rufus (DD mode) or Ventoy, or try it in VirtualBox (EFI on, 8 GB RAM).
+          EOF
+          sed -i 's/^          //' notes.md
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title "Widgdows OS $(date +%Y.%m.%d)" --notes-file notes.md "$f".part* "$f.sha256"

@@ -1,0 +1,45 @@
+#!/bin/bash
+# Turns a CachyOS system into Widgdows OS: the name, the boot screen and Widgdows starting at login.
+# Run by the widgdows-os package (and by the installer for the new system).
+#   widgdows-os-apply           system files only (name, /etc/skel, boot screen)
+#   widgdows-os-apply --users   also for the users that already exist
+#   widgdows-os-apply --initramfs  also rebuild the boot image so the boot screen is used right away
+S=/usr/share/widgdows-os
+USERS=0; INITRAMFS=0
+for a in "$@"; do case "$a" in --users) USERS=1 ;; --initramfs) INITRAMFS=1 ;; esac; done
+
+# Name: "Widgdows OS" everywhere the system shows its name
+rm -f /etc/os-release && install -m644 "$S/os-release" /etc/os-release
+install -Dm644 "$S/widgdows-os.png" /usr/share/pixmaps/widgdows-os.png
+if [ -f /etc/default/grub ]; then
+  if grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub; then sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Widgdows OS"/' /etc/default/grub
+  else echo 'GRUB_DISTRIBUTOR="Widgdows OS"' >> /etc/default/grub; fi
+fi
+
+# New users get Widgdows at login (and not the CachyOS welcome app)
+cp -rT "$S/skel" /etc/skel
+for f in /etc/xdg/autostart/*hello*.desktop; do
+  [ -e "$f" ] && printf '[Desktop Entry]\nHidden=true\n' > "/etc/skel/.config/autostart/$(basename "$f")"
+done
+
+# Users that already exist (the one made in the installer)
+if [ "$USERS" = 1 ]; then
+  while IFS=: read -r name _ uid gid _ home _; do
+    [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] && [ -d "$home" ] || continue
+    cp -rT "$S/skel" "$home"
+    cp -rT /etc/skel/.config/autostart "$home/.config/autostart"
+    chown -R "$uid:$gid" "$home/.config"
+  done < /etc/passwd
+fi
+
+# Boot screen (Plymouth), if Plymouth is installed
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  if [ "$INITRAMFS" = 1 ]; then plymouth-set-default-theme -R widgdows || true
+  else plymouth-set-default-theme widgdows || true; fi
+fi
+
+# Boot menu: write the GRUB menu again with the new name
+if [ "$INITRAMFS" = 1 ] && [ -f /boot/grub/grub.cfg ] && command -v grub-mkconfig >/dev/null 2>&1; then
+  grub-mkconfig -o /boot/grub/grub.cfg || true
+fi
+exit 0

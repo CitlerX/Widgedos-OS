@@ -1,0 +1,11 @@
+NAME="Widgdows OS"
+PRETTY_NAME="Widgdows OS"
+ID=arch
+ID_LIKE=cachyos
+BUILD_ID=rolling
+ANSI_COLOR="38;2;179;32;43"
+HOME_URL="https://github.com/CitlerX/Widgdows-app"
+DOCUMENTATION_URL="https://github.com/CitlerX/Widgedos-OS"
+SUPPORT_URL="https://github.com/CitlerX/Widgedos-OS/issues"
+BUG_REPORT_URL="https://github.com/CitlerX/Widgedos-OS/issues"
+LOGO=widgdows-os
