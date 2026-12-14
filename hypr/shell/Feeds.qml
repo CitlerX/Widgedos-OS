@@ -11,7 +11,7 @@ Singleton {
     property var data: ({})
     property var stamp: ({})
     property var waiting: ({})
-    property int seq: 0
+    readonly property var seq: ({ n: 0 })      // a plain counter (not a property change, so get() can run in bindings)
     readonly property var ttl: ({ crypto: 45e3, hn: 3e5, reddit: 3e5, github: 3e5, rss: 3e5, fx: 36e5, sun: 36e5, aqi: 6e5, ping: 5e3, quake: 3e5,
         iss: 5e3, gpu: 2e3, procs: 5e3, stock: 3e5, wiki: 216e5, wx2: 6e5, discord: 8e3, clip: 1500, weather: 6e5, lyrics: 864e5 })
     function get(kind, arg) {
@@ -21,7 +21,7 @@ Singleton {
     }
     function send(kind, arg, k) {
         if (!proc.running) return;
-        const id = ++seq; waiting[id] = k;
+        const id = ++seq.n; waiting[id] = k;
         proc.write(JSON.stringify({ id: id, kind: kind, arg: arg === undefined ? "" : String(arg) }) + "\n");
     }
     function refresh(kind, arg) { stamp[kind + "|" + (arg || "")] = 0 }

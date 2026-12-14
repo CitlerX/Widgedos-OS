@@ -77,8 +77,10 @@ Item {
                         id: fld
                         anchors.fill: parent; anchors.margins: 6; clip: true; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13
                         selectByMouse: true; selectionColor: Theme.accent
-                        text: ins.it ? (ins.it[modelData[0]] || "") : ""
-                        onEditingFinished: Widgets.setStyle(ins.it.id, modelData[0], text.trim())
+                        // the Discord token is handed to the live-data helper and never saved with the layout
+                        echoMode: modelData[0] === "token" ? TextInput.Password : TextInput.Normal
+                        text: ins.it && modelData[0] !== "token" ? String(ins.it[modelData[0]] !== undefined ? ins.it[modelData[0]] : "") : ""
+                        onEditingFinished: { if (modelData[0] === "token") { if (text.trim()) Feeds.setDiscordToken(text.trim()); text = "" } else Widgets.setStyle(ins.it.id, modelData[0], text.trim()) }
                         Text { visible: !fld.text; text: modelData[2]; color: Theme.dim; font: fld.font }
                     }
                 }

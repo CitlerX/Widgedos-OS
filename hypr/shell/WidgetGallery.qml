@@ -8,6 +8,7 @@ Item {
     property Item glass: null
     height: 300 * s
     property alias tab: tabState.value
+    property string find: ""
     QtObject { id: tabState; property string value: Widgets.galleryTab }
     GlassPanel { anchors.fill: parent; radius: 34 * g.s; bezel: 30 * g.s; fill: 0.80; tint: 0.04 }
     MouseArea { anchors.fill: parent }
@@ -26,6 +27,17 @@ Item {
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                 }
             }
+            Rectangle {
+                visible: g.tab === "Widgets"
+                implicitWidth: 220 * g.s; implicitHeight: 32 * g.s; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.1); border.width: 1; border.color: Theme.line
+                Glyph { x: 10 * g.s; anchors.verticalCenter: parent.verticalCenter; name: "search"; font.pixelSize: 16 * g.s; color: Theme.dim }
+                TextInput {
+                    id: fi
+                    anchors.fill: parent; anchors.leftMargin: 34 * g.s; anchors.rightMargin: 12 * g.s; verticalAlignment: TextInput.AlignVCenter; clip: true
+                    color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * g.s; onTextChanged: g.find = text
+                    Text { visible: !fi.text; anchors.verticalCenter: parent.verticalCenter; text: Widgets.kinds.length + " widgets"; color: Theme.dim; font: fi.font }
+                }
+            }
             Text { text: g.tab === "Widgets" ? "  Click a widget to add it" : "  A preset is a whole desktop: widgets, their style, layout, wallpaper and colour"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 14 * g.s }
             Item { Layout.fillWidth: true }
             Text {
@@ -38,7 +50,7 @@ Item {
             visible: g.tab === "Widgets"
             Layout.fillWidth: true; Layout.fillHeight: true
             orientation: ListView.Horizontal; spacing: 16 * g.s; clip: true
-            model: Widgets.kinds
+            model: Widgets.kinds.filter(k => !g.find || k.name.toLowerCase().indexOf(g.find.toLowerCase()) >= 0)
             delegate: Item {
                 id: cell
                 required property var modelData
@@ -48,7 +60,7 @@ Item {
                     width: modelData.w * g.s; height: modelData.h * g.s
                     scale: cell.k * (h.hovered ? 1.06 : 1); transformOrigin: Item.TopLeft
                     Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                    WidgetView { type: modelData.type; s: g.s; glass: g.glass; config: Object.assign({ id: "", note: "" }, modelData.opts || {}); enabled: false }
+                    WidgetView { type: modelData.type; s: g.s; glass: g.glass; config: Object.assign({ id: "", note: "", type: modelData.type }, modelData.opts || {}); enabled: false }
                 }
                 Text {
                     anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter
