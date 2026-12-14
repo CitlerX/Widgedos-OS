@@ -23,7 +23,7 @@ Card {
             RowLayout {
                 required property var modelData
                 Layout.fillWidth: true; spacing: 10 * w.s
-                Text { Layout.preferredWidth: 54 * w.s; text: modelData[0]; color: Theme.text; font.family: w.ui; font.pixelSize: 13 * w.s; font.weight: Font.DemiBold }
+                Text { Layout.preferredWidth: 54 * w.s; text: modelData[0]; color: w.fg; font.family: w.ui; font.pixelSize: 13 * w.s; font.weight: Font.DemiBold }
                 Rectangle {
                     Layout.fillWidth: true; height: 7 * w.s; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.18)
                     Rectangle { width: parent.width * modelData[1]; height: parent.height; radius: parent.radius; color: "#ff9f0a" }

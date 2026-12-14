@@ -13,7 +13,7 @@ Card {
             id: edit
             width: parent.width; wrapMode: TextEdit.Wrap
             Component.onCompleted: text = w.item.note || ""
-            color: Theme.text; font.family: w.ui; font.pixelSize: 16 * w.s
+            color: w.fg; font.family: w.ui; font.pixelSize: 16 * w.s
             selectByMouse: true; selectionColor: Theme.accent
             onTextChanged: if (activeFocus) saveLater.restart()
             Text { visible: !edit.text && !edit.activeFocus; text: "Click to write…"; color: Theme.dim; font: edit.font }

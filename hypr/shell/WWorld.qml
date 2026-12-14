@@ -24,9 +24,9 @@ Card {
             RowLayout {
                 required property string modelData
                 Layout.fillWidth: true; Layout.fillHeight: true
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData.split("/").pop().replace(/_/g, " "); color: Theme.text; font.family: w.ui; font.pixelSize: 15 * w.s; font.weight: Font.DemiBold }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: modelData.split("/").pop().replace(/_/g, " "); color: w.fg; font.family: w.ui; font.pixelSize: 15 * w.s; font.weight: Font.DemiBold }
                 Text { text: w.times[modelData] ? w.times[modelData].d : ""; color: Theme.dim; font.family: w.ui; font.pixelSize: 12 * w.s }
-                Text { text: w.times[modelData] ? w.times[modelData].t : "--:--"; color: Theme.text; font.family: w.ui; font.pixelSize: 20 * w.s; font.weight: Font.Light; font.features: { "tnum": 1 } }
+                Text { text: w.times[modelData] ? w.times[modelData].t : "--:--"; color: w.fg; font.family: w.ui; font.pixelSize: 20 * w.s; font.weight: Font.Light; font.features: { "tnum": 1 } }
             }
         }
     }

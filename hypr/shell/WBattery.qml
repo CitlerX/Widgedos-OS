@@ -31,7 +31,7 @@ Card {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: modelData.value < 0 ? "On" : Math.round(modelData.value * 100) + "%"
-                    color: Theme.text; font.family: w.ui; font.pixelSize: 15 * w.s; font.weight: Font.DemiBold
+                    color: w.fg; font.family: w.ui; font.pixelSize: 15 * w.s; font.weight: Font.DemiBold
                 }
             }
         }

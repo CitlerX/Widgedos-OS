@@ -12,9 +12,9 @@ Card {
     readonly property int days: Math.max(0, Math.ceil((target - clk.date) / 864e5))
     ColumnLayout {
         anchors.fill: parent; spacing: 0
-        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: item.label || "Christmas Eve"; color: Theme.text; font.family: w.ui; font.pixelSize: 15 * w.s; font.weight: Font.DemiBold }
+        Text { Layout.fillWidth: true; elide: Text.ElideRight; text: item.label || "Christmas Eve"; color: w.fg; font.family: w.ui; font.pixelSize: 15 * w.s; font.weight: Font.DemiBold }
         Item { Layout.fillHeight: true }
-        Text { text: w.days; color: Theme.text; font.family: w.ui; font.pixelSize: 58 * w.s; font.weight: Font.Bold }
+        Text { text: w.days; color: w.fg; font.family: w.ui; font.pixelSize: 58 * w.s; font.weight: Font.Bold }
         Text { text: w.days === 1 ? "day to go" : "days to go"; color: Theme.dim; font.family: w.ui; font.pixelSize: 13 * w.s }
     }
 }

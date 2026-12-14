@@ -30,6 +30,6 @@ Card {
             }
             Connections { target: w; function onPhaseChanged() { cv.requestPaint() } }
         }
-        Text { Layout.alignment: Qt.AlignHCenter; text: w.name; color: Theme.text; font.family: w.ui; font.pixelSize: 13 * w.s; font.weight: Font.DemiBold }
+        Text { Layout.alignment: Qt.AlignHCenter; text: w.name; color: w.fg; font.family: w.ui; font.pixelSize: 13 * w.s; font.weight: Font.DemiBold }
     }
 }

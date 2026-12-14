@@ -21,7 +21,7 @@ Card {
         }
         ColumnLayout {
             Layout.fillWidth: true; spacing: 4 * w.s
-            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.title || "Nothing playing"; color: Theme.text; font.family: w.ui; font.pixelSize: 19 * w.s; font.weight: Font.Bold }
+            Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.title || "Nothing playing"; color: w.fg; font.family: w.ui; font.pixelSize: 19 * w.s; font.weight: Font.Bold }
             Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.artist || "Play something in Spotify"; color: Qt.rgba(1, 1, 1, 0.72); font.family: w.ui; font.pixelSize: 15 * w.s }
             Item { Layout.preferredHeight: 6 * w.s }
             Rectangle {

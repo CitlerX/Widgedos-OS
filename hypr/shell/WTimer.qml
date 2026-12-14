@@ -10,7 +10,7 @@ Card {
         anchors.fill: parent; spacing: 8 * w.s
         RowLayout {
             Glyph { name: "timer"; font.pixelSize: 20 * w.s; color: "#ff9f0a" }
-            Text { text: Timers.next ? Timers.fmt(Timers.left(Timers.next)) : "Timers"; color: Theme.text; font.family: w.ui; font.pixelSize: 22 * w.s; font.weight: Font.Bold; font.features: { "tnum": 1 } }
+            Text { text: Timers.next ? Timers.fmt(Timers.left(Timers.next)) : "Timers"; color: w.fg; font.family: w.ui; font.pixelSize: 22 * w.s; font.weight: Font.Bold; font.features: { "tnum": 1 } }
             Item { Layout.fillWidth: true }
             Glyph { visible: !!Timers.next; name: "close"; font.pixelSize: 20 * w.s; color: Theme.dim; TapHandler { onTapped: Timers.cancel(Timers.next.id) } }
         }
@@ -24,7 +24,7 @@ Card {
                     required property int modelData
                     Layout.fillWidth: true; implicitHeight: 40 * w.s; radius: height / 2
                     color: h.hovered ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.16)
-                    Text { anchors.centerIn: parent; text: modelData + " min"; color: Theme.text; font.family: w.ui; font.pixelSize: 14 * w.s; font.weight: Font.DemiBold }
+                    Text { anchors.centerIn: parent; text: modelData + " min"; color: w.fg; font.family: w.ui; font.pixelSize: 14 * w.s; font.weight: Font.DemiBold }
                     HoverHandler { id: h; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: Timers.start(modelData) }
                 }

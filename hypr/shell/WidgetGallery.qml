@@ -17,7 +17,7 @@ Item {
         RowLayout {
             spacing: 6 * g.s
             Repeater {
-                model: ["Widgets", "Presets"]
+                model: ["Widgets", "Presets", "Colours"]
                 Rectangle {
                     required property string modelData
                     implicitWidth: tl.implicitWidth + 28 * g.s; implicitHeight: 34 * g.s; radius: height / 2
@@ -38,7 +38,7 @@ Item {
                     Text { visible: !fi.text; anchors.verticalCenter: parent.verticalCenter; text: Widgets.kinds.length + " widgets"; color: Theme.dim; font: fi.font }
                 }
             }
-            Text { text: g.tab === "Widgets" ? "  Click a widget to add it" : "  A preset is a whole desktop: widgets, their style, layout, wallpaper and colour"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 14 * g.s }
+            Text { text: g.tab === "Widgets" ? "  Click a widget to add it" : g.tab === "Colours" ? "  Colour every widget at once, and the accent colour" : "  A preset is a whole desktop: widgets, their style, layout, wallpaper and colour"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 14 * g.s }
             Item { Layout.fillWidth: true }
             Text {
                 text: "Reset layout"; color: Theme.accent; font.family: Theme.ui; font.pixelSize: 14 * g.s
@@ -137,5 +137,42 @@ Item {
                 }
             }
         }
-    }
+            // colours: from the wallpaper, or one of the themes
+        RowLayout {
+            visible: g.tab === "Colours"
+            Layout.fillWidth: true; Layout.fillHeight: true; spacing: 14 * g.s
+            WallPalette { id: pal }
+            Repeater {
+                model: [{ name: "From wallpaper", cols: pal.colors.length ? pal.colors : ["#555"], accent: pal.colors.length ? Qt.lighter(pal.colors[0], 1.6).toString() : "", strength: 0.55, wall: true }].concat(Widgets.themes)
+                Item {
+                    id: tc
+                    required property var modelData
+                    Layout.preferredWidth: 112 * g.s; Layout.fillHeight: true
+                    Rectangle {
+                        id: chip
+                        width: parent.width; height: 120 * g.s; radius: 16 * g.s; clip: true
+                        color: Qt.rgba(1, 1, 1, th.hovered ? 0.14 : 0.07); border.width: 1; border.color: Theme.line
+                        Grid {
+                            anchors.centerIn: parent; columns: 3; spacing: 6 * g.s
+                            Repeater {
+                                model: 6
+                                Rectangle {
+                                    required property int index
+                                    readonly property string c: tc.modelData.cols[index % tc.modelData.cols.length]
+                                    width: 30 * g.s; height: 30 * g.s; radius: 8 * g.s
+                                    color: c ? Qt.rgba(Qt.color(c).r, Qt.color(c).g, Qt.color(c).b, Math.max(0.25, tc.modelData.strength + 0.25)) : Qt.rgba(1, 1, 1, 0.12)
+                                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.25)
+                                }
+                            }
+                        }
+                        Rectangle { anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 8 * g.s; width: 14 * g.s; height: width; radius: width / 2; color: tc.modelData.accent || Theme.accent; visible: !!tc.modelData.accent }
+                        HoverHandler { id: th; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: Widgets.applyTheme(tc.modelData) }
+                    }
+                    Text { anchors.top: chip.bottom; anchors.topMargin: 8 * g.s; anchors.horizontalCenter: parent.horizontalCenter; text: tc.modelData.name; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * g.s }
+                }
+            }
+            Item { Layout.fillWidth: true }
+        }
+}
 }

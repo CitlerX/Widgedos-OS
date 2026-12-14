@@ -18,7 +18,7 @@ Card {
                     implicitWidth: 84 * w.s; implicitHeight: implicitWidth; thickness: 8 * w.s
                     value: modelData[2]; color: modelData[3]; label: Math.round(modelData[2] * 100) + "%"
                 }
-                Text { Layout.alignment: Qt.AlignHCenter; text: modelData[1]; color: Theme.text; font.family: w.ui; font.pixelSize: 14 * w.s; font.weight: Font.Medium }
+                Text { Layout.alignment: Qt.AlignHCenter; text: modelData[1]; color: w.fg; font.family: w.ui; font.pixelSize: 14 * w.s; font.weight: Font.Medium }
             }
         }
     }

@@ -13,7 +13,6 @@ Card {
     readonly property var kind: Widgets.kind(type)
     readonly property var o: AppKit.opts(type, item)
     readonly property var v: AppKit.spec(type, o, item && item.id ? item.id : "preview")
-    readonly property color fg: Theme.text
     readonly property color acc: v.accent || Theme.accent
     implicitWidth: kind.w * s; implicitHeight: kind.h * s
     hue: v.plain ? "transparent" : Theme.hue(kind.hue || "system", 0.32)

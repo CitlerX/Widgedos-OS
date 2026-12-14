@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Io
 
 // The widget editor's style panel: colour, how strong the glass is, corners, font, size,
 // the widget's own settings, and duplicate / reset / remove
@@ -9,14 +10,28 @@ Item {
     readonly property var it: Widgets.itemOf(Widgets.selected)
     readonly property var kind: it ? Widgets.kind(it.type) : null
     visible: !!it
-    width: 330; height: col.implicitHeight + 36
+    width: 330; height: Math.min(col.implicitHeight + 36, 820)
     GlassPanel { anchors.fill: parent; radius: 26; bezel: 22; fill: 0.82; tint: 0.04 }
     MouseArea { anchors.fill: parent }
 
+    // the system file chooser (zenity) for pictures and folders
+    property string pickKey: ""
+    function pick(key, what) {
+        pickKey = key;
+        chooser.command = what === "folder" ? ["zenity", "--file-selection", "--directory", "--title=Choose a folder of pictures"]
+            : ["zenity", "--file-selection", "--title=Choose a picture", "--file-filter=Pictures | *.png *.jpg *.jpeg *.webp *.gif *.svg"];
+        chooser.running = true;
+    }
+    Process {
+        id: chooser
+        stdout: StdioCollector { onStreamFinished: { const p = text.trim(); if (p && ins.it) Widgets.setStyle(ins.it.id, ins.pickKey, p) } }
+    }
     component Label: Text { color: Theme.dim; font.family: Theme.ui; font.pixelSize: 12; font.weight: Font.DemiBold }
+    Flickable {
+        anchors.fill: parent; anchors.margins: 18; contentHeight: col.implicitHeight; clip: true; boundsBehavior: Flickable.StopAtBounds
     ColumnLayout {
         id: col
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 }
+        width: parent.width
         spacing: 10
         RowLayout {
             Text { Layout.fillWidth: true; text: ins.kind ? ins.kind.name : ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 17; font.weight: Font.Bold }
@@ -51,6 +66,24 @@ Item {
             current: { const r = ins.it && ins.it.radius !== undefined ? ins.it.radius : 34; let b = 0; for (let i = 0; i < 4; i++) if (Math.abs(radii[i] - r) < Math.abs(radii[b] - r)) b = i; return b }
             onPicked: i => Widgets.setStyle(ins.it.id, "radius", radii[i])
         }
+        Label { text: "Finish" }
+        Flow {
+            Layout.fillWidth: true; spacing: 6
+            Repeater {
+                model: ["", "gloss", "frost", "neu", "metal", "holo", "grain", "neon", "crt", "aurora", "shimmer", "grid", "stripes", "carbon", "outline"]
+                Item {
+                    required property string modelData
+                    width: 40; height: 30
+                    Rectangle { anchors.fill: parent; radius: 8; color: Qt.rgba(1, 1, 1, 0.1) }
+                    Finish { anchors.fill: parent; fin: modelData; radius: 8; tone: "#3a3d44" }
+                    Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: (ins.it && (ins.it.fin || "") === modelData) ? 2.5 : 0; border.color: Theme.accent }
+                    Text { visible: !modelData; anchors.centerIn: parent; text: "Glass"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 9 }
+                    TapHandler { onTapped: Widgets.setStyle(ins.it.id, "fin", modelData) }
+                    HoverHandler { id: fh }
+                    ToolTipText { visible: fh.hovered; text: modelData ? modelData.charAt(0).toUpperCase() + modelData.slice(1) : "Liquid glass" }
+                }
+            }
+        }
         Label { text: "Font" }
         MacSegmented {
             readonly property var keys: ["", "doto", "serif", "mono"]
@@ -71,7 +104,15 @@ Item {
                 required property var modelData
                 Layout.fillWidth: true; spacing: 4
                 Label { text: modelData[1] }
+                RowLayout {   // pick a picture or a folder
+                    visible: modelData[3] === "file" || modelData[3] === "folder"
+                    Layout.fillWidth: true
+                    Text { Layout.fillWidth: true; elide: Text.ElideLeft; text: ins.it && ins.it[modelData[0]] ? ins.it[modelData[0]] : "None"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 12 }
+                    MacButton { text: "Choose…"; onClicked: ins.pick(modelData[0], modelData[3]) }
+                    MacButton { visible: !!(ins.it && ins.it[modelData[0]]); text: "Clear"; onClicked: Widgets.setStyle(ins.it.id, modelData[0], "") }
+                }
                 Rectangle {
+                    visible: !(modelData[3] === "file" || modelData[3] === "folder")
                     Layout.fillWidth: true; implicitHeight: 28; radius: 7; color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.line
                     TextInput {
                         id: fld
@@ -93,5 +134,6 @@ Item {
             Item { Layout.fillWidth: true }
             MacButton { text: "Remove"; onClicked: { const id = ins.it.id; Widgets.selected = ""; Widgets.remove(id) } }
         }
+    }
     }
 }

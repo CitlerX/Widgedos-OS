@@ -30,7 +30,7 @@ Card {
         Item { Layout.fillHeight: true }
         TextInput {
             id: add
-            Layout.fillWidth: true; color: Theme.text; font.family: w.ui; font.pixelSize: 14 * w.s; clip: true
+            Layout.fillWidth: true; color: w.fg; font.family: w.ui; font.pixelSize: 14 * w.s; clip: true
             selectByMouse: true; selectionColor: Theme.accent
             onAccepted: { if (text.trim()) w.put(w.todos.concat([{ text: text.trim(), done: false }])); text = "" }
             Text { visible: !add.text && !add.activeFocus; text: "+ Add a to-do"; color: Theme.dim; font: add.font }

@@ -37,7 +37,7 @@ Card {
                     Rectangle { anchors.centerIn: parent; width: Math.min(parent.width, parent.height) * 0.92; height: width; radius: width / 2; color: "#ff375f"; visible: parent.today }
                     Text {
                         anchors.centerIn: parent; visible: parent.day > 0; text: parent.day
-                        color: Theme.text; font.family: w.ui; font.pixelSize: 14 * w.k * w.s; font.weight: parent.today ? Font.Bold : Font.Normal
+                        color: w.fg; font.family: w.ui; font.pixelSize: 14 * w.k * w.s; font.weight: parent.today ? Font.Bold : Font.Normal
                         opacity: (index % 7) > 4 && !parent.today ? 0.6 : 1
                     }
                 }

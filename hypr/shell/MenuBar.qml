@@ -16,7 +16,7 @@ PanelWindow {
     readonly property real h: Math.round(32 * s)
     anchors { top: true; left: true; right: true }
     implicitHeight: h + 300 * s        // room for the open menus
-    exclusiveZone: h
+    exclusiveZone: Math.round(48 * s)   // the bar plus the island that floats over it, so apps start below both
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "widgdows-menubar"

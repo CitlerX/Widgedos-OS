@@ -35,6 +35,9 @@ Singleton {
         { type: "progress", name: "Progress",    hue: "timer",    w: 300, h: 170 },
         { type: "moon",     name: "Moon",        hue: "system",   w: 170, h: 170 },
         { type: "greeting", name: "Greeting",    hue: "clock",    w: 520, h: 170, glass: false, fields: [["label", "Your name", "from your account"]] },
+        { type: "image",    name: "Picture",     hue: "photos",   w: 300, h: 220, fields: [["src", "Picture", "", "file"], ["folder", "…or a folder (slideshow)", "", "folder"], ["every", "Seconds per picture", "10"],
+            ["fit", "Fit: cover, contain, stretch", "cover"], ["filter", "Filter: bw, sepia, blur, dim, vivid", ""], ["tint", "Tint colour", "#ff3b3b"], ["tintA", "Tint strength (0–100)", "0"], ["caption", "Caption", ""]] },
+        { type: "custom",   name: "Custom",      hue: "system",   w: 260, h: 150, fields: [["html", "Text and {{tokens}} (simple HTML works)", "<b>{{time}}</b><br>{{weekday}}"], ["label", "{{label}}", ""], ["date", "Date for {{days}} / {{since}}", "2026-12-24"]] },
         // the Widgdows app's widgets (AppKit.qml + WApp.qml)
         {"type": "digital", "name": "Digital clock", "hue": "clock", "w": 300, "h": 150, "app": true},
         {"type": "date", "name": "Date", "hue": "calendar", "w": 220, "h": 120, "app": true},
@@ -122,7 +125,7 @@ Singleton {
     function setStyle(id, key, value) {
         save(items.map(i => { if (i.id !== id) return i; const n = Object.assign({}, i); if (value === undefined || value === "") delete n[key]; else n[key] = value; return n }));
     }
-    function clearStyle(id) { save(items.map(i => { if (i.id !== id) return i; const n = Object.assign({}, i); for (const k of ["hue", "strength", "radius", "font", "scale"]) delete n[k]; return n })) }
+    function clearStyle(id) { save(items.map(i => { if (i.id !== id) return i; const n = Object.assign({}, i); for (const k of ["hue", "strength", "radius", "font", "scale", "fin", "ink"]) delete n[k]; return n })) }
     function duplicate(id) {
         const it = items.find(i => i.id === id); if (!it) return;
         const n = Object.assign({}, it, { id: it.type + "-" + Date.now(), x: Math.min(0.9, it.x + 0.02), y: Math.min(0.9, it.y + 0.03) });
@@ -170,6 +173,20 @@ Singleton {
             { id: "moon-c", type: "moon", x: 0.24, y: 0.32 }, { id: "cal-c", type: "calendar", x: 0.70, y: 0.12, hue: "#ff9f0a", font: "serif" },
             { id: "photos-c", type: "photos", x: 0.70, y: 0.43 }, { id: "count-c", type: "countdown", x: 0.37, y: 0.32, label: "Christmas", date: new Date().getFullYear() + "-12-24" }] }
     ]
+    // ── colour themes (the app's Colors tab): one colour or a palette for every widget, plus the accent ──
+    readonly property var themes: [
+        { name: "Midnight", cols: ["#1c2a4a"], accent: "#0a84ff", strength: 0.6 }, { name: "Crimson", cols: ["#a3232b"], accent: "#ff375f", strength: 0.6 },
+        { name: "Ocean", cols: ["#0a6c8f", "#1c4f8c"], accent: "#64d2ff", strength: 0.55 }, { name: "Forest", cols: ["#1f6b3a", "#2f5d2a"], accent: "#30d158", strength: 0.55 },
+        { name: "Sunset", cols: ["#ff7a59", "#ff3d77", "#ff9f0a"], accent: "#ff9f0a", strength: 0.5 }, { name: "Lavender", cols: ["#6a5acd", "#bf5af2"], accent: "#bf5af2", strength: 0.5 },
+        { name: "Rainbow", cols: ["#0a84ff", "#ff375f", "#30d158", "#ff9f0a", "#bf5af2", "#64d2ff"], accent: "#0a84ff", strength: 0.45 },
+        { name: "Mono", cols: ["#1c1c1e"], accent: "#8e8e93", strength: 0.7 }, { name: "Light", cols: ["#ffffff"], accent: "#0a84ff", strength: 0.75, ink: "#1d1d1f" },
+        { name: "Clear glass", cols: [""], accent: "#0a84ff", strength: 0 }
+    ]
+    function applyTheme(t) {
+        save(items.map((i, n) => { const x = Object.assign({}, i); const c = t.cols[n % t.cols.length];
+            if (c) x.hue = c; else delete x.hue; x.strength = t.strength; if (t.ink) x.ink = t.ink; else delete x.ink; return x }));
+        if (t.accent) Prefs.accent = t.accent;
+    }
     function applyPreset(p) {
         if (p.layout) Prefs.layout = p.layout;
         if (p.wallpaper) Prefs.wallpaper = p.wallpaper;
