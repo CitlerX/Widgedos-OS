@@ -16,7 +16,7 @@ FloatingWindow {
     visible: ShellState.settingsOpen
     title: "System Settings"
     // fits the screen (with room for the PulseBar), so the traffic lights can always be reached
-    readonly property var scr: Quickshell.screens.length ? Quickshell.screens[0] : null
+    readonly property var scr: win.screen || (Quickshell.screens.length ? Quickshell.screens[0] : null)
     implicitWidth: scr ? Math.min(940, scr.width - 40) : 940
     implicitHeight: scr ? Math.min(660, scr.height - 140) : 660
     minimumSize: Qt.size(Math.min(780, implicitWidth), Math.min(520, implicitHeight))
@@ -96,7 +96,6 @@ FloatingWindow {
                             TapHandler {
                                 onTapped: {
                                     if (index === 2) Hypr.run("hl.dsp.window.fullscreen({ mode = 1 })");   // green: fill the screen
-                                    else if (index === 1) Hypr.minimize(Hyprland.activeToplevel);
                                     else ShellState.settingsOpen = false;
                                 }
                             }

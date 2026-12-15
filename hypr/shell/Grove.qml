@@ -85,7 +85,7 @@ PanelWindow {
                     color: Theme.text; font.family: Theme.ui; font.pixelSize: 18 * win.s
                     selectionColor: Theme.accent; clip: true
                     onTextChanged: win.sel = 0
-                    Keys.onEscapePressed: { if (text) text = ""; else if (win.view !== "home") win.view = "home"; else ShellState.groveOpen = false }
+                    Keys.onEscapePressed: { if (win.powerOpen) win.powerOpen = false; else if (text) text = ""; else if (win.view !== "home") win.view = "home"; else ShellState.groveOpen = false }
                     Keys.onDownPressed: win.sel = Math.min(win.sel + 1, Math.max(0, win.rows.length - 1))
                     Keys.onUpPressed: win.sel = Math.max(0, win.sel - 1)
                     Keys.onReturnPressed: win.act(win.rows[win.sel])

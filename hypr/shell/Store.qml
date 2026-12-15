@@ -11,7 +11,7 @@ FloatingWindow {
     id: win
     visible: ShellState.storeOpen
     title: "Widgdows Store"
-    readonly property var scr: Quickshell.screens.length ? Quickshell.screens[0] : null
+    readonly property var scr: win.screen || (Quickshell.screens.length ? Quickshell.screens[0] : null)
     implicitWidth: scr ? Math.min(980, scr.width - 40) : 980
     implicitHeight: scr ? Math.min(680, scr.height - 140) : 680
     color: "transparent"
@@ -63,7 +63,7 @@ FloatingWindow {
     Timer { id: searchLater; interval: 450; onTriggered: if (search.text.trim()) { finder.running = false; finder.running = true } }
     Process {
         id: finder
-        command: ["flatpak", "search", "--columns=application,name,description,remotes", search.text.trim()]
+        command: ["flatpak", "search", "--columns=application,name,description,remotes", "--", search.text.trim()]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (!search.text.trim()) return;   // cleared while searching: the front page shows
@@ -94,7 +94,8 @@ FloatingWindow {
     function act(id, what) {
         if (busy[id]) return;
         const b = Object.assign({}, busy); b[id] = what === "install" ? "Installing…" : "Removing…"; busy = b; status = "";
-        const cmd = what === "install" ? ["flatpak", "install", "--user", "-y", "--noninteractive", "flathub", id] : ["sh", "-c", "flatpak uninstall --user -y --noninteractive \"$1\" || flatpak uninstall --system -y --noninteractive \"$1\"", "sh", id];   // ours are --user; preinstalled ones are system-wide
+        // install adds the remote first (Get may come before setup is done); remove: ours are --user, preinstalled ones system-wide
+        const cmd = what === "install" ? ["sh", "-c", "flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; flatpak install --user -y --noninteractive flathub \"$1\"", "sh", id] : ["sh", "-c", "flatpak uninstall --user -y --noninteractive \"$1\" || flatpak uninstall --system -y --noninteractive \"$1\"", "sh", id];
         job.createObject(win, { app: id, what: what, command: cmd, running: true });
     }
 
