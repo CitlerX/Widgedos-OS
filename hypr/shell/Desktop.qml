@@ -60,7 +60,7 @@ PanelWindow {
         onHeightChanged: requestPaint()
         onVisibleChanged: if (visible) requestPaint()
         onPaint: {
-            const c = getContext("2d"), g = Widgets.grid * win.s * 2;
+            const c = getContext("2d"), g = Widgets.grid * win.s;
             c.clearRect(0, 0, width, height); c.fillStyle = "white";
             for (let x = g; x < width; x += g) for (let y = g; y < height; y += g) c.fillRect(x - 1, y - 1, 2, 2);
         }

@@ -123,9 +123,10 @@ Item {
                             font.family: modelData[0] === "html" ? "monospace" : Theme.ui; font.pixelSize: 12
                             text: ins.it && ins.it[modelData[0]] !== undefined ? String(ins.it[modelData[0]]) : ""
                             // saved shortly after typing stops, so nothing is lost when the editor closes
-                            onTextChanged: if (activeFocus) saveLater.restart()
-                            onEditingFinished: if (saveLater.running) { saveLater.stop(); Widgets.setStyle(ins.it.id, modelData[0], text) }
-                            Timer { id: saveLater; interval: 700; onTriggered: if (ins.it) Widgets.setStyle(ins.it.id, modelData[0], area.text) }
+                            // remembers which widget was edited, in case another one is picked before it saves
+                            onTextChanged: if (activeFocus && ins.it) { saveLater.wid = ins.it.id; saveLater.value = text; saveLater.restart() }
+                            onEditingFinished: if (saveLater.running) { saveLater.stop(); saveLater.triggered() }
+                            Timer { id: saveLater; interval: 700; property string wid; property string value; onTriggered: Widgets.setStyle(wid, modelData[0], value) }
                             Text { visible: !area.text; text: modelData[2]; color: Theme.dim; font: area.font; width: parent.width; wrapMode: Text.Wrap }
                         }
                     }

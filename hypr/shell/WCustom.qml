@@ -14,13 +14,14 @@ Card {
     readonly property string tpl: item.html || "<style>b{font-size:34cqmin}</style><b>{{hour}}:{{min}}</b><br><small>{{weekday}} · CPU {{cpu}}%</small>"
     readonly property string out: {
         const d = AppKit.now, p = AppKit.p2, t = item.date ? AppKit.dateOf(item.date) : null;
-        const v = { time: AppKit.hm(d), hour: p(d.getHours()), min: p(d.getMinutes()), sec: p(d.getSeconds()), ampm: Prefs.clock24 ? "" : (d.getHours() < 12 ? "AM" : "PM"),
+        const e = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");   // text from outside (songs, names) must not become markup
+        const v = { time: AppKit.hm(d), hour: Prefs.clock24 ? p(d.getHours()) : (d.getHours() % 12) || 12, min: p(d.getMinutes()), sec: p(d.getSeconds()), ampm: Prefs.clock24 ? "" : (d.getHours() < 12 ? "AM" : "PM"),
             date: Qt.formatDate(d, "d MMMM"), weekday: Qt.formatDate(d, "dddd"),
             month: Qt.formatDate(d, "MMMM"), year: d.getFullYear(), cpu: Math.round(Sys.cpu * 100), ram: Math.round(Sys.ram * 100), disk: Math.round(AppKit.disk * 100),
             bat: Math.round(Sys.battery * 100), batstate: !Sys.hasBattery ? "No battery" : Sys.charging ? "Charging" : "On battery", charging: Sys.charging ? "⚡" : "",
-            title: Player.title, artist: Player.artist, volume: Math.round(AppKit.volume * 100),
-            label: item.label || "", days: t ? Math.max(0, AppKit.days(d, t)) : "", since: t ? Math.max(0, AppKit.days(t, d)) : "", week: AppKit.week(d),
-            city: Weather.city, temp: Weather.ok ? Weather.temp + "°" : "" };
+            title: e(Player.title), artist: e(Player.artist), volume: Math.round(AppKit.volume * 100),
+            label: e(item.label || ""), days: t ? Math.max(0, AppKit.days(d, t)) : "", since: t ? Math.max(0, AppKit.days(t, d)) : "", week: AppKit.week(d),
+            city: e(Weather.city), temp: Weather.ok ? Weather.temp + "°" : "" };
         const cw = Math.max(1, inner.width), ch = Math.max(1, inner.height), acc = String(Theme.accent);
         const bar = n => { const x = Math.max(0, Math.min(100, +n || 0)); return "<table width=\"80%\" align=\"center\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin-top:4px\"><tr>"
             + (x > 0 ? "<td width=\"" + x + "%\" bgcolor=\"" + acc + "\" style=\"font-size:" + Math.max(3, ch * 0.05) + "px\">&nbsp;</td>" : "")

@@ -74,7 +74,7 @@ Item {
             }
             nx = best(nx, f.width, vx, true); ny = best(ny, f.height, hy, false);
         }
-        f.x = Math.max(0, Math.min(f.areaW - 20, nx)); f.y = Math.max(0, Math.min(f.areaH - 20, ny));
+        f.x = Math.max(0, Math.min(f.areaW - f.width, nx)); f.y = Math.max(0, Math.min(f.areaH - f.height, ny));
         Widgets.guides = guides; Widgets.dragDx = f.x - drag.x0; Widgets.dragDy = f.y - drag.y0;
     }
     DragHandler {
