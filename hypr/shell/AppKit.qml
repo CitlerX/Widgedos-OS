@@ -99,6 +99,8 @@ Singleton {
         macremind: { title: "Reminders", items: "Buy milk\nCall the dentist\nx Pay the rent\nBook flights" }, macstocks: { symbols: "aapl.us,msft.us,nvda.us,tsla.us" },
         gradclock: { g: "sunset" }, sunarc: { city: "Copenhagen" }, worldlist: { zones: "Europe/Copenhagen\nAmerica/New_York\nAsia/Tokyo\nAustralia/Sydney" },
         weekend: { day: 5, hour: 16 }, workday: { from: "08:00", to: "16:00" }, since: { label: "Days since we met", date: "2025-06-01" },
+        sticky: { text: "Remember:\n- call the dentist\n- back up photos" }, birthday: { name: "My birthday", birth: "2010-06-01" },
+        apps: { apps: "firefox,org.gnome.Nautilus,kitty,code" },
         countlist: { items: "2026-12-24 Christmas Eve\n2026-12-31 New Year\n2027-02-15 Winter break" }, focus: { text: "Finish the essay" }
     })
     function opts(type, item) { return Object.assign({}, defaults[type] || {}, item || {}) }
@@ -195,6 +197,14 @@ Singleton {
             return { kind: "stat", big: n < a ? "Starts " + o.from : n >= b ? "Done for today" : dur((b - n) * 60) + " left", sub: o.from + " – " + o.to, bar: p, bigSize: 0.55 } }
         case "since": { const a = dateOf(o.date); return { kind: "stat", big: a ? String(Math.max(0, days(a, d))) : "—", sub: o.label } }
         case "countlist": return { kind: "rows", title: "Countdowns", rows: lines(o.items.replace(/,/g, "\n")).map(l => { const a = dateOf(l); return a ? { l: l.slice(10).trim(), r: Math.max(0, days(d, a)) + " days", s: Qt.formatDate(a, "d MMM") } : null }).filter(x => x).slice(0, 6) };
+        case "player": return { kind: "player", plain: false };
+        case "apps": return { kind: "apps", ids: lines(o.apps) };
+        case "sticky": return { kind: "sticky", text: o.text, plain: true };
+        case "maccal": return { kind: "mcal" };
+        case "birthday": { const b = dateOf(o.birth); if (!b) return { kind: "stat", big: "—", sub: "Set a birthday" };
+            const t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()); let nx = new Date(t0.getFullYear(), b.getMonth(), b.getDate()); if (nx < t0) nx = new Date(t0.getFullYear() + 1, b.getMonth(), b.getDate());
+            const n = days(t0, nx), age = nx.getFullYear() - b.getFullYear();
+            return { kind: "stat", top: o.name, big: n === 0 ? "🎂" : String(n), sub: n === 0 ? "Turns " + age + " today!" : (n === 1 ? "day" : "days") + " until turning " + age } }
         case "focus": return { kind: "stat", top: "Focus", big: o.text, bigSize: 0.42 };
         }
         return { kind: "text", text: type };

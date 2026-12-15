@@ -50,6 +50,21 @@ PanelWindow {
         }
     }
 
+    // auto-align: the grid, while dragging
+    Canvas {
+        id: gridDots
+        anchors.fill: parent
+        visible: Widgets.dragging && Widgets.snap
+        opacity: 0.35
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onVisibleChanged: if (visible) requestPaint()
+        onPaint: {
+            const c = getContext("2d"), g = Widgets.grid * win.s * 2;
+            c.clearRect(0, 0, width, height); c.fillStyle = "white";
+            for (let x = g; x < width; x += g) for (let y = g; y < height; y += g) c.fillRect(x - 1, y - 1, 2, 2);
+        }
+    }
     // widgets
     ListModel { id: lm }
     function sync() {
@@ -62,16 +77,59 @@ PanelWindow {
             if (at < 0) lm.append({ wid: it.id, type: it.type, fx: it.x, fy: it.y, json: js });
             else { lm.setProperty(at, "fx", it.x); lm.setProperty(at, "fy", it.y); if (lm.get(at).json !== js) lm.setProperty(at, "json", js) }
         }
+        rev++;
     }
+    property int rev: 0
     Connections { target: Widgets; function onItemsChanged() { win.sync() } }
     Component.onCompleted: sync()
     Item {
         anchors.fill: parent
         visible: Prefs.showWidgets || Widgets.editing
+        // edit mode: a frame around each group of widgets
         Repeater {
+            model: Widgets.editing ? win.groupBoxes() : []
+            Rectangle {
+                required property var modelData
+                x: modelData.x - 12 * win.s; y: modelData.y - 12 * win.s; width: modelData.w + 24 * win.s; height: modelData.h + 24 * win.s
+                radius: 44 * win.s; color: Qt.rgba(1, 1, 1, 0.05); border.width: 1.5; border.color: Qt.rgba(1, 1, 1, 0.35)
+            }
+        }
+        Repeater {
+            id: frames
             model: lm
             delegate: WidgetFrame { s: win.s; glass: win.glass; areaW: win.width; areaH: win.height }
         }
+    }
+    // the rectangle around each group (worked out again when widgets move)
+    function groupBoxes() {
+        win.rev; win.width; win.height; Widgets.dragDx; Widgets.dragDy;
+        const b = {};
+        for (let i = 0; i < frames.count; i++) {
+            const o = frames.itemAt(i); if (!o || !o.cfg.group) continue;
+            const t = o.follows ? [Widgets.dragDx, Widgets.dragDy] : [0, 0], g = o.cfg.group;
+            const x0 = o.x + t[0], y0 = o.y + t[1], r = b[g] || (b[g] = { x: x0, y: y0, r: x0 + o.width, bt: y0 + o.height });
+            r.x = Math.min(r.x, x0); r.y = Math.min(r.y, y0); r.r = Math.max(r.r, x0 + o.width); r.bt = Math.max(r.bt, y0 + o.height);
+        }
+        return Object.keys(b).map(k => ({ x: b[k].x, y: b[k].y, w: b[k].r - b[k].x, h: b[k].bt - b[k].y }));
+    }
+    // auto-align: the lines a widget snapped to
+    Repeater {
+        model: Widgets.dragging ? Widgets.guides : []
+        Rectangle {
+            required property var modelData
+            x: modelData.v ? modelData.at - 0.75 : 0; y: modelData.v ? 0 : modelData.at - 0.75
+            width: modelData.v ? 1.5 : win.width; height: modelData.v ? win.height : 1.5
+            color: Theme.accent; opacity: 0.9
+        }
+    }
+    // "Tidy up": every widget onto the grid
+    function tidy() {
+        const G = Widgets.grid * win.s, pos = {};
+        for (let i = 0; i < frames.count; i++) {
+            const o = frames.itemAt(i); if (!o) continue;
+            pos[o.wid] = [Math.round(o.x / G) * G / win.width, Math.round(o.y / G) * G / win.height];
+        }
+        Widgets.moveMany(pos);
     }
 
     // edit mode: "Done" at the top, the gallery at the bottom
@@ -81,9 +139,26 @@ PanelWindow {
         width: doneRow.implicitWidth + 40 * win.s; height: 48 * win.s; radius: height / 2; color: "transparent"
         GlassPanel { anchors.fill: parent; radius: parent.radius; bezel: 20 * win.s; fill: 0.5; tint: 0.08 }
         Row {
-            id: doneRow; anchors.centerIn: parent; spacing: 18 * win.s
-            Text { anchors.verticalCenter: parent.verticalCenter; text: "Drag to move · click to style"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 15 * win.s }
+            id: doneRow; anchors.centerIn: parent; spacing: 12 * win.s
+            readonly property string selGroup: Widgets.groupOf(Widgets.selected)
+            Text { anchors.verticalCenter: parent.verticalCenter; text: Widgets.picked.length ? Widgets.picked.length + " picked" : "Drag to move · Shift+click to pick several"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 15 * win.s }
+            component Pill: Rectangle {
+                property string label
+                property bool on: false
+                signal hit()
+                anchors.verticalCenter: parent.verticalCenter
+                width: pl.implicitWidth + 28 * win.s; height: 34 * win.s; radius: height / 2
+                color: on ? Theme.accent : Qt.rgba(1, 1, 1, ph.hovered ? 0.22 : 0.12)
+                Text { id: pl; anchors.centerIn: parent; text: parent.label; color: "white"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.DemiBold }
+                HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: parent.hit() }
+            }
+            Pill { label: "Snap"; on: Widgets.snap; onHit: Widgets.setSnap(!Widgets.snap) }
+            Pill { label: "Tidy up"; onHit: win.tidy() }
+            Pill { visible: Widgets.picked.length >= 2; label: "Group"; onHit: Widgets.group(Widgets.picked) }
+            Pill { visible: !Widgets.picked.length && doneRow.selGroup !== ""; label: "Ungroup"; onHit: Widgets.ungroup(doneRow.selGroup) }
             Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
                 width: 88 * win.s; height: 34 * win.s; radius: height / 2; color: Theme.accent
                 Text { anchors.centerIn: parent; text: "Done"; color: "white"; font.family: Theme.ui; font.pixelSize: 15 * win.s; font.weight: Font.DemiBold }
                 TapHandler { onTapped: Widgets.editing = false }

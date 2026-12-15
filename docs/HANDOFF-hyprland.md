@@ -35,4 +35,4 @@ traffic lights (hyprbars).
 ## Other open items
 - Widgdows-app (Windows): branch `mac-desktop` (0.16.0) is not merged to `main`, no GitHub release yet:
   ask the user before pushing main or making a release.
-- App widget groups and the app's full HTML/CSS custom widget are not ported to the Linux shell yet.
+- App widget groups (Shift+click, Group) and the custom HTML/CSS widget are ported. The custom widget uses Qt rich text, so flex/grid layouts and animations from the app don't work. The app's macclock, macweather, macnotes, macremind and count are covered by the shell's own Clock, Weather, Notes, To do and Countdown widgets.

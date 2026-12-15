@@ -111,8 +111,27 @@ Item {
                     MacButton { text: "Choose…"; onClicked: ins.pick(modelData[0], modelData[3]) }
                     MacButton { visible: !!(ins.it && ins.it[modelData[0]]); text: "Clear"; onClicked: Widgets.setStyle(ins.it.id, modelData[0], "") }
                 }
+                Rectangle {   // several lines (notes, HTML)
+                    visible: modelData[3] === "area"
+                    Layout.fillWidth: true; implicitHeight: 120; radius: 7; color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.line
+                    Flickable {
+                        id: af
+                        anchors.fill: parent; anchors.margins: 6; clip: true; contentHeight: area.implicitHeight; boundsBehavior: Flickable.StopAtBounds
+                        TextEdit {
+                            id: area
+                            width: af.width; wrapMode: TextEdit.Wrap; color: Theme.text; selectByMouse: true; selectionColor: Theme.accent
+                            font.family: modelData[0] === "html" ? "monospace" : Theme.ui; font.pixelSize: 12
+                            text: ins.it && ins.it[modelData[0]] !== undefined ? String(ins.it[modelData[0]]) : ""
+                            // saved shortly after typing stops, so nothing is lost when the editor closes
+                            onTextChanged: if (activeFocus) saveLater.restart()
+                            onEditingFinished: if (saveLater.running) { saveLater.stop(); Widgets.setStyle(ins.it.id, modelData[0], text) }
+                            Timer { id: saveLater; interval: 700; onTriggered: if (ins.it) Widgets.setStyle(ins.it.id, modelData[0], area.text) }
+                            Text { visible: !area.text; text: modelData[2]; color: Theme.dim; font: area.font; width: parent.width; wrapMode: Text.Wrap }
+                        }
+                    }
+                }
                 Rectangle {
-                    visible: !(modelData[3] === "file" || modelData[3] === "folder")
+                    visible: !(modelData[3] === "file" || modelData[3] === "folder" || modelData[3] === "area")
                     Layout.fillWidth: true; implicitHeight: 28; radius: 7; color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.line
                     TextInput {
                         id: fld
