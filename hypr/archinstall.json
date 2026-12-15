@@ -48,6 +48,7 @@
   "packages": [
     "widgdows-shell",
     "widgdows-hyprbars",
+    "claude-desktop",
     "firefox",
     "code",
     "spotify-launcher",

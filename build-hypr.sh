@@ -29,6 +29,15 @@ else echo "Wallpaper Engine for Linux: could not be built, left out"; fi
 # Traffic lights on every window (hyprbars, built for the Hyprland in Arch today). Optional too.
 if ( cd "$H/hyprbars" && PKGDEST="$W/repo" makepkg -s -f --noconfirm --needed ); then echo "hyprbars: built"; HB=1
 else echo "hyprbars: could not be built, windows get no title bars"; HB=0; fi
+# Claude, the desktop app: Anthropic ships it as a .deb only, so it is repackaged here (newest version). Optional.
+CLAUDE_REPO=https://downloads.claude.ai/claude-desktop/apt/stable
+if idx=$(curl -fsSL "$CLAUDE_REPO/dists/stable/main/binary-amd64/Packages") \
+   && CLAUDE_VER=$(printf '%s\n' "$idx" | awk '/^Package: claude-desktop$/{p=1} p&&/^Version:/{print $2; exit}') \
+   && CLAUDE_DEB=$(printf '%s\n' "$idx" | awk '/^Package: claude-desktop$/{p=1} p&&/^Filename:/{print $2; exit}') \
+   && [ -n "$CLAUDE_VER" ] && [ -n "$CLAUDE_DEB" ] \
+   && ( cd "$H/claude-desktop" && CLAUDE_VER="$CLAUDE_VER" CLAUDE_DEB="$CLAUDE_DEB" PKGDEST="$W/repo" makepkg -s -f --noconfirm --needed ); then
+  echo "Claude desktop: $CLAUDE_VER"; CL=1
+else echo "Claude desktop: could not be packaged, left out"; CL=0; fi
 repo-add -q "$W/repo/widgdows.db.tar.gz" "$W"/repo/*.pkg.tar.zst
 
 say "2/4 Arch Linux ISO profile (releng)"
@@ -50,6 +59,9 @@ sed -i "s|^\\[core\\]|[widgdows]\\nSigLevel = Optional TrustAll\\nServer = file:
 # Packages on the live USB
 printf '%s\n' widgdows-shell sudo firefox spotify-launcher mesa vulkan-swrast >> "$P/packages.x86_64"
 [ "$HB" = 1 ] && echo widgdows-hyprbars >> "$P/packages.x86_64"
+# preinstalled apps: Discord, and Claude when it could be packaged
+echo discord >> "$P/packages.x86_64"
+[ "$CL" = 1 ] && echo claude-desktop >> "$P/packages.x86_64"
 
 # A live user with the Widgdows desktop, logged in automatically on the first screen
 echo 'liveuser:x:1000:1000:Widgdows:/home/liveuser:/bin/bash' >> "$A/etc/passwd"
