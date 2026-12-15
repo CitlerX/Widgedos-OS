@@ -233,7 +233,8 @@ PanelWindow {
                     gradient: Gradient { GradientStop { position: 0; color: "#6ec6ff" } GradientStop { position: 1; color: "#2a8be0" } }
                     Glyph { anchors.centerIn: parent; name: "downloads"; font.pixelSize: parent.width * 0.55; color: "white" }
                 }
-                onClicked: ShellState.run("xdg-open \"$(xdg-user-dir DOWNLOAD 2>/dev/null || echo $HOME/Downloads)\"")
+                // xdg-user-dir answers $HOME when no Downloads folder is set up, and xdg-open had no app for folders
+                onClicked: ShellState.run("d=$(xdg-user-dir DOWNLOAD 2>/dev/null); [ -n \"$d\" ] && [ \"$d\" != \"$HOME\" ] || d=$HOME/Downloads; mkdir -p \"$d\"; nautilus \"$d\"")
             }
             BarItem {
                 visible: Prefs.mac
