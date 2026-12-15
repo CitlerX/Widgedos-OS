@@ -19,6 +19,8 @@ jobs:
     name: Build ISO
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    outputs:
+      iso: ${{ steps.iso.outputs.name }}
     container:
       image: archlinux:base-devel
       options: --privileged
@@ -72,3 +74,33 @@ jobs:
           tag="hypr-v$(date +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
           printf 'Widgdows OS, Hyprland edition: Arch Linux with Hyprland and the Widgdows desktop.\n\n%s\n\nTry it in VirtualBox (EFI on, 3D acceleration on) or write it to a USB stick with Rufus (DD mode) or Ventoy.\n' "$join" > notes.md
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target hyprland --prerelease --title "Widgdows OS Hyprland $(date +%Y.%m.%d)" --notes-file notes.md "${files[@]}"
+
+  boot-test:
+    name: Boot test (QEMU)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: QEMU with KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 ovmf
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.iso }}
+          path: iso
+
+      - name: Boot the ISO and check that the Widgdows Shell starts
+        run: hypr/tools/boot-test.sh iso/*.iso boot-test
+
+      - name: Upload the boot log and screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-test-${{ github.run_number }}
+          path: boot-test/
+          retention-days: 30
