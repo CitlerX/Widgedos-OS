@@ -4,6 +4,11 @@
 # - if it stops right after starting (seen in virtual machines, where the 3D driver can't serve Qt), it is started
 #   again with software rendering
 # - if that fails too, a terminal opens with the end of the log, so the desktop is never just an empty grey screen
+# only one copy (it is started both by Hyprland and by widgdows-session)
+lock="${XDG_RUNTIME_DIR:-/tmp}/widgdows-shell.lock"
+exec 9>"$lock"; flock -n 9 || exit 0
+# in a virtual machine the 3D driver can't serve Qt: draw with the processor
+systemd-detect-virt --quiet --vm 2>/dev/null && export LIBGL_ALWAYS_SOFTWARE=1
 dir="${XDG_CACHE_HOME:-$HOME/.cache}/widgdows"; mkdir -p "$dir"; log="$dir/shell.log"
 : > "$log"
 fails=0
