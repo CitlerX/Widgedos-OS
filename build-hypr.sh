@@ -52,16 +52,16 @@ cp -r "$W/repo" "$A/opt/widgdows/repo"
 cp "$P/pacman.conf" "$A/etc/pacman.conf"
 # [widgdows] comes before [core]: pacman takes a package from the first repository that has it (our Quickshell)
 sed -i 's|^\[core\]|[widgdows]\nSigLevel = Optional TrustAll\nServer = file:///opt/widgdows/repo\n\n[core]|' "$A/etc/pacman.conf"
-# multilib (32-bit libraries) so the installer can install Steam
-sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' "$A/etc/pacman.conf"
+# multilib (32-bit libraries) for Steam, on the live USB and in the installer
+sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' "$A/etc/pacman.conf" "$P/pacman.conf"
 # ... and the ISO build uses the repository where it was just built
 sed -i "s|^\\[core\\]|[widgdows]\\nSigLevel = Optional TrustAll\\nServer = file://$W/repo\\n\\n[core]|" "$P/pacman.conf"
 
 # Packages on the live USB
 printf '%s\n' widgdows-shell sudo firefox spotify-launcher mesa vulkan-swrast >> "$P/packages.x86_64"
 [ "$HB" = 1 ] && echo widgdows-hyprbars >> "$P/packages.x86_64"
-# preinstalled apps: Discord, and Claude when it could be packaged
-echo discord >> "$P/packages.x86_64"
+# preinstalled apps: Discord, Steam (with the 32-bit graphics drivers it needs), and Claude when it could be packaged
+printf '%s\n' discord steam lib32-mesa lib32-vulkan-swrast >> "$P/packages.x86_64"
 [ "$CL" = 1 ] && echo claude-desktop >> "$P/packages.x86_64"
 
 # A live user with the Widgdows desktop, logged in automatically on the first screen
@@ -140,6 +140,8 @@ sed -i -e 's/^iso_name=.*/iso_name="widgdows-os"/' \
 sed -i '/^file_permissions=(/a\  ["/etc/sudoers.d"]="0:0:750"\n  ["/etc/sudoers.d/liveuser"]="0:0:440"\n  ["/etc/gshadow"]="0:0:400"\n  ["/home/liveuser"]="1000:1000:750"\n  ["/usr/local/bin/widgdows-welcome"]="0:0:755"\n  ["/usr/local/bin/widgdows-install"]="0:0:755"\n  ["/usr/local/bin/widgdows-vm-log"]="0:0:755"' "$P/profiledef.sh"
 # Boot menu
 grep -rl 'Arch Linux' "$P/efiboot" "$P/syslinux" "$P/grub" 2>/dev/null | xargs -r sed -i 's/Arch Linux/Widgdows OS/g'
+# the live system keeps changes in RAM; archiso's default of 256 MB fills up as soon as an app downloads anything
+grep -rl 'archisobasedir=' "$P/efiboot" "$P/syslinux" "$P/grub" 2>/dev/null | xargs -r sed -i 's/archisobasedir=[^ ]*/& cow_spacesize=75%/'
 
 say "4/4 Building the ISO"
 [ -z "${SKIP_ISO:-}" ] || { echo "SKIP_ISO set: the profile is in $P"; exit 0; }

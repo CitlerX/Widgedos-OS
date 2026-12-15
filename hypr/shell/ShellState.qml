@@ -24,7 +24,7 @@ Singleton {
     }
     function toggleGrove() { const o = !groveOpen; closeAll(); groveOpen = o }
     function toggleControls() { const o = !controlsOpen; closeAll(); controlsOpen = o }
-    function openSettings(pane) { closeAll(); settingsPane = pane || settingsPane; settingsOpen = true }
+    function openSettings(pane) { closeAll(); settingsPane = pane || settingsPane; settingsOpen = true; Hypr.bringBack("System Settings") }
     function run(cmd) { closeAll(); Quickshell.execDetached(["sh", "-c", cmd]) }
     function launch(entry) { closeAll(); if (entry) entry.execute() }
 }
