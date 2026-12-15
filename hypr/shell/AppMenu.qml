@@ -63,11 +63,11 @@ PanelWindow {
                         color: mh.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
                         Row {
                             anchors.verticalCenter: parent.verticalCenter; x: 10 * win.s; spacing: 10 * win.s
-                            Glyph { name: modelData[0] === "-" ? "apps" : modelData[0]; font.pixelSize: 16 * win.s; color: Theme.dim }
+                            Glyph { name: modelData[0]; font.pixelSize: 16 * win.s; color: Theme.dim }
                             Text { text: modelData[1] || ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13.5 * win.s }
                         }
                         HoverHandler { id: mh; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: { const f = modelData[2]; win.close(); f() } }
+                        TapHandler { onTapped: { const f = modelData[2]; f(); win.close() } }   // f first: it reads the menu
                     }
                 }
             }

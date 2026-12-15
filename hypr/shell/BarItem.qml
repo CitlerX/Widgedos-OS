@@ -14,7 +14,7 @@ Item {
     // how close the pointer is (0..1). Worked out when the pointer moves, not as a binding: the item's width
     // depends on it and its x on its neighbours' widths, which as a binding looped (QML "binding loop" warnings)
     property real near: 0
-    function measure() { near = magnify && mouseX > -9000 ? Math.max(0, 1 - Math.abs(mouseX - (x + baseW / 2 + u * 0.25 * near * near)) / (u * 2.4)) : 0 }
+    function measure() { near = magnify && mouseX > -9000 ? Math.max(0, 1 - Math.abs(mouseX - (x + width / 2)) / (u * 2.4)) : 0 }
     onMouseXChanged: measure()
     onMagnifyChanged: measure()
     readonly property real zoom: 1 + 0.55 * near * near

@@ -22,7 +22,7 @@ PanelWindow {
 
     readonly property var sink: Pipewire.defaultAudioSink
     PwObjectTracker { objects: [win.sink] }
-    property int bright: -1
+    property int bright: -2           // -2: not read yet, -1: no backlight
     Process {
         id: readBright
         command: ["sh", "-c", "brightnessctl -m -c backlight 2>/dev/null | head -n1 | cut -d, -f4 | tr -d %"]
@@ -113,7 +113,7 @@ PanelWindow {
                         }
                     }
                     Text {   // desktop monitors and virtual machines have no backlight the computer can set
-                        visible: win.bright < 0; Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        visible: win.bright === -1; Layout.fillWidth: true; wrapMode: Text.WordWrap
                         text: "Brightness: this screen sets its own brightness (use its buttons)."
                         color: Theme.dim; font.family: Theme.ui; font.pixelSize: 12 * win.s
                     }

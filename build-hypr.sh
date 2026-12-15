@@ -31,9 +31,10 @@ if ( cd "$H/hyprbars" && PKGDEST="$W/repo" makepkg -s -f --noconfirm --needed );
 else echo "hyprbars: could not be built, windows get no title bars"; HB=0; fi
 # Claude, the desktop app: Anthropic ships it as a .deb only, so it is repackaged here (newest version). Optional.
 CLAUDE_REPO=https://downloads.claude.ai/claude-desktop/apt/stable
-if idx=$(curl -fsSL "$CLAUDE_REPO/dists/stable/main/binary-amd64/Packages") \
-   && CLAUDE_VER=$(printf '%s\n' "$idx" | awk '/^Package: claude-desktop$/{p=1} p&&/^Version:/{print $2; exit}') \
-   && CLAUDE_DEB=$(printf '%s\n' "$idx" | awk '/^Package: claude-desktop$/{p=1} p&&/^Filename:/{print $2; exit}') \
+# (awk reads a file, not a pipe: its early exit would break the pipe and fail under pipefail)
+if curl -fsSL -o "$W/claude-packages" "$CLAUDE_REPO/dists/stable/main/binary-amd64/Packages" \
+   && CLAUDE_VER=$(awk '/^Package: claude-desktop$/{p=1} p&&/^Version:/{print $2; exit}' "$W/claude-packages") \
+   && CLAUDE_DEB=$(awk '/^Package: claude-desktop$/{p=1} p&&/^Filename:/{print $2; exit}' "$W/claude-packages") \
    && [ -n "$CLAUDE_VER" ] && [ -n "$CLAUDE_DEB" ] \
    && ( cd "$H/claude-desktop" && CLAUDE_VER="$CLAUDE_VER" CLAUDE_DEB="$CLAUDE_DEB" PKGDEST="$W/repo" makepkg -s -f --noconfirm --needed ); then
   echo "Claude desktop: $CLAUDE_VER"; CL=1

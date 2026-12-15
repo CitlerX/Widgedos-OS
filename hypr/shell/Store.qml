@@ -66,6 +66,7 @@ FloatingWindow {
         command: ["flatpak", "search", "--columns=application,name,description", search.text.trim()]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!search.text.trim()) return;   // cleared while searching: the front page shows
                 const out = [];
                 for (const l of text.split("\n")) {
                     const p = l.split("\t"); if (p.length < 2 || !/\./.test(p[0]) || out.some(o => o.id === p[0])) continue;
@@ -81,9 +82,10 @@ FloatingWindow {
         id: job
         Process {
             property string app: ""
+            property string what: ""
             onExited: (code) => {
                 const b = Object.assign({}, win.busy); delete b[app]; win.busy = b;
-                if (code !== 0) win.status = "That did not work (no internet?). Try again.";
+                if (code !== 0) win.status = what === "install" ? "Could not install it (no internet?). Try again." : "Could not remove it. Try again.";
                 win.refresh(); destroy();
             }
         }
@@ -91,8 +93,8 @@ FloatingWindow {
     function act(id, what) {
         if (busy[id]) return;
         const b = Object.assign({}, busy); b[id] = what === "install" ? "Installing…" : "Removing…"; busy = b; status = "";
-        const cmd = what === "install" ? ["flatpak", "install", "--user", "-y", "--noninteractive", "flathub", id] : ["flatpak", "uninstall", "-y", "--noninteractive", id];
-        job.createObject(win, { app: id, command: cmd, running: true });
+        const cmd = what === "install" ? ["flatpak", "install", "--user", "-y", "--noninteractive", "flathub", id] : ["sh", "-c", "flatpak uninstall --user -y --noninteractive \"$1\" || flatpak uninstall --system -y --noninteractive \"$1\"", "sh", id];   // ours are --user; preinstalled ones are system-wide
+        job.createObject(win, { app: id, what: what, command: cmd, running: true });
     }
 
     Shortcut { sequences: ["Escape", "Ctrl+W"]; onActivated: ShellState.storeOpen = false }
