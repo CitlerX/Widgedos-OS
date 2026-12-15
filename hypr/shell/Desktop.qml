@@ -15,7 +15,13 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: Widgets.editing ? WlrLayer.Top : WlrLayer.Bottom
     WlrLayershell.namespace: "widgdows-desktop"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    // edit mode takes the keyboard, so Esc works without clicking the desktop first
+    WlrLayershell.keyboardFocus: Widgets.editing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+    // Esc: first drop the picked widgets, then the one being styled, then leave edit mode
+    Shortcut {
+        sequence: "Escape"; enabled: Widgets.editing; context: Qt.WindowShortcut
+        onActivated: { if (Widgets.picked.length) Widgets.picked = []; else if (Widgets.selected) Widgets.selected = ""; else Widgets.editing = false }
+    }
     color: WallpaperEngine.active ? "transparent" : "black"
     readonly property Item glass: WallpaperEngine.active ? null : frost
 
@@ -135,13 +141,14 @@ PanelWindow {
     // edit mode: "Done" at the top, the gallery at the bottom
     Rectangle {
         visible: Widgets.editing
-        anchors.top: parent.top; anchors.topMargin: 70 * win.s; anchors.horizontalCenter: parent.horizontalCenter
+        // just above the gallery, so the island and menu bar at the top never cover it
+        anchors.bottom: gallery.top; anchors.bottomMargin: 16 * win.s; anchors.horizontalCenter: parent.horizontalCenter
         width: doneRow.implicitWidth + 40 * win.s; height: 48 * win.s; radius: height / 2; color: "transparent"
         GlassPanel { anchors.fill: parent; radius: parent.radius; bezel: 20 * win.s; fill: 0.5; tint: 0.08 }
         Row {
             id: doneRow; anchors.centerIn: parent; spacing: 12 * win.s
             readonly property string selGroup: Widgets.groupOf(Widgets.selected)
-            Text { anchors.verticalCenter: parent.verticalCenter; text: Widgets.picked.length ? Widgets.picked.length + " picked" : "Drag to move · Shift+click to pick several"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 15 * win.s }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: Widgets.picked.length ? Widgets.picked.length + " picked" : "Drag to move · click to style · Shift+click to pick several · Esc to finish"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 15 * win.s }
             component Pill: Rectangle {
                 property string label
                 property bool on: false
@@ -172,6 +179,7 @@ PanelWindow {
         anchors.top: parent.top; anchors.topMargin: 140 * win.s
     }
     WidgetGallery {
+        id: gallery
         visible: Widgets.editing
         s: win.s; glass: win.glass
         anchors.horizontalCenter: parent.horizontalCenter
