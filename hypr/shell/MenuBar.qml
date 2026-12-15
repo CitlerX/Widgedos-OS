@@ -99,7 +99,7 @@ PanelWindow {
                 BarText { text: Math.round(Sys.battery * 100) + "%" }
                 Glyph { name: Sys.charging ? "charging" : "battery"; font.pixelSize: 17 * bar.s }
             }
-            Hit { onClicked: ShellState.toggleControls(); Glyph { name: Networking.wifiEnabled ? Net.strengthIcon(Net.current) : "wifiOff"; font.pixelSize: 16 * bar.s } }
+            Hit { onClicked: ShellState.toggleControls(); Glyph { name: Net.barIcon; font.pixelSize: 16 * bar.s } }
             Hit { onClicked: ShellState.toggleControls(); Glyph { name: "controls"; font.pixelSize: 16 * bar.s } }
             Hit {
                 onClicked: { Notifs.unread = 0; ShellState.toggleControls() }
