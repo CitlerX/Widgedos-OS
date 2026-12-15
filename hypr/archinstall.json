@@ -38,11 +38,17 @@
       "details": [
         "Hyprland"
       ]
+    },
+    "custom_settings": {
+      "Hyprland": {
+        "seat_access": "systemd-logind"
+      }
     }
   },
   "packages": [
     "widgdows-shell",
     "widgdows-hyprbars",
+    "claude-desktop",
     "firefox",
     "code",
     "spotify-launcher",
@@ -72,6 +78,7 @@
   ],
   "custom_commands": [
     "/usr/bin/widgdows-apply",
+    "pacman -Rdd --noconfirm dunst wofi || true",
     "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true",
     "flatpak install -y --noninteractive --system flathub com.brave.Browser || true",
     "flatpak install -y --noninteractive --system flathub com.google.Chrome || true",

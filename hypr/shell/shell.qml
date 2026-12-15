@@ -13,7 +13,10 @@ ShellRoot {
     Variants { model: Quickshell.screens; delegate: Component { MinimizeFx {} } }
     Grove {}
     Controls {}
+    WidgetBoard {}
     SystemSettings {}
+    Store {}
+    AppMenu {}          // after Grove: opens on top of it
 
     // bring back Night Shift and the app colour scheme after logging in
     Timer {
@@ -30,6 +33,10 @@ ShellRoot {
         function toggle(): void { ShellState.toggleGrove() }
     }
     IpcHandler {
+        target: "store"
+        function open(): void { ShellState.closeAll(); ShellState.storeOpen = true }
+    }
+    IpcHandler {
         target: "controls"
         function toggle(): void { ShellState.toggleControls() }
     }
@@ -41,6 +48,7 @@ ShellRoot {
     IpcHandler {
         target: "widgets"
         function edit(): void { ShellState.closeAll(); Widgets.editing = !Widgets.editing }
+        function board(): void { ShellState.toggleBoard() }
         function add(type: string): void { Widgets.add(type) }
     }
     IpcHandler {

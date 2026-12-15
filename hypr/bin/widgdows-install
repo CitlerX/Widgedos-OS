@@ -8,7 +8,8 @@ printf '     - Authentication       (your user name and password)\n'
 printf '     - Graphics driver      (under Profile: pick Nvidia for an Nvidia card)\n'
 printf '   Then choose Install.\n\n   Press Enter to start. '
 read -r
-if ! ping -c1 -W3 archlinux.org >/dev/null 2>&1; then
+# (not ping: many networks, and some virtual machines, block it)
+if ! curl -fsI --max-time 8 https://archlinux.org >/dev/null 2>&1; then
     printf '\n   No internet. Connect first (Super + I, then Network), then run this again.\n   Press Enter. '
     read -r; exit 1
 fi
@@ -24,6 +25,10 @@ if skipped: print('   Left out (not available right now):', ', '.join(skipped))
 c['packages'] = ok
 json.dump(c, open(sys.argv[1], 'w'), indent=2)
 PY
-sudo archinstall --config "$cfg"
-printf '\n   Done. Restart the computer and take out the USB stick. Press Enter. '
+if sudo archinstall --config "$cfg"; then
+    printf '\n   Done. Restart the computer and take out the USB stick. Press Enter. '
+else
+    printf '\n   The installation stopped. What went wrong is at the end of /var/log/archinstall/install.log\n'
+    printf '   (open it with: sudo tail -n 40 /var/log/archinstall/install.log). Press Enter. '
+fi
 read -r

@@ -22,13 +22,13 @@ PanelWindow {
 
     readonly property var sink: Pipewire.defaultAudioSink
     PwObjectTracker { objects: [win.sink] }
-    property int bright: -1
+    property int bright: -2           // -2: not read yet, -1: no backlight
     Process {
         id: readBright
-        command: ["sh", "-c", "brightnessctl -m 2>/dev/null | head -n1 | cut -d, -f4 | tr -d %"]
+        command: ["sh", "-c", "brightnessctl -m -c backlight 2>/dev/null | head -n1 | cut -d, -f4 | tr -d %"]
         stdout: StdioCollector { onStreamFinished: win.bright = text.trim() === "" ? -1 : parseInt(text) }
     }
-    Timer { id: setBright; interval: 60; property int v: 0; onTriggered: Quickshell.execDetached(["brightnessctl", "set", v + "%"]) }
+    Timer { id: setBright; interval: 60; property int v: 0; onTriggered: Quickshell.execDetached(["brightnessctl", "-c", "backlight", "set", v + "%"]) }
     Process { id: nightOn; command: ["sh", "-c", "pkill hyprsunset; hyprsunset -t 4200 >/dev/null 2>&1 &"] }
     Process { id: nightOff; command: ["pkill", "hyprsunset"] }
     Connections {
@@ -112,6 +112,11 @@ PanelWindow {
                             onMoved: v => { win.bright = Math.max(1, Math.round(v * 100)); setBright.v = win.bright; setBright.restart() }
                         }
                     }
+                    Text {   // desktop monitors and virtual machines have no backlight the computer can set
+                        visible: win.bright === -1; Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        text: "Brightness: this screen sets its own brightness (use its buttons)."
+                        color: Theme.dim; font.family: Theme.ui; font.pixelSize: 12 * win.s
+                    }
                     Text { text: "Sound"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold }
                     RowLayout {
                         spacing: 10 * win.s
@@ -119,7 +124,9 @@ PanelWindow {
                             name: win.sink && win.sink.audio && win.sink.audio.muted ? "mute" : "volume"; font.pixelSize: 18 * win.s; color: Theme.dim
                             TapHandler { onTapped: if (win.sink && win.sink.audio) win.sink.audio.muted = !win.sink.audio.muted }
                         }
+                        Text { visible: !win.sink; text: "No sound device found"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 13 * win.s }
                         MacSlider {
+                            visible: !!win.sink
                             Layout.fillWidth: true
                             value: win.sink && win.sink.audio ? Math.min(1, win.sink.audio.volume) : 0
                             onMoved: v => { if (win.sink && win.sink.audio) { win.sink.audio.muted = false; win.sink.audio.volume = v } }
@@ -194,7 +201,7 @@ PanelWindow {
                 }
                 Item { Layout.fillWidth: true }
                 Repeater {
-                    model: [["cog", () => ShellState.openSettings("general")], ["lock", () => ShellState.run("hyprlock")],
+                    model: [["cog", () => ShellState.openSettings("general")], ["lock", () => ShellState.run("hyprlock -c /usr/share/widgdows/hyprlock.conf")],
                             ["logout", () => ShellState.run("hyprctl dispatch 'hl.dsp.exit()'")],
                             ["restart", () => ShellState.run("systemctl reboot")], ["power", () => ShellState.run("systemctl poweroff")]]
                     Rectangle {

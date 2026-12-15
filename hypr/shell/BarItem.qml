@@ -9,9 +9,14 @@ Item {
     property string tip: ""
     property real bounce: 0
     signal clicked()
-    signal rightClicked()
+    signal rightClicked(real x, real y)   // where, in this item
     signal middleClicked()
-    readonly property real near: magnify ? Math.max(0, 1 - Math.abs(mouseX - (x + width / 2)) / (u * 2.4)) : 0
+    // how close the pointer is (0..1). Worked out when the pointer moves, not as a binding: the item's width
+    // depends on it and its x on its neighbours' widths, which as a binding looped (QML "binding loop" warnings)
+    property real near: 0
+    function measure() { near = magnify && mouseX > -9000 ? Math.max(0, 1 - Math.abs(mouseX - (x + width / 2)) / (u * 2.4)) : 0 }
+    onMouseXChanged: measure()
+    onMagnifyChanged: measure()
     readonly property real zoom: 1 + 0.55 * near * near
     default property alias content: holder.data
     property real baseW: u              // width without magnification
@@ -34,7 +39,7 @@ Item {
     }
     HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: tap; acceptedButtons: Qt.LeftButton; onTapped: b.clicked() }
-    TapHandler { acceptedButtons: Qt.RightButton; onTapped: b.rightClicked() }
+    TapHandler { acceptedButtons: Qt.RightButton; onTapped: (p, button) => b.rightClicked(p.position.x, p.position.y) }
     TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: b.middleClicked() }
     SequentialAnimation {
         id: hop

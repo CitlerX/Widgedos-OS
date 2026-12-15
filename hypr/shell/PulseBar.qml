@@ -80,6 +80,17 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 6 * bar.s
 
+            // the Widgets panel (like the Windows 11 widgets button)
+            BarItem {
+                visible: !Prefs.mac
+                u: bar.u; mouseX: row.mx; magnify: Prefs.dockMagnify; tip: "Widgets"
+                Rectangle {
+                    anchors.fill: parent; anchors.margins: 3 * bar.s; radius: width * 0.28
+                    gradient: Gradient { GradientStop { position: 0; color: "#64d2ff" } GradientStop { position: 1; color: "#0a84ff" } }
+                    Glyph { anchors.centerIn: parent; name: "widgets"; font.pixelSize: parent.width * 0.55; color: "white" }
+                }
+                onClicked: ShellState.toggleBoard()
+            }
             // Grove (all apps)
             BarItem {
                 u: bar.u; mouseX: row.mx; magnify: Prefs.dockMagnify; tip: "Grove"
@@ -113,11 +124,8 @@ PanelWindow {
                         else Hypr.focus(w[(i + 1) % w.length]);
                     }
                     onMiddleClicked: { app.hopOnce(); modelData.entry.execute() }
-                    onRightClicked: {
-                        const p = Prefs.pinned.slice(), id = modelData.entry.id, at = p.indexOf(id);
-                        if (at >= 0) p.splice(at, 1); else p.push(id);
-                        Prefs.pinned = p;
-                    }
+                    // the Windows-style menu: open, pin to taskbar / Start, close
+                    onRightClicked: (x, y) => ShellState.showAppMenu(modelData.entry, modelData.wins, app, x, y, bar.screen, bar.screen.height - bar.height)
                 }
             }
             Rectangle { visible: Hypr.minimized.length > 0; width: 1; height: bar.u * 0.8; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(1, 1, 1, 0.2) }
