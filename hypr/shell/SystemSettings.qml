@@ -557,8 +557,8 @@ FloatingWindow {
                 title: "Keyboard shortcuts"
                 Repeater {
                     model: [["Super", "Open Grove"], ["Super + Space", "Open Grove"], ["Super + I", "System Settings"], ["Super + A", "Controls"],
-                            ["Super + W", "Edit widgets"], ["Super + Return", "Terminal"], ["Super + E", "Files"], ["Super + B", "Browser"],
-                            ["Super + Q", "Close window"], ["Super + M", "Minimize to the PulseBar"], ["Super + F", "Full screen"], ["Super + V", "Float window"],
+                            ["Super + W", "Widgets panel"], ["Super + Shift + W", "Edit desktop widgets"], ["Super + Return", "Terminal"], ["Super + E", "Files"], ["Super + B", "Browser"],
+                            ["Super + Q", "Close window"], ["Super + M", "Minimize to the PulseBar"], ["F11 or Super + F", "Full screen"], ["Super + V", "Float window"],
                             ["Super + L", "Lock"], ["Super + 1…9", "Workspaces"], ["Print", "Screenshot an area"], ["Alt + Shift", "Switch keyboard layout"]]
                     MacRow {
                         required property var modelData

@@ -69,9 +69,9 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "s
 -- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls (only where they draw something:
 -- their full-screen click-catchers are fully transparent, so the rest of the screen stays sharp)
 -- (desktop widgets bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
-hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|desktop)$" }, blur = true, ignore_alpha = 0.01 })
+hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|board|desktop)$" }, blur = true, ignore_alpha = 0.01 })
 -- these animate themselves; the island, the minimize effect and the desktop should not slide around
-hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|island|fx|desktop)$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|board|appmenu|island|fx|desktop)$" }, no_anim = true })
 
 -- System Settings opens as a centred floating window
 -- (its size comes from the window itself, which fits it to the screen)
@@ -122,7 +122,8 @@ hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call launcher toggle"),
 hl.bind(mod .. " + SPACE",   hl.dsp.exec_cmd(qs .. " ipc call launcher toggle"))
 hl.bind(mod .. " + I",       hl.dsp.exec_cmd(qs .. " ipc call settings toggle"))
 hl.bind(mod .. " + A",       hl.dsp.exec_cmd(qs .. " ipc call controls toggle"))
-hl.bind(mod .. " + W",       hl.dsp.exec_cmd(qs .. " ipc call widgets edit"))
+hl.bind(mod .. " + W",       hl.dsp.exec_cmd(qs .. " ipc call widgets board"))   -- the Widgets panel, like Windows
+hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd(qs .. " ipc call widgets edit"))  -- edit the desktop widgets
 hl.bind(mod .. " + M",       hl.dsp.exec_cmd(qs .. " ipc call windows minimize"))
 hl.bind(mod .. " + SHIFT + M", hl.dsp.exec_cmd(qs .. " ipc call windows restoreLast"))
 hl.bind(mod .. " + RETURN",  hl.dsp.exec_cmd("kitty"))

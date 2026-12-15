@@ -80,6 +80,17 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 6 * bar.s
 
+            // the Widgets panel (like the Windows 11 widgets button)
+            BarItem {
+                visible: !Prefs.mac
+                u: bar.u; mouseX: row.mx; magnify: Prefs.dockMagnify; tip: "Widgets"
+                Rectangle {
+                    anchors.fill: parent; anchors.margins: 3 * bar.s; radius: width * 0.28
+                    gradient: Gradient { GradientStop { position: 0; color: "#64d2ff" } GradientStop { position: 1; color: "#0a84ff" } }
+                    Glyph { anchors.centerIn: parent; name: "widgets"; font.pixelSize: parent.width * 0.55; color: "white" }
+                }
+                onClicked: ShellState.toggleBoard()
+            }
             // Grove (all apps)
             BarItem {
                 u: bar.u; mouseX: row.mx; magnify: Prefs.dockMagnify; tip: "Grove"

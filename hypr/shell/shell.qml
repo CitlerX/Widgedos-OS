@@ -13,6 +13,7 @@ ShellRoot {
     Variants { model: Quickshell.screens; delegate: Component { MinimizeFx {} } }
     Grove {}
     Controls {}
+    WidgetBoard {}
     SystemSettings {}
     Store {}
     AppMenu {}          // after Grove: opens on top of it
@@ -47,6 +48,7 @@ ShellRoot {
     IpcHandler {
         target: "widgets"
         function edit(): void { ShellState.closeAll(); Widgets.editing = !Widgets.editing }
+        function board(): void { ShellState.toggleBoard() }
         function add(type: string): void { Widgets.add(type) }
     }
     IpcHandler {

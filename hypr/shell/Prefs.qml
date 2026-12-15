@@ -17,6 +17,7 @@ Singleton {
     property alias reduceTransparency: data.reduceTransparency
     property alias pinned: data.pinned                // taskbar (PulseBar)
     property alias startPinned: data.startPinned      // Start (Grove's "Pinned")
+    property alias boardWidgets: data.boardWidgets    // the Widgets panel (widget types)
     property alias islandReserve: data.islandReserve
     property alias dnd: data.dnd
     property alias darkMode: data.darkMode
@@ -49,6 +50,7 @@ Singleton {
             property bool reduceTransparency: false
             // PulseBar apps (desktop file ids)
             property var pinned: ["org.gnome.Nautilus", "firefox", "kitty", "discord", "steam", "spotify-launcher", "code"]
+            property var boardWidgets: ["weather", "calendar", "vinyl", "system", "timer", "notes"]
             property var startPinned: ["firefox", "org.gnome.Nautilus", "claude-desktop", "discord", "widgdows-store", "kitty", "spotify-launcher", "steam", "code", "org.gnome.Settings"]
             property bool islandReserve: true
             property bool dnd: false
