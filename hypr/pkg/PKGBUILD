@@ -8,7 +8,7 @@ arch=(any)
 url="https://github.com/CitlerX/Widgedos-OS"
 license=(MIT OFL-1.1 CC0-1.0)
 depends=(hyprland quickshell qt6-svg qt6-imageformats qt6-wayland hyprlock hyprpolkitagent
-         xdg-desktop-portal-hyprland xdg-desktop-portal-gtk kitty nautilus ttf-nerd-fonts-symbols inter-font
+         xdg-desktop-portal-hyprland xdg-desktop-portal-gtk kitty foot nautilus ttf-nerd-fonts-symbols inter-font
          noto-fonts noto-fonts-emoji brightnessctl playerctl networkmanager network-manager-applet bluez bluez-utils
          blueman pipewire pipewire-pulse wireplumber pavucontrol nwg-look nwg-displays grim slurp wl-clipboard hyprsunset power-profiles-daemon pacman-contrib pciutils
          libnotify sound-theme-freedesktop glib2 qt6-declarative curl git make gcc pkgconf nodejs wl-clipboard zenity)

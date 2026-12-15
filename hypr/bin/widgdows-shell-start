@@ -18,7 +18,7 @@ while hyprctl version >/dev/null 2>&1; do
         1) export LIBGL_ALWAYS_SOFTWARE=1 ;;             # second try: software rendering
         2) export QT_QUICK_BACKEND=software ;;           # third try: Qt's own software renderer (fewer effects)
         *) hyprctl notify 3 30000 0 "Widgdows Shell could not start. The log is open in a terminal." >/dev/null 2>&1
-           LIBGL_ALWAYS_SOFTWARE=1 kitty --class widgdows-welcome --title "Widgdows Shell log" \
+           foot --app-id widgdows-welcome --title "Widgdows Shell log" \
                sh -c "echo 'Widgdows Shell could not start. The end of $log:'; echo; tail -n 60 '$log'; echo; echo 'Press Enter to close.'; read x" &
            exit 1 ;;
     esac

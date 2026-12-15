@@ -74,7 +74,22 @@ ExecStart=/usr/bin/chown -R liveuser:liveuser /home/liveuser
 WantedBy=multi-user.target
 UNIT
 ln -sf ../widgdows-live-home.service "$A/etc/systemd/system/multi-user.target.wants/widgdows-live-home.service"
-install -Dm755 "$H/bin/widgdows-welcome" "$H/bin/widgdows-install" -t "$A/usr/local/bin/"
+install -Dm755 "$H/bin/widgdows-welcome" "$H/bin/widgdows-install" "$H/bin/widgdows-vm-log" -t "$A/usr/local/bin/"
+# In a virtual machine the live system writes its desktop logs to the serial port (the test scripts save it to a file)
+cat > "$A/etc/systemd/system/widgdows-vm-log.service" <<'UNIT'
+[Unit]
+Description=Widgdows OS desktop logs to the serial port (virtual machines)
+ConditionVirtualization=vm
+After=getty@tty1.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/widgdows-vm-log
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+ln -sf ../widgdows-vm-log.service "$A/etc/systemd/system/multi-user.target.wants/widgdows-vm-log.service"
 mkdir -p "$A/usr/share/applications"
 cat > "$A/usr/share/applications/widgdows-install.desktop" <<'DESK'
 [Desktop Entry]
@@ -100,7 +115,7 @@ sed -i -e 's/^iso_name=.*/iso_name="widgdows-os"/' \
        -e 's/^iso_label=.*/iso_label="WIDGDOWS_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"/' \
        -e 's|^iso_publisher=.*|iso_publisher="Widgdows OS <https://github.com/CitlerX/Widgedos-OS>"|' \
        -e 's|^iso_application=.*|iso_application="Widgdows OS Live/Install"|' "$P/profiledef.sh"
-sed -i '/^file_permissions=(/a\  ["/etc/sudoers.d"]="0:0:750"\n  ["/etc/sudoers.d/liveuser"]="0:0:440"\n  ["/etc/gshadow"]="0:0:400"\n  ["/home/liveuser"]="1000:1000:750"\n  ["/usr/local/bin/widgdows-welcome"]="0:0:755"\n  ["/usr/local/bin/widgdows-install"]="0:0:755"' "$P/profiledef.sh"
+sed -i '/^file_permissions=(/a\  ["/etc/sudoers.d"]="0:0:750"\n  ["/etc/sudoers.d/liveuser"]="0:0:440"\n  ["/etc/gshadow"]="0:0:400"\n  ["/home/liveuser"]="1000:1000:750"\n  ["/usr/local/bin/widgdows-welcome"]="0:0:755"\n  ["/usr/local/bin/widgdows-install"]="0:0:755"\n  ["/usr/local/bin/widgdows-vm-log"]="0:0:755"' "$P/profiledef.sh"
 # Boot menu
 grep -rl 'Arch Linux' "$P/efiboot" "$P/syslinux" "$P/grub" 2>/dev/null | xargs -r sed -i 's/Arch Linux/Widgdows OS/g'
 

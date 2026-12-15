@@ -1,0 +1,20 @@
+#!/bin/sh
+# Widgdows OS live, in a virtual machine only: writes the desktop's logs to the first serial port, which the
+# test scripts point at a file on the host. That way a broken desktop can be diagnosed without a working screen.
+out=/dev/ttyS0
+[ -w "$out" ] || exit 0
+dump() {
+    {
+        printf '\n\n######## Widgdows OS log %s (%s) ########\n' "$1" "$(date '+%F %T')"
+        echo '--- processes'; ps -eo pid,etimes,cmd | grep -E 'Hyprland|start-hyprland|qs |quickshell|kitty|widgdows' | grep -v grep
+        echo '--- crashes'; coredumpctl list --no-pager 2>&1 | tail -n 20
+        echo '--- shell.log'; tail -n 150 /home/liveuser/.cache/widgdows/shell.log 2>&1
+        for f in /run/user/1000/hypr/*/hyprland.log; do
+            echo "--- $f (no DEBUG lines)"; grep -v 'DEBUG' "$f" | tail -n 200
+        done
+        echo '--- journal (warnings and errors)'; journalctl -b -p warning --no-pager 2>&1 | tail -n 120
+        echo '--- graphics'; ls -l /dev/dri 2>&1; systemd-detect-virt 2>&1; lspci -k 2>/dev/null | grep -A3 -i vga
+    } > "$out" 2>&1
+}
+sleep 60;  dump "1 minute after boot"
+sleep 120; dump "3 minutes after boot"
