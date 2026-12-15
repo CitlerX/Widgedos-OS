@@ -47,13 +47,12 @@ PanelWindow {
         function onGroveOpenChanged() { if (ShellState.groveOpen) { search.text = ""; win.view = "home"; win.sel = 0; search.forceActiveFocus() } }
     }
 
-    // the screen behind dims a little (and Hyprland blurs it): the apps are what matters now
-    Rectangle { anchors.fill: parent; color: "black"; opacity: ShellState.groveOpen ? 0.22 : 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
+    // clicking next to the menu closes it (fully transparent: Hyprland blurs only the menu, not the whole screen)
     MouseArea { anchors.fill: parent; enabled: ShellState.groveOpen; onClicked: ShellState.groveOpen = false }
 
     Item {
         id: panel
-        width: 780 * win.s; height: 700 * win.s
+        width: Math.min(780 * win.s, win.width - 40); height: Math.min(700 * win.s, win.height - 130 * win.s)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: (ShellState.groveOpen ? 100 : 60) * win.s

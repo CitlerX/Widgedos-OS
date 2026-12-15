@@ -8,14 +8,18 @@ import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
+import Quickshell.Hyprland
 
 // System Settings, laid out like macOS: traffic lights, a sidebar with coloured icons, inset groups on the right
 FloatingWindow {
     id: win
     visible: ShellState.settingsOpen
     title: "System Settings"
-    implicitWidth: 940; implicitHeight: 660
-    minimumSize: Qt.size(780, 520)
+    // fits the screen (with room for the PulseBar), so the traffic lights can always be reached
+    readonly property var scr: Quickshell.screens.length ? Quickshell.screens[0] : null
+    implicitWidth: scr ? Math.min(940, scr.width - 40) : 940
+    implicitHeight: scr ? Math.min(660, scr.height - 140) : 660
+    minimumSize: Qt.size(Math.min(780, implicitWidth), Math.min(520, implicitHeight))
     color: "transparent"
     onVisibleChanged: if (!visible) ShellState.settingsOpen = false
 
@@ -62,6 +66,7 @@ FloatingWindow {
     component Label: Text { color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 }
     component Dim: Text { color: Theme.dim; font.family: Theme.ui; font.pixelSize: 13 }
 
+    Shortcut { sequences: ["Escape", "Ctrl+W"]; onActivated: ShellState.settingsOpen = false }
     Rectangle {   // window background (Hyprland blurs what shows through the sidebar)
         anchors.fill: parent; radius: 12
         color: Qt.rgba(0.11, 0.11, 0.12, 0.97)
@@ -90,7 +95,8 @@ FloatingWindow {
                             Glyph { anchors.centerIn: parent; visible: lights.hovered; name: modelData[1]; font.pixelSize: 9; color: Qt.rgba(0, 0, 0, 0.6) }
                             TapHandler {
                                 onTapped: {
-                                    if (index === 2) win.maximized = !win.maximized;
+                                    if (index === 2) Hypr.run("hl.dsp.window.fullscreen({ mode = 1 })");   // green: fill the screen
+                                    else if (index === 1) Hypr.minimize(Hyprland.activeToplevel);
                                     else ShellState.settingsOpen = false;
                                 }
                             }

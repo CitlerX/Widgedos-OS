@@ -3,13 +3,16 @@
 local W  = "/usr/share/widgdows"
 local qs = "qs -p " .. W .. "/shell"
 
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+-- In a virtual machine (VirtualBox, VMware, QEMU...) the 3D driver can't serve Qt and GTK apps, which then show
+-- nothing; there apps draw with the processor instead. Hyprland itself keeps using the 3D driver.
+local vm = os.execute("systemd-detect-virt --quiet --vm")
+-- scale 1 in a VM: its virtual screen reports a made-up size, and "auto" picked 2x there (a 1280x800 window
+-- became 640x400, so menus and System Settings did not fit)
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vm and 1 or "auto" })
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
--- In a virtual machine (VirtualBox, VMware, QEMU...) the 3D driver can't serve Qt and GTK apps, which then show
--- nothing; there apps draw with the processor instead. Hyprland itself keeps using the 3D driver.
-if os.execute("systemd-detect-virt --quiet --vm") then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end
+if vm then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("widgdows-shell-start")   -- the shell, restarted if it stops (and its log shown if it can't start)
@@ -63,14 +66,16 @@ hl.animation({ leaf = "layersOut",   enabled = true, speed = 2,   bezier = "away
 hl.animation({ leaf = "workspaces",  enabled = true, speed = 4.5, bezier = "snappy", style = "slidefade 18%" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "snappy", style = "slidefadevert 30%" })
 
--- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls
+-- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls (only where they draw something:
+-- their full-screen click-catchers are fully transparent, so the rest of the screen stays sharp)
 -- (desktop widgets bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
 hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|desktop)$" }, blur = true, ignore_alpha = 0.01 })
 -- these animate themselves; the island, the minimize effect and the desktop should not slide around
 hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|island|fx|desktop)$" }, no_anim = true })
 
 -- System Settings opens as a centred floating window
-hl.window_rule({ match = { class = "^org.quickshell$", title = "^System Settings$" }, float = true, center = true, size = "940 660" })
+-- (its size comes from the window itself, which fits it to the screen)
+hl.window_rule({ match = { class = "^org.quickshell$", title = "^(System Settings|Widgdows Store)$" }, float = true, center = true })
 
 -- macOS traffic lights on every window: the hyprbars plugin, built for this Hyprland version
 -- (packaged by Widgdows OS; after a Hyprland update widgdows-titlebars-build makes a new one in your home folder)
@@ -126,6 +131,7 @@ hl.bind(mod .. " + E",       hl.dsp.exec_cmd("nautilus"))
 hl.bind(mod .. " + B",       hl.dsp.exec_cmd("firefox"))
 hl.bind(mod .. " + Q",       hl.dsp.window.close())
 hl.bind(mod .. " + F",       hl.dsp.window.fullscreen())
+hl.bind("F11",               hl.dsp.window.fullscreen())   -- like Windows and browsers
 hl.bind(mod .. " + V",       hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + L",       hl.dsp.exec_cmd("hyprlock -c " .. W .. "/hyprlock.conf"))
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
@@ -143,8 +149,8 @@ hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
 hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl set 5%+"),                          { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"),                          { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl -c backlight set 5%+"),                          { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -c backlight set 5%-"),                          { locked = true, repeating = true })
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })

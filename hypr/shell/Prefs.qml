@@ -54,7 +54,7 @@ Singleton {
             property bool barAutoHide: false
             property string layout: "orchard"
             property string weatherCity: ""
-            property bool notch: true
+            property bool notch: false          // off: the island just grows when you point at it
             property bool menuBar: true
         }
     }

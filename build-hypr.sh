@@ -95,7 +95,8 @@ cat > "$A/usr/share/applications/widgdows-install.desktop" <<'DESK'
 [Desktop Entry]
 Type=Application
 Name=Install Widgdows OS
-Exec=kitty --class widgdows-welcome -e widgdows-install
+# foot draws without 3D, so it opens in every virtual machine
+Exec=foot --app-id widgdows-welcome widgdows-install
 Icon=system-software-install
 DESK
 
@@ -104,6 +105,12 @@ rm -f "$A"/etc/systemd/system/multi-user.target.wants/{systemd-networkd,iwd}.ser
       "$A/etc/systemd/system/sockets.target.wants/systemd-networkd.socket" \
       "$A/etc/systemd/system/network-online.target.wants/systemd-networkd-wait-online.service" \
       "$A/etc/systemd/system/dbus-org.freedesktop.network1.service"
+# masked too: releng also starts systemd-networkd through its sockets, and two network managers fought over the
+# network card (seen in VMware: "Foreign process 'NetworkManager' changed sysctl ... conflicting with our setting")
+for u in systemd-networkd.service systemd-networkd.socket systemd-networkd-varlink.socket systemd-networkd-wait-online.service iwd.service; do
+  ln -sf /dev/null "$A/etc/systemd/system/$u"
+done
+rm -f "$A"/etc/systemd/system/sockets.target.wants/systemd-networkd*.socket
 ln -sf /usr/lib/systemd/system/NetworkManager.service "$A/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
 ln -sf /usr/lib/systemd/system/bluetooth.service "$A/etc/systemd/system/multi-user.target.wants/bluetooth.service"
 
