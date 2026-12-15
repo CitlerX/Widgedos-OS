@@ -29,7 +29,8 @@ Singleton {
     function close(t) { run(`hl.dsp.window.close({ window = ${q(sel(t))} })`) }
     function isMinimized(t) { return !!(t && t.workspace && String(t.workspace.name).indexOf("minimized") >= 0) }
     function appId(t) { const o = t ? t.lastIpcObject : null; return o && o["class"] ? String(o["class"]) : (t && t.wayland ? t.wayland.appId : "") }
-    function entry(t) { return DesktopEntries.heuristicLookup(appId(t)) }
+    // no app id (an installer or splash window): no guess, or it showed as some random app such as Bluetooth Manager
+    function entry(t) { const id = appId(t); return id ? DesktopEntries.heuristicLookup(id) : null }
     readonly property var windows: Hyprland.toplevels ? Hyprland.toplevels.values : []
     readonly property var minimized: windows.filter(t => isMinimized(t))
     Component.onCompleted: Hyprland.refreshToplevels()

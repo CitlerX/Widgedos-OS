@@ -5,7 +5,10 @@ local qs = "qs -p " .. W .. "/shell"
 
 -- In a virtual machine (VirtualBox, VMware, QEMU...) the 3D driver can't serve Qt and GTK apps, which then show
 -- nothing; there apps draw with the processor instead. Hyprland itself keeps using the 3D driver.
-local vm = os.execute("systemd-detect-virt --quiet --vm")
+-- (io.popen: os.execute always reports failure inside Hyprland, so the VM fixes never applied)
+local virt = io.popen("systemd-detect-virt --vm 2>/dev/null")
+local vm = virt and (virt:read("*l") or "none") ~= "none" or false
+if virt then virt:close() end
 -- scale 1 in a VM: its virtual screen reports a made-up size, and "auto" picked 2x there (a 1280x800 window
 -- became 640x400, so menus and System Settings did not fit)
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vm and 1 or "auto" })

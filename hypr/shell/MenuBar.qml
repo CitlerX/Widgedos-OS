@@ -42,7 +42,11 @@ PanelWindow {
                  ["sleepMode", "Sleep", () => ShellState.run("systemctl suspend")], ["restart", "Restart…", () => ShellState.run("systemctl reboot")],
                  ["power", "Shut Down…", () => ShellState.run("systemctl poweroff")], ["-"],
                  ["lock", "Lock Screen", () => ShellState.run("hyprlock -c /usr/share/widgdows/hyprlock.conf")], ["logout", "Log Out", () => Hypr.run("hl.dsp.exit()")]],
-        app: [["about", "About " + bar.frontName, () => {}], ["-"],
+        app: [["about", "About " + bar.frontName, () => {
+                  const e = bar.frontEntry;
+                  Quickshell.execDetached(["zenity", "--info", "--no-markup", "--title", "About " + bar.frontName, "--text",
+                      bar.frontName + (e && e.comment ? "\n\n" + e.comment : "") + "\n\nApp id: " + (Hypr.appId(bar.front) || "unknown")]);
+              }], ["-"],
               ["minimize", "Hide " + bar.frontName, () => Hypr.minimize(bar.front)], ["-"],
               ["close", "Quit " + bar.frontName, () => { if (bar.front) Hypr.close(bar.front) }]],
         window: [["minimize", "Minimize", () => Hypr.minimize(bar.front)], ["fullscreen", "Full Screen", () => Hypr.run("hl.dsp.window.fullscreen()")],
