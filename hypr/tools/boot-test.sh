@@ -44,11 +44,11 @@ last=$(sed -n '/3 minutes after boot/,$p' "$log")
 echo "$last" | sed -n '/^--- processes/,/^--- crashes/p'
 echo "$last" | sed -n '/^--- hyprctl layers/,/^--- hyprctl clients/p'
 if echo "$last" | grep -q -E 'namespace: ?widgdows-'; then
-    echo "PASS: the Widgdows Shell is on screen: $(echo "$last" | grep -o -E 'namespace: ?widgdows-[a-z]+' | sed 's/namespace: *//' | sort -u | tr '\n' ' ')"
-elif echo "$last" | grep -q "IPC didn't respond" &&
+    echo "PASS: the Widgdows Shell is on screen: $(echo "$last" | grep -o -E 'namespace: ?widgdows-[a-z0-9-]+' | sed 's/namespace: *//' | sort -u | tr '\n' ' ')"
+elif [ $accel = tcg ] && echo "$last" | grep -q "IPC didn't respond" &&
      echo "$last" | sed -n '/^--- processes/,/^--- crashes/p' | awk '/qs -p/ && $2 >= 60 {f=1} END {exit !f}' &&
      [ "$(echo "$last" | grep -c 'Widgdows Shell start')" = 1 ]; then
-    # a slow VM (no KVM) can leave Hyprland too busy to answer hyprctl: then the shell's first start still running is the sign
+    # only without KVM: a slow VM can leave Hyprland too busy to answer hyprctl: then the shell's first start still running is the sign
     echo "PASS (weaker check): Hyprland did not answer hyprctl, but the shell's first start has been running for a minute or more"
 else
     echo "FAIL: the Widgdows Shell has no layers on screen 3 minutes after boot (see serial.log and screen.png)"
