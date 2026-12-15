@@ -20,6 +20,7 @@ PanelWindow {
     readonly property var apps: (DesktopEntries.applications ? DesktopEntries.applications.values : [])
         .filter(e => !e.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
     property string view: "home"          // home | all | folder name
+    property bool powerOpen: false
     property int sel: 0
     readonly property string q: search.text
     readonly property var found: Find.search(q, apps)
@@ -35,6 +36,10 @@ PanelWindow {
         r.push({ kind: "web", title: "Search the web for “" + q + "”", sub: "Firefox" });
         return r;
     }
+    function menuFor(entry, item, x, y) {
+        const wins = Hypr.windows.filter(t => Hypr.entry(t) === entry);
+        ShellState.showAppMenu(entry, wins, item, x, y, win.screen, 0);
+    }
     function act(row) {
         if (!row) return;
         if (row.kind === "app") ShellState.launch(row.e);
@@ -44,7 +49,7 @@ PanelWindow {
     }
     Connections {
         target: ShellState
-        function onGroveOpenChanged() { if (ShellState.groveOpen) { search.text = ""; win.view = "home"; win.sel = 0; search.forceActiveFocus() } }
+        function onGroveOpenChanged() { if (ShellState.groveOpen) { win.powerOpen = false; search.text = ""; win.view = "home"; win.sel = 0; search.forceActiveFocus() } }
     }
 
     // clicking next to the menu closes it (fully transparent: Hyprland blurs only the menu, not the whole screen)
@@ -118,6 +123,7 @@ PanelWindow {
                     }
                     HoverHandler { id: rh; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: win.act(modelData) }
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: (p, button) => { if (modelData.kind === "app") win.menuFor(modelData.e, parent, p.position.x, p.position.y) } }
                 }
             }
 
@@ -138,8 +144,8 @@ PanelWindow {
                 Flow {
                     Layout.fillWidth: true; spacing: 4 * win.s
                     Repeater {
-                        model: Prefs.pinned.map(id => DesktopEntries.byId(id)).filter(e => !!e).slice(0, 14)
-                        AppTile { required property var modelData; entry: modelData; s: win.s; onLaunched: ShellState.launch(modelData) }
+                        model: Prefs.startPinned.map(id => DesktopEntries.byId(id)).filter(e => !!e).slice(0, 14)
+                        AppTile { id: pt; required property var modelData; entry: modelData; s: win.s; onLaunched: ShellState.launch(modelData); onMenu: (x, y) => win.menuFor(modelData, pt, x, y) }
                     }
                 }
                 Text { text: "Folders"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 16 * win.s; font.weight: Font.Bold; topPadding: 6 * win.s }
@@ -194,7 +200,58 @@ PanelWindow {
                     delegate: Item {
                         required property var modelData
                         width: grid.cellWidth; height: grid.cellHeight
-                        AppTile { anchors.centerIn: parent; entry: modelData; s: win.s; onLaunched: ShellState.launch(modelData) }
+                        AppTile { id: gt; anchors.centerIn: parent; entry: modelData; s: win.s; onLaunched: ShellState.launch(modelData); onMenu: (x, y) => win.menuFor(modelData, gt, x, y) }
+                    }
+                }
+            }
+
+            // bottom row, like the Windows start menu: you on the left, the power button on the right
+            RowLayout {
+                Layout.fillWidth: true; spacing: 10 * win.s
+                Rectangle {
+                    implicitWidth: 34 * win.s; implicitHeight: 34 * win.s; radius: height / 2
+                    gradient: Gradient { GradientStop { position: 0; color: "#a0a0a8" } GradientStop { position: 1; color: "#6e6e76" } }
+                    Text { anchors.centerIn: parent; text: (Quickshell.env("USER") || "?").charAt(0).toUpperCase(); color: "white"; font.family: Theme.ui; font.pixelSize: 15 * win.s; font.weight: Font.DemiBold }
+                }
+                Text { text: Quickshell.env("USER") || ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s }
+                Item { Layout.fillWidth: true }
+                Repeater {   // settings, then power
+                    model: [["cog", "Settings", () => ShellState.openSettings("general")], ["power", "Power", () => win.powerOpen = !win.powerOpen]]
+                    Rectangle {
+                        required property var modelData
+                        implicitWidth: 40 * win.s; implicitHeight: 40 * win.s; radius: height / 2
+                        color: Qt.rgba(1, 1, 1, bh.hovered || (modelData[0] === "power" && win.powerOpen) ? 0.18 : 0.08)
+                        Glyph { anchors.centerIn: parent; name: modelData[0]; font.pixelSize: 20 * win.s }
+                        HoverHandler { id: bh; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: modelData[2]() }
+                    }
+                }
+            }
+        }
+
+        // the power menu, above the power button
+        Rectangle {
+            visible: win.powerOpen
+            anchors.right: parent.right; anchors.rightMargin: 20 * win.s
+            anchors.bottom: parent.bottom; anchors.bottomMargin: 74 * win.s
+            width: 200 * win.s; height: pcol.implicitHeight + 12 * win.s; radius: 12 * win.s
+            color: Qt.rgba(0.14, 0.14, 0.15, 0.97); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
+            Column {
+                id: pcol; anchors.centerIn: parent; width: parent.width - 12 * win.s
+                Repeater {
+                    model: [["lock", "Lock", "hyprlock -c /usr/share/widgdows/hyprlock.conf"], ["sleepMode", "Sleep", "systemctl suspend"],
+                            ["logout", "Sign out", "hyprctl dispatch 'hl.dsp.exit()'"], ["restart", "Restart", "systemctl reboot"], ["power", "Shut down", "systemctl poweroff"]]
+                    Rectangle {
+                        required property var modelData
+                        width: pcol.width; height: 36 * win.s; radius: 7 * win.s
+                        color: ph.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                        Row {
+                            anchors.verticalCenter: parent.verticalCenter; x: 10 * win.s; spacing: 10 * win.s
+                            Glyph { name: modelData[0]; font.pixelSize: 17 * win.s; color: Theme.dim }
+                            Text { text: modelData[1]; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s }
+                        }
+                        HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: { win.powerOpen = false; ShellState.run(modelData[2]) } }
                     }
                 }
             }

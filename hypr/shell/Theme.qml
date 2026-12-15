@@ -34,7 +34,8 @@ Singleton {
         calc: 0xF00EC, stop: 0xF04DB, widgets: 0xF072C, move: 0xF01BE, sleep: 0xF04B2, disk: 0xF02CA, gauge: 0xF04C5,
         sunny: 0xF0599, night: 0xF0594, partly: 0xF0595, partlyNight: 0xF0F31, cloudy: 0xF0590, fog: 0xF0591, rain: 0xF0597,
         pouring: 0xF0596, snow: 0xF0598, storm: 0xF0593, arrow: 0xF0390, trashO: 0xF0A7A, downloads: 0xF024D,
-        sleepMode: 0xF0904, about: 0xF02FD, fullscreen: 0xF0293
+        sleepMode: 0xF0904, about: 0xF02FD, fullscreen: 0xF0293,
+        pin: 0xF0403, pinOff: 0xF0404, store: 0xF049A, openNew: 0xF03CC
     })
     // Orchard: coloured glass for the desktop widgets
     readonly property var hues: ({

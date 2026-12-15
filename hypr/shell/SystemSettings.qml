@@ -263,7 +263,7 @@ FloatingWindow {
                 MacRow { title: "Size"; MacSlider { implicitWidth: 240; value: (Prefs.dockScale - 0.7) / 0.7; onMoved: v => Prefs.dockScale = 0.7 + v * 0.7 } }
                 MacRow { title: "Magnification"; MacSwitch { checked: Prefs.dockMagnify; onToggled: v => Prefs.dockMagnify = v } }
                 MacRow { title: "Automatically hide and show the PulseBar"; MacSwitch { checked: Prefs.barAutoHide; onToggled: v => Prefs.barAutoHide = v } }
-                MacRow { title: "Pinned apps"; subtitle: "Right-click an app in the PulseBar or in Grove to pin or unpin it"; divider: false; Dim { text: Prefs.pinned.length + " apps" } }
+                MacRow { title: "Pinned apps"; subtitle: "Right-click an app in the PulseBar or in Grove and choose Pin to taskbar"; divider: false; Dim { text: Prefs.pinned.length + " apps" } }
             }
             MacGroup {
                 title: "Pulse Island"

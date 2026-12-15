@@ -14,6 +14,7 @@ ShellRoot {
     Grove {}
     Controls {}
     SystemSettings {}
+    AppMenu {}          // after Grove: opens on top of it
 
     // bring back Night Shift and the app colour scheme after logging in
     Timer {

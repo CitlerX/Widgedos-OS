@@ -9,7 +9,7 @@ Item {
     property string tip: ""
     property real bounce: 0
     signal clicked()
-    signal rightClicked()
+    signal rightClicked(real x, real y)   // where, in this item
     signal middleClicked()
     // how close the pointer is (0..1). Worked out when the pointer moves, not as a binding: the item's width
     // depends on it and its x on its neighbours' widths, which as a binding looped (QML "binding loop" warnings)
@@ -39,7 +39,7 @@ Item {
     }
     HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: tap; acceptedButtons: Qt.LeftButton; onTapped: b.clicked() }
-    TapHandler { acceptedButtons: Qt.RightButton; onTapped: b.rightClicked() }
+    TapHandler { acceptedButtons: Qt.RightButton; onTapped: (p, button) => b.rightClicked(p.position.x, p.position.y) }
     TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: b.middleClicked() }
     SequentialAnimation {
         id: hop

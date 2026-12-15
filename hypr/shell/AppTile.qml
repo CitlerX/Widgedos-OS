@@ -2,13 +2,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 
-// An app in Grove: icon and name; right click pins it to the PulseBar
+// An app in Grove: icon and name; right click opens the app menu (pin to taskbar / Start)
 Item {
     id: t
     property var entry: null
     property real s: 1
     property bool selected: false
     signal launched()
+    signal menu(real x, real y)
     width: 96 * s; height: 104 * s
     readonly property bool pinned: !!entry && Prefs.pinned.indexOf(entry.id) >= 0
     Rectangle { anchors.fill: parent; radius: 18 * t.s; color: Qt.rgba(1, 1, 1, t.selected ? 0.16 : (h.hovered ? 0.09 : 0)) }
@@ -28,10 +29,6 @@ Item {
     TapHandler { id: tap; onTapped: t.launched() }
     TapHandler {
         acceptedButtons: Qt.RightButton
-        onTapped: {
-            const p = Prefs.pinned.slice(), at = p.indexOf(t.entry.id);
-            if (at >= 0) p.splice(at, 1); else p.push(t.entry.id);
-            Prefs.pinned = p;
-        }
+        onTapped: (p, button) => t.menu(p.position.x, p.position.y)
     }
 }
