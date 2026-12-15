@@ -7,9 +7,12 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
+-- In a virtual machine (VirtualBox, VMware, QEMU...) the 3D driver can't serve Qt and GTK apps, which then show
+-- nothing; there apps draw with the processor instead. Hyprland itself keeps using the 3D driver.
+if os.execute("systemd-detect-virt --quiet --vm") then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd(qs)
+    hl.exec_cmd("widgdows-shell-start")   -- the shell, restarted if it stops (and its log shown if it can't start)
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     -- the shell shows notifications itself (Pulse Island + Controls), so no separate notification daemon
 end)
@@ -118,6 +121,7 @@ hl.bind(mod .. " + W",       hl.dsp.exec_cmd(qs .. " ipc call widgets edit"))
 hl.bind(mod .. " + M",       hl.dsp.exec_cmd(qs .. " ipc call windows minimize"))
 hl.bind(mod .. " + SHIFT + M", hl.dsp.exec_cmd(qs .. " ipc call windows restoreLast"))
 hl.bind(mod .. " + RETURN",  hl.dsp.exec_cmd("kitty"))
+hl.bind("CTRL + ALT + T", hl.dsp.exec_cmd("kitty"))  -- also works where the Super key is taken (in a VM window on Windows)
 hl.bind(mod .. " + E",       hl.dsp.exec_cmd("nautilus"))
 hl.bind(mod .. " + B",       hl.dsp.exec_cmd("firefox"))
 hl.bind(mod .. " + Q",       hl.dsp.window.close())

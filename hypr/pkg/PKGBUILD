@@ -33,7 +33,7 @@ package() {
   install -Dm644 "$h"/feeds/feeds.js "$h"/feeds/widgdows-feeds.js -t "$pkgdir/usr/share/widgdows/feeds/"
   install -Dm644 "$h/fonts/Doto.ttf" "$pkgdir/usr/share/fonts/widgdows/Doto.ttf"
   install -Dm644 "$h/fonts/Doto-OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/Doto-OFL.txt"
-  install -Dm755 "$h"/bin/widgdows-session "$h"/bin/widgdows-apply "$h"/bin/widgdows-titlebars-build -t "$pkgdir/usr/bin/"
+  install -Dm755 "$h"/bin/widgdows-session "$h"/bin/widgdows-apply "$h"/bin/widgdows-titlebars-build "$h"/bin/widgdows-shell-start -t "$pkgdir/usr/bin/"
   install -Dm644 "$h/skel/.config/hypr/hyprland.lua" "$pkgdir/etc/skel/.config/hypr/hyprland.lua"
   install -Dm644 /dev/stdin "$pkgdir/usr/share/wayland-sessions/widgdows.desktop" <<DESK
 [Desktop Entry]

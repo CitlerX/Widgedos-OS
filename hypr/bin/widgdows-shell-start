@@ -1,0 +1,25 @@
+#!/bin/sh
+# Starts the Widgdows Shell (Quickshell) and keeps it running.
+# - its output goes to ~/.cache/widgdows/shell.log
+# - if it stops right after starting (seen in virtual machines, where the 3D driver can't serve Qt), it is started
+#   again with software rendering
+# - if that fails too, a terminal opens with the end of the log, so the desktop is never just an empty grey screen
+dir="${XDG_CACHE_HOME:-$HOME/.cache}/widgdows"; mkdir -p "$dir"; log="$dir/shell.log"
+: > "$log"
+fails=0
+while hyprctl version >/dev/null 2>&1; do
+    printf '\n=== %s Widgdows Shell start (LIBGL_ALWAYS_SOFTWARE=%s) ===\n' "$(date '+%F %T')" "${LIBGL_ALWAYS_SOFTWARE:-0}" >> "$log"
+    t0=$(date +%s)
+    qs -p /usr/share/widgdows/shell >> "$log" 2>&1
+    hyprctl version >/dev/null 2>&1 || exit 0          # the session ended
+    if [ $(( $(date +%s) - t0 )) -gt 30 ]; then fails=0; continue; fi   # ran a while: just start it again
+    fails=$((fails + 1))
+    case $fails in
+        1) export LIBGL_ALWAYS_SOFTWARE=1 ;;             # second try: software rendering
+        2) export QT_QUICK_BACKEND=software ;;           # third try: Qt's own software renderer (fewer effects)
+        *) hyprctl notify 3 30000 0 "Widgdows Shell could not start. The log is open in a terminal." >/dev/null 2>&1
+           LIBGL_ALWAYS_SOFTWARE=1 kitty --class widgdows-welcome --title "Widgdows Shell log" \
+               sh -c "echo 'Widgdows Shell could not start. The end of $log:'; echo; tail -n 60 '$log'; echo; echo 'Press Enter to close.'; read x" &
+           exit 1 ;;
+    esac
+done
