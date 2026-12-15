@@ -52,7 +52,7 @@ FloatingWindow {
             "echo \"gpu=$(lspci 2>/dev/null | grep -Ei 'vga|3d' | head -n1 | cut -d: -f3 | sed 's/^ //')\"; " +
             "echo \"ram=$(awk '/MemTotal/ {printf \"%.0f GB\", $2/1048576}' /proc/meminfo)\"; " +
             "echo \"disk=$(df -h / | awk 'NR==2 {print $4\" free of \"$2}')\"; echo \"user=$(id -un)\"; echo \"name=$(getent passwd $(id -un) | cut -d: -f5 | cut -d, -f1)\"; " +
-            "echo \"updates=$(checkupdates 2>/dev/null | wc -l)\""]
+            "echo \"updates=$(checkupdates 2>/dev/null | wc -l)\"; echo \"tz=$(timedatectl show -p Timezone --value 2>/dev/null)\""]
         stdout: StdioCollector {
             onStreamFinished: {
                 const o = {};
@@ -62,6 +62,23 @@ FloatingWindow {
         }
     }
     readonly property string userName: about.name || about.user || "You"
+
+    // time zones for General > Time zone
+    property var zones: []
+    Process {
+        running: win.visible && win.zones.length === 0
+        command: ["timedatectl", "list-timezones"]
+        stdout: StdioCollector { onStreamFinished: win.zones = text.split("\n").filter(x => x) }
+    }
+    function setZone(z) {
+        // sudo -n works in the live system (no password there); otherwise timedatectl asks for the password itself
+        tzSet.command = ["sh", "-c", "sudo -n timedatectl set-timezone \"$1\" 2>/dev/null || timedatectl set-timezone \"$1\"", "sh", z];
+        tzSet.running = true;
+    }
+    Process {
+        id: tzSet
+        onExited: { Date.timeZoneUpdated(); aboutProc.running = false; aboutProc.running = true }   // clocks follow at once
+    }
 
     component Label: Text { color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 }
     component Dim: Text { color: Theme.dim; font.family: Theme.ui; font.pixelSize: 13 }
@@ -195,7 +212,15 @@ FloatingWindow {
             }
             MacGroup {
                 MacRow { icon: "update"; tone: "#8e8e93"; title: "Software Update"; subtitle: win.about.updates > 0 ? win.about.updates + " updates available" : "Widgdows OS is up to date"; clickable: true; onClicked: ShellState.settingsPane = "update"; Glyph { name: "chevronR"; color: Theme.dim; font.pixelSize: 16 } }
-                MacRow { icon: "clockO"; tone: "#8e8e93"; title: "24-hour time"; divider: false; MacSwitch { checked: Prefs.clock24; onToggled: v => Prefs.clock24 = v } }
+                MacRow { icon: "clockO"; tone: "#8e8e93"; title: "24-hour time"; MacSwitch { checked: Prefs.clock24; onToggled: v => Prefs.clock24 = v } }
+                MacRow {
+                    icon: "web"; tone: "#0a84ff"; title: "Time zone"; subtitle: "The clock follows it (the time itself comes from the internet)"; divider: false
+                    ComboBox {
+                        width: 260; model: win.zones
+                        currentIndex: win.zones.indexOf(win.about.tz || "")
+                        onActivated: i => win.setZone(win.zones[i])
+                    }
+                }
             }
         }
     }

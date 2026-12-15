@@ -144,7 +144,7 @@ PanelWindow {
                 Flow {
                     Layout.fillWidth: true; spacing: 4 * win.s
                     Repeater {
-                        model: Prefs.startPinned.map(id => DesktopEntries.byId(id)).filter(e => !!e).slice(0, 14)
+                        model: (win.apps, Prefs.startPinned.map(id => DesktopEntries.byId(id)).filter(e => !!e).slice(0, 14))   // win.apps: again once the app list has loaded
                         AppTile { id: pt; required property var modelData; entry: modelData; s: win.s; onLaunched: ShellState.launch(modelData); onMenu: (x, y) => win.menuFor(modelData, pt, x, y) }
                     }
                 }

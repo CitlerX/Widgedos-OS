@@ -33,6 +33,7 @@ PanelWindow {
         return DesktopEntries.heuristicLookup(c) === entry;
     }
     readonly property var apps: {
+        DesktopEntries.applications.values;   // look again once the app list has loaded (pinned apps were missing at login)
         const out = [];
         const wins = Hypr.windows.filter(t => !Hypr.isMinimized(t));
         for (const id of Prefs.pinned) {

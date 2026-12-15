@@ -130,6 +130,8 @@ ln -sf /usr/lib/systemd/system/bluetooth.service "$A/etc/systemd/system/multi-us
 # Name
 install -m644 "$H/os-release" "$A/etc/os-release"
 echo widgdows > "$A/etc/hostname"
+# Copenhagen time, like the installer's default (change it in Settings > General > Time zone)
+ln -sf /usr/share/zoneinfo/Europe/Copenhagen "$A/etc/localtime"
 rm -f "$A/etc/motd"
 sed -i -e 's/^iso_name=.*/iso_name="widgdows-os"/' \
        -e 's/^iso_label=.*/iso_label="WIDGDOWS_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"/' \
