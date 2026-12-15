@@ -15,6 +15,7 @@ Singleton {
     property alias clock24: data.clock24
     property alias nightShift: data.nightShift
     property alias reduceTransparency: data.reduceTransparency
+    property alias liquidGlass: data.liquidGlass      // see-through, blurred app windows too (hyprland.lua reads it)
     property alias pinned: data.pinned                // taskbar (PulseBar)
     property alias startPinned: data.startPinned      // Start (Grove's "Pinned")
     property alias boardWidgets: data.boardWidgets    // the Widgets panel (widget types)
@@ -48,6 +49,7 @@ Singleton {
             property bool clock24: true
             property bool nightShift: false
             property bool reduceTransparency: false
+            property bool liquidGlass: false
             // PulseBar apps (desktop file ids)
             property var pinned: ["org.gnome.Nautilus", "firefox", "kitty", "discord", "steam", "spotify-launcher", "code"]
             property var boardWidgets: ["weather", "calendar", "vinyl", "system", "timer", "notes"]

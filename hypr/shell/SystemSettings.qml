@@ -276,6 +276,14 @@ FloatingWindow {
                         }
                     }
                 }
+                MacRow {
+                    title: "Liquid Glass everywhere"; subtitle: "App windows turn to frosted glass too, not only the dock and menus"
+                    MacSwitch {
+                        checked: Prefs.liquidGlass
+                        // Hyprland reads the setting from settings.json when it reloads its config
+                        onToggled: v => { Prefs.liquidGlass = v; if (v) Prefs.reduceTransparency = false; Quickshell.execDetached(["sh", "-c", "sleep 1; hyprctl reload"]) }
+                    }
+                }
                 MacRow { title: "Reduce transparency"; MacSwitch { checked: Prefs.reduceTransparency; onToggled: v => Prefs.reduceTransparency = v } }
                 MacRow { title: "App theme and icons"; subtitle: "GTK theme, icons, cursor and fonts"; divider: false; MacButton { text: "Open…"; onClicked: ShellState.run("nwg-look") } }
             }

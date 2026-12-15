@@ -71,6 +71,13 @@ hl.animation({ leaf = "layersOut",   enabled = true, speed = 2,   bezier = "away
 hl.animation({ leaf = "workspaces",  enabled = true, speed = 4.5, bezier = "snappy", style = "slidefade 18%" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "snappy", style = "slidefadevert 30%" })
 
+-- Liquid Glass everywhere (System Settings > Appearance, saved in the shell's settings.json):
+-- app windows turn see-through and the blur above frosts what is behind them
+local pf = io.open((os.getenv("HOME") or "") .. "/.config/widgdows/settings.json")
+local glassAll = false
+if pf then glassAll = (pf:read("*a") or ""):find('"liquidGlass"%s*:%s*true') ~= nil; pf:close() end
+if glassAll then hl.config({ decoration = { active_opacity = 0.86, inactive_opacity = 0.78 } }) end
+
 -- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls (only where they draw something:
 -- their full-screen click-catchers are fully transparent, so the rest of the screen stays sharp)
 -- (desktop widgets bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
