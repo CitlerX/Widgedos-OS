@@ -48,7 +48,7 @@ FloatingWindow {
     readonly property var shown: search.text.trim() ? results : featured
     function iconOf(id) { return "https://dl.flathub.org/repo/appstream/x86_64/icons/128x128/" + id + ".png" }
 
-    function refresh() { list.running = true }
+    function refresh() { list.running = false; list.running = true }   // restart: a run already going may predate the change
     Process {   // what is installed (for you and for everyone)
         id: list
         command: ["sh", "-c", "flatpak list --app --columns=application 2>/dev/null"]
