@@ -4,6 +4,7 @@ name: Build Widgdows OS (Hyprland)
 on:
   push:
     branches: [hyprland]
+    paths-ignore: ['docs/**']  # notes only: no ISO build
   workflow_dispatch:
 
 concurrency:
@@ -72,7 +73,7 @@ jobs:
           else files+=("$f"); join="Download the .iso file."; fi
           tag="hypr-v$(date +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
           printf 'Widgdows OS, Hyprland edition: Arch Linux with Hyprland and the Widgdows desktop.\n\n%s\n\nTry it in VirtualBox (EFI on, 3D acceleration on) or write it to a USB stick with Rufus (DD mode) or Ventoy.\n' "$join" > notes.md
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target hyprland --title "Widgdows OS Hyprland $(date +%Y.%m.%d)" --notes-file notes.md "${files[@]}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target hyprland --prerelease --title "Widgdows OS Hyprland $(date +%Y.%m.%d)" --notes-file notes.md "${files[@]}"
 
   boot-test:
     name: Boot test (QEMU)
