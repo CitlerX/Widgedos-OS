@@ -75,10 +75,20 @@ FloatingWindow {
         tzSet.command = ["sh", "-c", "sudo -n timedatectl set-timezone \"$1\" 2>/dev/null || timedatectl set-timezone \"$1\"", "sh", z];
         tzSet.running = false; tzSet.running = true;   // a newer pick replaces one still being applied
         win.about = Object.assign({}, win.about, { tz: z });
+        win.tzFailed = false;
     }
+    property bool tzFailed: false
     Process {
         id: tzSet
-        onExited: Date.timeZoneUpdated()   // the shell's clocks follow at once
+        onExited: code => {
+            if (code !== 0 && !tzSet.running) win.tzFailed = true;   // a newer pick that replaced this one doesn't count
+            tzRead.running = true;   // show the zone that is really set, whether or not it changed
+        }
+    }
+    Process {
+        id: tzRead
+        command: ["timedatectl", "show", "-p", "Timezone", "--value"]
+        stdout: StdioCollector { onStreamFinished: { if (text.trim()) win.about = Object.assign({}, win.about, { tz: text.trim() }); Date.timeZoneUpdated() } }
     }
 
     component Label: Text { color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 }
@@ -215,7 +225,7 @@ FloatingWindow {
                 MacRow { icon: "update"; tone: "#8e8e93"; title: "Software Update"; subtitle: win.about.updates > 0 ? win.about.updates + " updates available" : "Widgdows OS is up to date"; clickable: true; onClicked: ShellState.settingsPane = "update"; Glyph { name: "chevronR"; color: Theme.dim; font.pixelSize: 16 } }
                 MacRow { icon: "clockO"; tone: "#8e8e93"; title: "24-hour time"; MacSwitch { checked: Prefs.clock24; onToggled: v => Prefs.clock24 = v } }
                 MacRow {
-                    icon: "web"; tone: "#0a84ff"; title: "Time zone"; subtitle: "The clock follows it (the time itself comes from the internet)"; divider: false
+                    icon: "web"; tone: "#0a84ff"; title: "Time zone"; subtitle: win.tzFailed ? "Could not change the time zone (permission was refused)" : "The clock follows it (the time itself comes from the internet)"; divider: false
                     ComboBox {
                         width: 260; model: win.zones
                         currentIndex: win.zones.indexOf(win.about.tz || "")

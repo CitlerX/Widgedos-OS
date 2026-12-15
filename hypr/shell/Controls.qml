@@ -69,7 +69,7 @@ PanelWindow {
                 Layout.fillWidth: true; columns: 4; columnSpacing: 10 * win.s; rowSpacing: 10 * win.s
                 Tile {
                     s: win.s; Layout.columnSpan: 2; Layout.fillWidth: true
-                    icon: Net.wired ? "ethernet" : Networking.wifiEnabled ? "wifi" : "wifiOff"; title: Net.wired ? "Network" : "Wi-Fi"; detail: Net.label; lit: Networking.wifiEnabled || !!Net.wired
+                    icon: Networking.wifiEnabled ? "wifi" : "wifiOff"; title: Net.wired ? "Network" : "Wi-Fi"; detail: Net.label; lit: Networking.wifiEnabled || !!Net.wired
                     onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
                     onMore: ShellState.openSettings("wifi")
                 }
