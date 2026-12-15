@@ -73,11 +73,12 @@ FloatingWindow {
     function setZone(z) {
         // sudo -n works in the live system (no password there); otherwise timedatectl asks for the password itself
         tzSet.command = ["sh", "-c", "sudo -n timedatectl set-timezone \"$1\" 2>/dev/null || timedatectl set-timezone \"$1\"", "sh", z];
-        tzSet.running = true;
+        tzSet.running = false; tzSet.running = true;   // a newer pick replaces one still being applied
+        win.about = Object.assign({}, win.about, { tz: z });
     }
     Process {
         id: tzSet
-        onExited: { Date.timeZoneUpdated(); aboutProc.running = false; aboutProc.running = true }   // clocks follow at once
+        onExited: Date.timeZoneUpdated()   // the shell's clocks follow at once
     }
 
     component Label: Text { color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 }
