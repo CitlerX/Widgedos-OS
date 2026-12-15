@@ -34,7 +34,7 @@ ShellRoot {
     }
     IpcHandler {
         target: "store"
-        function open(): void { ShellState.closeAll(); ShellState.storeOpen = true }
+        function open(): void { ShellState.closeAll(); ShellState.storeOpen = true; Hypr.bringBack("Widgdows Store") }
     }
     IpcHandler {
         target: "controls"
@@ -42,7 +42,7 @@ ShellRoot {
     }
     IpcHandler {
         target: "settings"
-        function toggle(): void { if (ShellState.settingsOpen) ShellState.settingsOpen = false; else ShellState.openSettings("") }
+        function toggle(): void { if (ShellState.settingsOpen && !Hypr.isMinimized(Hypr.windows.find(w => w.title === "System Settings"))) ShellState.settingsOpen = false; else ShellState.openSettings("") }
         function open(pane: string): void { ShellState.openSettings(pane) }
     }
     IpcHandler {

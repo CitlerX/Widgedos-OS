@@ -11,7 +11,7 @@ depends=(hyprland quickshell qt6-svg qt6-imageformats qt6-wayland hyprlock hyprp
          xdg-desktop-portal-hyprland xdg-desktop-portal-gtk kitty foot nautilus ttf-nerd-fonts-symbols inter-font
          noto-fonts noto-fonts-emoji brightnessctl playerctl networkmanager network-manager-applet bluez bluez-utils
          blueman pipewire pipewire-pulse wireplumber pavucontrol nwg-look nwg-displays grim slurp wl-clipboard hyprsunset power-profiles-daemon pacman-contrib pciutils
-         libnotify flatpak sound-theme-freedesktop glib2 qt6-declarative curl git make gcc pkgconf nodejs wl-clipboard zenity)
+         libnotify flatpak adwaita-icon-theme adwaita-icon-theme-legacy gsettings-desktop-schemas fakeroot sound-theme-freedesktop glib2 qt6-declarative curl git make gcc pkgconf nodejs wl-clipboard zenity)
 
 optdepends=('widgdows-hyprbars: title bars with traffic lights on every window'
             'linux-wallpaperengine: Wallpaper Engine wallpapers from Steam' 'steam: games, and Wallpaper Engine wallpapers')
@@ -35,6 +35,12 @@ package() {
   install -Dm644 "$h/fonts/Doto-OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/Doto-OFL.txt"
   install -Dm755 "$h"/bin/widgdows-session "$h"/bin/widgdows-apply "$h"/bin/widgdows-titlebars-build "$h"/bin/widgdows-shell-start -t "$pkgdir/usr/bin/"
   install -Dm644 "$h/skel/.config/hypr/hyprland.lua" "$pkgdir/etc/skel/.config/hypr/hyprland.lua"
+  # apps draw no minimize/maximize/close buttons of their own: the traffic lights on every window do that
+  # (GTK 3 and 4 read this key on Wayland)
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/glib-2.0/schemas/90_widgdows.gschema.override" <<'GS'
+[org.gnome.desktop.wm.preferences]
+button-layout=':'
+GS
   install -Dm644 /dev/stdin "$pkgdir/usr/share/wayland-sessions/widgdows.desktop" <<DESK
 [Desktop Entry]
 Name=Widgdows OS
