@@ -5,13 +5,18 @@ local qs = "qs -p " .. W .. "/shell"
 
 -- In a virtual machine (VirtualBox, VMware, QEMU...) the 3D driver can't serve Qt and GTK apps, which then show
 -- nothing; there apps draw with the processor instead. Hyprland itself keeps using the 3D driver.
-local vm = os.execute("systemd-detect-virt --quiet --vm")
+-- (io.popen: os.execute always reports failure inside Hyprland, so the VM fixes never applied)
+local virt = io.popen("systemd-detect-virt --vm 2>/dev/null")
+local vm = virt and (virt:read("*l") or "none") ~= "none" or false
+if virt then virt:close() end
 -- scale 1 in a VM: its virtual screen reports a made-up size, and "auto" picked 2x there (a 1280x800 window
 -- became 640x400, so menus and System Settings did not fit)
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vm and 1 or "auto" })
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
+-- the shell's icon theme: without one, system icons (the installer, network settings) showed as pink/black squares
+hl.env("QS_ICON_THEME", "Adwaita")
 if vm then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end
 
 hl.on("hyprland.start", function()
@@ -108,10 +113,11 @@ hl.on("config.reloaded", function()
         inactive_button_color = "rgba(58585cff)",
         on_double_click = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'",
     } } })
-    -- close, minimize (into the dock), zoom: left to right like macOS
+    -- close, minimize (into the dock), full screen: left to right like macOS. Green is real full screen
+    -- (F11 or Super+F leaves it): a tiled window already fills its space, so "maximize" looked like nothing happened
     hl.plugin.hyprbars.add_button({ bg_color = "rgba(ff5f57ff)", fg_color = "rgba(4d0000b0)", size = 13, icon = "×", action = "hyprctl dispatch 'hl.dsp.window.close()'" })
     hl.plugin.hyprbars.add_button({ bg_color = "rgba(febc2eff)", fg_color = "rgba(5a3a00b0)", size = 13, icon = "−", action = qs .. " ipc call windows minimize" })
-    hl.plugin.hyprbars.add_button({ bg_color = "rgba(28c840ff)", fg_color = "rgba(00440cb0)", size = 13, icon = "+", action = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'" })
+    hl.plugin.hyprbars.add_button({ bg_color = "rgba(28c840ff)", fg_color = "rgba(00440cb0)", size = 13, icon = "+", action = "hyprctl dispatch 'hl.dsp.window.fullscreen()'" })
     -- System Settings draws its own traffic lights in its sidebar
     hl.window_rule({ match = { class = "^org.quickshell$" }, ["hyprbars:no_bar"] = "true" })
 end)
