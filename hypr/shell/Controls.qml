@@ -201,7 +201,7 @@ PanelWindow {
                 }
                 Item { Layout.fillWidth: true }
                 Repeater {
-                    model: [["cog", () => ShellState.openSettings("general")], ["lock", () => ShellState.run("hyprlock -c /usr/share/widgdows/hyprlock.conf")],
+                    model: [["cog", () => ShellState.openSettings("general")], ["lock", () => ShellState.run("widgdows-lock")],
                             ["logout", () => ShellState.run("hyprctl dispatch 'hl.dsp.exit()'")],
                             ["restart", () => ShellState.run("systemctl reboot")], ["power", () => ShellState.run("systemctl poweroff")]]
                     Rectangle {

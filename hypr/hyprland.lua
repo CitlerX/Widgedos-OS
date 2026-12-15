@@ -23,6 +23,9 @@ if vm then
     hl.env("XWAYLAND_NO_GLAMOR", "1")
 end
 
+-- a new window always gets the keyboard (on an empty desktop the shell's desktop layer kept it)
+hl.on("window.open", function(w) hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address })) end)
+
 hl.on("hyprland.start", function()
     hl.exec_cmd("widgdows-shell-start")   -- the shell, restarted if it stops (and its log shown if it can't start)
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
@@ -126,11 +129,11 @@ hl.on("config.reloaded", function()
         inactive_button_color = "rgba(58585cff)",
         on_double_click = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'",
     } } })
-    -- close, minimize (into the dock), full screen: left to right like macOS. Green is real full screen
-    -- (F11 or Super+F leaves it): a tiled window already fills its space, so "maximize" looked like nothing happened
+    -- close, minimize (into the dock), maximize: left to right like macOS (F11 or Super+F is full screen;
+    -- the green button used to be full screen too, which hid the dock and lights with no way back by mouse)
     hl.plugin.hyprbars.add_button({ bg_color = "rgba(ff5f57ff)", fg_color = "rgba(4d0000b0)", size = 13, icon = "×", action = "hyprctl dispatch 'hl.dsp.window.close()'" })
     hl.plugin.hyprbars.add_button({ bg_color = "rgba(febc2eff)", fg_color = "rgba(5a3a00b0)", size = 13, icon = "−", action = qs .. " ipc call windows minimize" })
-    hl.plugin.hyprbars.add_button({ bg_color = "rgba(28c840ff)", fg_color = "rgba(00440cb0)", size = 13, icon = "+", action = "hyprctl dispatch 'hl.dsp.window.fullscreen()'" })
+    hl.plugin.hyprbars.add_button({ bg_color = "rgba(28c840ff)", fg_color = "rgba(00440cb0)", size = 13, icon = "+", action = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'" })
     -- System Settings draws its own traffic lights in its sidebar
     hl.window_rule({ match = { class = "^org.quickshell$" }, ["hyprbars:no_bar"] = "true" })
 end)
@@ -153,7 +156,7 @@ hl.bind(mod .. " + Q",       hl.dsp.window.close())
 hl.bind(mod .. " + F",       hl.dsp.window.fullscreen())
 hl.bind("F11",               hl.dsp.window.fullscreen())   -- like Windows and browsers
 hl.bind(mod .. " + V",       hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mod .. " + L",       hl.dsp.exec_cmd("hyprlock -c " .. W .. "/hyprlock.conf"))
+hl.bind(mod .. " + L",       hl.dsp.exec_cmd("widgdows-lock"))
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
 hl.bind("Print",             hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
 hl.bind(mod .. " + left",  hl.dsp.focus({ direction = "left" }))

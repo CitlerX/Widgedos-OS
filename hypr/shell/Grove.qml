@@ -244,7 +244,7 @@ PanelWindow {
             Column {
                 id: pcol; anchors.centerIn: parent; width: parent.width - 12 * win.s
                 Repeater {
-                    model: [["lock", "Lock", "hyprlock -c /usr/share/widgdows/hyprlock.conf"], ["sleepMode", "Sleep", "systemctl suspend"],
+                    model: [["lock", "Lock", "widgdows-lock"], ["sleepMode", "Sleep", "systemctl suspend"],
                             ["logout", "Sign out", "hyprctl dispatch 'hl.dsp.exit()'"], ["restart", "Restart", "systemctl reboot"], ["power", "Shut down", "systemctl poweroff"]]
                     Rectangle {
                         required property var modelData
