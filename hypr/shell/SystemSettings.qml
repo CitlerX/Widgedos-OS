@@ -108,7 +108,7 @@ FloatingWindow {
     Shortcut { sequences: ["Escape", "Ctrl+W"]; onActivated: ShellState.settingsOpen = false }
     Rectangle {   // window background (Hyprland blurs what shows through the sidebar)
         anchors.fill: parent; radius: 12
-        color: Qt.rgba(0.11, 0.11, 0.12, 0.97)
+        color: Qt.rgba(0.11, 0.11, 0.12, Prefs.liquidGlass ? 0.5 : 0.97)   // Liquid Glass: Hyprland frosts what shows through
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.10)
     }
     RowLayout {
@@ -292,7 +292,10 @@ FloatingWindow {
                     MacSwitch {
                         checked: Prefs.liquidGlass
                         // Hyprland reads the setting from settings.json when it reloads its config
-                        onToggled: v => { Prefs.liquidGlass = v; if (v) Prefs.reduceTransparency = false; Quickshell.execDetached(["sh", "-c", "sleep 1; hyprctl reload"]) }
+                        onToggled: v => {
+                            Prefs.liquidGlass = v; if (v) Prefs.reduceTransparency = false;
+                            Quickshell.execDetached(["sh", "-c", "widgdows-glass " + (v ? "on " : "off ") + (Prefs.darkMode ? "dark" : "light") + "; sleep 1; hyprctl reload"]);
+                        }
                     }
                 }
                 MacRow { title: "Reduce transparency"; MacSwitch { checked: Prefs.reduceTransparency; onToggled: v => Prefs.reduceTransparency = v } }

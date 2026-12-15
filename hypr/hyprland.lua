@@ -86,7 +86,14 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "s
 local pf = io.open((os.getenv("HOME") or "") .. "/.config/widgdows/settings.json")
 local glassAll = false
 if pf then glassAll = (pf:read("*a") or ""):find('"liquidGlass"%s*:%s*true') ~= nil; pf:close() end
-if glassAll then hl.config({ decoration = { active_opacity = 0.86, inactive_opacity = 0.78 } }) end
+if glassAll then
+    -- a lens rather than plain blur (tried in VMware: plain opacity made dark windows look black)
+    hl.config({ decoration = { active_opacity = 0.88, inactive_opacity = 0.82, blur = { variant = "acrylic", brightness = 1.1, vibrancy = 0.4,
+        acrylic = { clarity = 0.03, refraction = 40, bulb = 40 } } } })
+    -- these make their own background see-through (kitty, GTK 4 apps through gtk.css, the shell's windows):
+    -- whole-window opacity on top would only fade their text
+    hl.window_rule({ match = { class = "^(kitty|org.gnome.*|org.quickshell)$" }, opacity = "1 override 1 override" })
+end
 
 -- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls (only where they draw something:
 -- their full-screen click-catchers are fully transparent, so the rest of the screen stays sharp)
@@ -118,7 +125,7 @@ hl.on("config.reloaded", function()
     if not (hl.plugin and hl.plugin.hyprbars) then return end
     hl.config({ plugin = { hyprbars = {
         bar_height = 30,
-        bar_color = "rgba(262628f0)",
+        bar_color = glassAll and "rgba(26262899)" or "rgba(262628f0)",
         ["col.text"] = "rgba(ffffffc8)",
         bar_text_size = 11,
         bar_text_font = "Inter",

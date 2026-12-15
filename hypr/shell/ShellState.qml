@@ -29,7 +29,8 @@ Singleton {
     function setDark(on) {
         Prefs.darkMode = on;
         Quickshell.execDetached(["sh", "-c", "gsettings set org.gnome.desktop.interface color-scheme " + (on ? "prefer-dark" : "default") +
-            "; gsettings set org.gnome.desktop.interface gtk-theme " + (on ? "Adwaita-dark" : "Adwaita")]);
+            "; gsettings set org.gnome.desktop.interface gtk-theme " + (on ? "Adwaita-dark" : "Adwaita") +
+            (Prefs.liquidGlass ? "; widgdows-glass on " + (on ? "dark" : "light") : "")]);   // the glass tint follows
     }
     function run(cmd) { closeAll(); Quickshell.execDetached(["sh", "-c", cmd]) }
     function launch(entry) { closeAll(); if (entry) entry.execute() }

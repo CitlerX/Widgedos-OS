@@ -102,7 +102,7 @@ FloatingWindow {
     Shortcut { sequences: ["Escape", "Ctrl+W"]; onActivated: ShellState.storeOpen = false }
     Rectangle {
         anchors.fill: parent; radius: 12
-        color: Qt.rgba(0.11, 0.11, 0.12, 0.97); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.10)
+        color: Qt.rgba(0.11, 0.11, 0.12, Prefs.liquidGlass ? 0.5 : 0.97); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.10)
     }
     ColumnLayout {
         anchors.fill: parent; anchors.margins: 20; spacing: 14
