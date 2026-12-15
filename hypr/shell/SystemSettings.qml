@@ -294,7 +294,7 @@ FloatingWindow {
                         // Hyprland reads the setting from settings.json when it reloads its config
                         onToggled: v => {
                             Prefs.liquidGlass = v; if (v) Prefs.reduceTransparency = false;
-                            Quickshell.execDetached(["sh", "-c", "widgdows-glass " + (v ? "on " : "off ") + (Prefs.darkMode ? "dark" : "light") + "; sleep 1; hyprctl reload"]);
+                            Quickshell.execDetached(["sh", "-c", "widgdows-glass " + (v ? "on" : "off") + "; sleep 1; hyprctl reload"]);
                         }
                     }
                 }

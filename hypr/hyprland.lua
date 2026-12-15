@@ -102,6 +102,10 @@ hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|control
 -- these animate themselves; the island, the minimize effect and the desktop should not slide around
 hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|board|appmenu|island|fx|desktop)$" }, no_anim = true })
 
+-- apps don't maximize themselves: kitty remembered the "maximized" state Hyprland reports for tiled windows and
+-- opened maximized over everything from its second start (the green button uses a dispatcher and still works)
+hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
+
 -- System Settings opens as a centred floating window
 -- (its size comes from the window itself, which fits it to the screen)
 hl.window_rule({ match = { class = "^org.quickshell$", title = "^(System Settings|Widgdows Store)$" }, float = true, center = true })
