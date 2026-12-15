@@ -63,13 +63,14 @@ FloatingWindow {
     Timer { id: searchLater; interval: 450; onTriggered: if (search.text.trim()) { finder.running = false; finder.running = true } }
     Process {
         id: finder
-        command: ["flatpak", "search", "--columns=application,name,description", search.text.trim()]
+        command: ["flatpak", "search", "--columns=application,name,description,remotes", search.text.trim()]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (!search.text.trim()) return;   // cleared while searching: the front page shows
                 const out = [];
                 for (const l of text.split("\n")) {
                     const p = l.split("\t"); if (p.length < 2 || !/\./.test(p[0]) || out.some(o => o.id === p[0])) continue;
+                    if (p.length > 3 && p[3].split(",").map(x => x.trim()).indexOf("flathub") < 0) continue;   // Get installs from Flathub
                     out.push({ id: p[0].trim(), name: (p[1] || p[0]).trim(), desc: (p[2] || "").trim() });
                 }
                 win.results = out.slice(0, 60);
@@ -77,7 +78,7 @@ FloatingWindow {
             }
         }
     }
-    // install or remove: one at a time, each in its own process
+    // install or remove: each in its own process (flatpak's own lock makes them wait for each other)
     Component {
         id: job
         Process {
