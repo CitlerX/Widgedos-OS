@@ -8,6 +8,7 @@ Singleton {
     property bool groveOpen: false
     property bool controlsOpen: false
     property bool settingsOpen: false     // the System Settings window
+    property bool storeOpen: false        // the Widgdows Store window
     property string settingsPane: "general"
     property bool islandOpen: false
     property var appMenu: null    // the open right-click menu on an app (AppMenu.qml)

@@ -14,6 +14,7 @@ ShellRoot {
     Grove {}
     Controls {}
     SystemSettings {}
+    Store {}
     AppMenu {}          // after Grove: opens on top of it
 
     // bring back Night Shift and the app colour scheme after logging in
@@ -29,6 +30,10 @@ ShellRoot {
     IpcHandler {
         target: "launcher"
         function toggle(): void { ShellState.toggleGrove() }
+    }
+    IpcHandler {
+        target: "store"
+        function open(): void { ShellState.closeAll(); ShellState.storeOpen = true }
     }
     IpcHandler {
         target: "controls"
