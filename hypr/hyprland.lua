@@ -17,12 +17,18 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
 -- the shell's icon theme: without one, system icons (the installer, network settings) showed as pink/black squares
 hl.env("QS_ICON_THEME", "Adwaita")
-if vm then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end
+if vm then
+    hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
+    -- X11 apps (Spotify, Steam) crashed Xwayland's 3D path in VMware and could freeze the desktop
+    hl.env("XWAYLAND_NO_GLAMOR", "1")
+end
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("widgdows-shell-start")   -- the shell, restarted if it stops (and its log shown if it can't start)
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     -- the shell shows notifications itself (Pulse Island + Controls), so no separate notification daemon
+    -- in a VM the graphics library logs an error every frame (~1 MB a minute, kept in RAM): keep the log under 20 MB
+    if vm then hl.exec_cmd([[while sleep 300; do for f in "$XDG_RUNTIME_DIR"/hypr/*/hyprland.log; do [ "$(stat -c %s "$f")" -gt 20000000 ] && : > "$f"; done; done]]) end
 end)
 
 hl.config({
