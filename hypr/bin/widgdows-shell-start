@@ -11,12 +11,14 @@ exec 9>"$lock"; flock -n 9 || exit 0
 systemd-detect-virt --quiet --vm 2>/dev/null && export LIBGL_ALWAYS_SOFTWARE=1
 dir="${XDG_CACHE_HOME:-$HOME/.cache}/widgdows"; mkdir -p "$dir"; log="$dir/shell.log"
 : > "$log"
+printf 'widgdows-shell-start: pid %s, started by %s, WAYLAND_DISPLAY=%s\n' "$$" "$(cat /proc/$PPID/comm 2>/dev/null)" "$WAYLAND_DISPLAY" >> "$log"
 fails=0
-while hyprctl version >/dev/null 2>&1; do
+alive() { pgrep -u "$(id -u)" -x Hyprland >/dev/null 2>&1; }   # (hyprctl's exit code can't be trusted for this)
+while alive; do
     printf '\n=== %s Widgdows Shell start (LIBGL_ALWAYS_SOFTWARE=%s) ===\n' "$(date '+%F %T')" "${LIBGL_ALWAYS_SOFTWARE:-0}" >> "$log"
     t0=$(date +%s)
     qs -p /usr/share/widgdows/shell >> "$log" 2>&1
-    hyprctl version >/dev/null 2>&1 || exit 0          # the session ended
+    alive || exit 0                                    # the session ended
     if [ $(( $(date +%s) - t0 )) -gt 30 ]; then fails=0; continue; fi   # ran a while: just start it again
     fails=$((fails + 1))
     case $fails in
