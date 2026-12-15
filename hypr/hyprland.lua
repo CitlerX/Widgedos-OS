@@ -97,6 +97,9 @@ hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|board|appmenu|i
 -- System Settings opens as a centred floating window
 -- (its size comes from the window itself, which fits it to the screen)
 hl.window_rule({ match = { class = "^org.quickshell$", title = "^(System Settings|Widgdows Store)$" }, float = true, center = true })
+-- ...and so do the tools it opens, or they would open behind it (a floating window stays above tiled ones)
+hl.window_rule({ match = { class = "^(nwg-look|nwg-displays|nm-connection-editor|org.pulseaudio.pavucontrol|blueman-manager)$" }, float = true, center = true })
+hl.window_rule({ match = { class = "^kitty$", title = "^Software Update$" }, float = true, center = true })
 
 -- macOS traffic lights on every window: the hyprbars plugin, built for this Hyprland version
 -- (packaged by Widgdows OS; after a Hyprland update widgdows-titlebars-build makes a new one in your home folder)

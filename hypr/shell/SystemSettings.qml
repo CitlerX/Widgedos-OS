@@ -61,6 +61,17 @@ FloatingWindow {
             }
         }
     }
+    // Software Update: runs in a terminal; when it closes, count again (it still said "2 updates" afterwards)
+    Process {
+        id: updRun
+        command: ["kitty", "--title", "Software Update", "sh", "-c", "sudo pacman -Syu; flatpak update -y 2>/dev/null; echo; echo Done. Press Enter to close.; read"]
+        onExited: updCount.running = true
+    }
+    Process {
+        id: updCount
+        command: ["sh", "-c", "checkupdates 2>/dev/null | wc -l"]
+        stdout: StdioCollector { onStreamFinished: win.about = Object.assign({}, win.about, { updates: text.trim() }) }
+    }
     readonly property string userName: about.name || about.user || "You"
 
     // time zones for General > Time zone
@@ -198,7 +209,7 @@ FloatingWindow {
             Loader {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 sourceComponent: ({
-                    wifi: wifiPane, bluetooth: btPane, notifications: notePane, sound: soundPane, focus: notePane,
+                    wifi: wifiPane, bluetooth: btPane, notifications: notePane, sound: soundPane, focus: focusPane,
                     general: generalPane, appearance: lookPane, desktop: deskPane, displays: displayPane,
                     wallpaper: wallPane, battery: batteryPane, keyboard: keysPane, update: updatePane
                 })[win.pane.id] || generalPane
@@ -244,7 +255,7 @@ FloatingWindow {
                 MacRow {
                     title: win.about.updates > 0 ? win.about.updates + " updates available" : "Your system is up to date"
                     subtitle: "System, apps and Flatpak apps"; divider: false
-                    MacButton { text: "Update Now"; primary: true; onClicked: ShellState.run("kitty --title 'Software Update' sh -c 'sudo pacman -Syu; flatpak update -y 2>/dev/null; echo; echo Done. Press Enter to close.; read'") }
+                    MacButton { text: "Update Now"; primary: true; onClicked: updRun.running = true }
                 }
             }
         }
@@ -258,7 +269,7 @@ FloatingWindow {
                     title: "Apps"
                     MacSegmented {
                         options: ["Light", "Dark"]; current: Prefs.darkMode ? 1 : 0
-                        onPicked: i => { Prefs.darkMode = i === 1; Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", i === 1 ? "prefer-dark" : "default"]) }
+                        onPicked: i => ShellState.setDark(i === 1)
                     }
                 }
                 MacRow {
@@ -306,7 +317,7 @@ FloatingWindow {
                 MacRow { title: "Size"; MacSlider { implicitWidth: 240; value: (Prefs.dockScale - 0.7) / 0.7; onMoved: v => Prefs.dockScale = 0.7 + v * 0.7 } }
                 MacRow { title: "Magnification"; MacSwitch { checked: Prefs.dockMagnify; onToggled: v => Prefs.dockMagnify = v } }
                 MacRow { title: "Automatically hide and show the PulseBar"; MacSwitch { checked: Prefs.barAutoHide; onToggled: v => Prefs.barAutoHide = v } }
-                MacRow { title: "Pinned apps"; subtitle: "Right-click an app in the PulseBar or in Grove and choose Pin to taskbar"; divider: false; Dim { text: Prefs.pinned.length + " apps" } }
+                MacRow { title: "Pinned apps"; subtitle: "Right-click an app in the PulseBar or in Grove and choose Pin to taskbar"; divider: false; Dim { text: Prefs.pinned.filter(id => !!DesktopEntries.byId(id)).length + " apps" } }
             }
             MacGroup {
                 title: "Pulse Island"
@@ -361,7 +372,9 @@ FloatingWindow {
                 title: "Pictures"
                 footer: "Put your own pictures in Pictures/Wallpapers to see them here."
                 Flow {
-                    width: parent.width; padding: 12; spacing: 12
+                    // as many 150-px tiles as fit, the leftover space split evenly between them
+                    readonly property int cols: Math.max(1, Math.floor((parent.width - 24 + 12) / 162))
+                    width: parent.width; padding: 12; spacing: cols > 1 ? Math.min(40, (parent.width - 24 - cols * 150) / (cols - 1)) : 12
                     Repeater {
                         model: wp.all
                         Column {
@@ -554,10 +567,19 @@ FloatingWindow {
     Component {
         id: notePane
         MacPane {
-            icon: "bell"; tone: "#ff3b30"; title: "Notifications & Focus"; description: "Notifications show in the Pulse Island and in Controls."
+            icon: "bell"; tone: "#ff3b30"; title: "Notifications"; description: "Notifications show in the Pulse Island and in Controls."
             MacGroup {
                 MacRow { icon: "moon"; tone: "#5e5ce6"; title: "Do Not Disturb"; subtitle: "Only urgent notifications appear"; MacSwitch { checked: Prefs.dnd; onToggled: v => Prefs.dnd = v } }
                 MacRow { title: "Notifications waiting"; divider: false; Dim { text: Notifs.list.length } MacButton { text: "Clear All"; onClicked: Notifs.clearAll() } }
+            }
+        }
+    }
+    Component {
+        id: focusPane
+        MacPane {
+            icon: "moon"; tone: "#5e5ce6"; title: "Focus"; description: "Quiet the notifications while you work."
+            MacGroup {
+                MacRow { icon: "moon"; tone: "#5e5ce6"; title: "Do Not Disturb"; subtitle: "Only urgent notifications appear"; divider: false; MacSwitch { checked: Prefs.dnd; onToggled: v => Prefs.dnd = v } }
             }
         }
     }

@@ -51,9 +51,9 @@ Singleton {
             property bool reduceTransparency: false
             property bool liquidGlass: false
             // PulseBar apps (desktop file ids)
-            property var pinned: ["org.gnome.Nautilus", "firefox", "kitty", "discord", "steam", "spotify-launcher", "code"]
+            property var pinned: ["org.gnome.Nautilus", "firefox", "kitty", "discord", "steam", "spotify-launcher"]
             property var boardWidgets: ["weather", "calendar", "vinyl", "system", "timer", "notes"]
-            property var startPinned: ["firefox", "org.gnome.Nautilus", "claude-desktop", "discord", "widgdows-store", "kitty", "spotify-launcher", "steam", "code", "org.gnome.Settings"]
+            property var startPinned: ["firefox", "org.gnome.Nautilus", "claude-desktop", "discord", "widgdows-store", "kitty", "spotify-launcher", "steam"]
             property bool islandReserve: true
             property bool dnd: false
             property bool darkMode: true

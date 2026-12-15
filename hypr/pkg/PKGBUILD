@@ -40,6 +40,10 @@ package() {
   install -Dm644 /dev/stdin "$pkgdir/usr/share/glib-2.0/schemas/90_widgdows.gschema.override" <<'GS'
 [org.gnome.desktop.wm.preferences]
 button-layout=':'
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
 GS
   # compressed swap in RAM: without swap, Steam's first update filled all memory and froze the system
   printf '[zram0]\nzram-size = ram\ncompression-algorithm = zstd\nswap-priority = 100\n' | install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/zram-generator.conf"

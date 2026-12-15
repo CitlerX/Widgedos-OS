@@ -25,6 +25,12 @@ Singleton {
     function toggleGrove() { const o = !groveOpen; closeAll(); groveOpen = o }
     function toggleControls() { const o = !controlsOpen; closeAll(); controlsOpen = o }
     function openSettings(pane) { closeAll(); settingsPane = pane || settingsPane; settingsOpen = true; Hypr.bringBack("System Settings") }
+    // GTK 4 apps follow color-scheme; GTK 3 apps (network editor, nwg-look, keyring prompt) need the dark theme itself
+    function setDark(on) {
+        Prefs.darkMode = on;
+        Quickshell.execDetached(["sh", "-c", "gsettings set org.gnome.desktop.interface color-scheme " + (on ? "prefer-dark" : "default") +
+            "; gsettings set org.gnome.desktop.interface gtk-theme " + (on ? "Adwaita-dark" : "Adwaita")]);
+    }
     function run(cmd) { closeAll(); Quickshell.execDetached(["sh", "-c", cmd]) }
     function launch(entry) { closeAll(); if (entry) entry.execute() }
 }

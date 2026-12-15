@@ -95,7 +95,7 @@ FloatingWindow {
         if (busy[id]) return;
         const b = Object.assign({}, busy); b[id] = what === "install" ? "Installing…" : "Removing…"; busy = b; status = "";
         // install adds the remote first (Get may come before setup is done); remove: ours are --user, preinstalled ones system-wide
-        const cmd = what === "install" ? ["sh", "-c", "flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; flatpak install --user -y --noninteractive flathub \"$1\"", "sh", id] : ["sh", "-c", "flatpak uninstall --user -y --noninteractive \"$1\" || flatpak uninstall --system -y --noninteractive \"$1\"", "sh", id];
+        const cmd = what === "install" ? ["sh", "-c", "flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; flatpak install --user -y --noninteractive flathub \"$1\"", "sh", id] : ["sh", "-c", "(flatpak uninstall --user -y --noninteractive \"$1\" || flatpak uninstall --system -y --noninteractive \"$1\") && flatpak uninstall --user --unused -y --noninteractive", "sh", id];
         job.createObject(win, { app: id, what: what, command: cmd, running: true });
     }
 
@@ -141,6 +141,8 @@ FloatingWindow {
             delegate: Item {
                 required property var modelData
                 readonly property bool have: win.installed.indexOf(modelData.id) >= 0
+                // preinstalled as a system app (Discord, Steam, Spotify): open that one instead of offering Get
+                readonly property var sysApp: have ? null : (DesktopEntries.applications.values.find(e => e.name.toLowerCase().startsWith(modelData.name.toLowerCase())) || null)
                 readonly property string doing: win.busy[modelData.id] || ""
                 width: grid.cellWidth; height: grid.cellHeight
                 Rectangle {
@@ -161,8 +163,13 @@ FloatingWindow {
                         ColumnLayout {
                             spacing: 4
                             MacButton {
-                                text: doing || (have ? "Open" : "Get"); primary: !have && !doing
-                                onClicked: if (!doing) { if (have) Quickshell.execDetached(["flatpak", "run", modelData.id]); else win.act(modelData.id, "install") }
+                                text: doing || (have || sysApp ? "Open" : "Get"); primary: !have && !sysApp && !doing
+                                // the Store closes on Open: it floats, so the app would open behind it
+                                onClicked: if (!doing) {
+                                    if (sysApp) { ShellState.storeOpen = false; sysApp.execute() }
+                                    else if (have) { ShellState.storeOpen = false; Quickshell.execDetached(["flatpak", "run", modelData.id]) }
+                                    else win.act(modelData.id, "install")
+                                }
                             }
                             Text {
                                 visible: have && !doing; Layout.alignment: Qt.AlignHCenter

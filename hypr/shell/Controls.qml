@@ -85,8 +85,7 @@ PanelWindow {
                 Tile {
                     s: win.s; wide: false; Layout.fillWidth: true; icon: "darkMode"; lit: Prefs.darkMode
                     onToggled: {
-                        Prefs.darkMode = !Prefs.darkMode;
-                        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", Prefs.darkMode ? "prefer-dark" : "default"]);
+                        ShellState.setDark(!Prefs.darkMode);
                     }
                 }
                 Tile {
