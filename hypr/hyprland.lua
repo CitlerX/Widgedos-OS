@@ -12,6 +12,8 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vm and 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
+-- the shell's icon theme: without one, system icons (the installer, network settings) showed as pink/black squares
+hl.env("QS_ICON_THEME", "Adwaita")
 if vm then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end
 
 hl.on("hyprland.start", function()

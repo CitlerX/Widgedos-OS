@@ -21,6 +21,10 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "widgdows-menubar"
     mask: Region { item: strip; Region { item: menu.visible ? menu : null } }
+    // an open menu closes on Esc or a click anywhere else, like every other menu
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    HyprlandFocusGrab { windows: [bar]; active: bar.open !== ""; onCleared: bar.open = "" }
+    Item { focus: bar.open !== ""; Keys.onEscapePressed: bar.open = "" }
 
     readonly property var front: Hyprland.activeToplevel
     readonly property var frontEntry: front ? Hypr.entry(front) : null
