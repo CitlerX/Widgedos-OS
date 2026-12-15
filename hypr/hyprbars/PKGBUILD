@@ -1,7 +1,7 @@
 # macOS-style title bars with traffic lights for every window: the hyprbars plugin
 # (https://github.com/hyprwm/hyprland-plugins, BSD-3-Clause), built for the Hyprland version in Arch right now.
 pkgname=widgdows-hyprbars
-pkgver=1
+pkgver=1.${WIDGDOWS_BUILD:-0}
 pkgrel=1
 pkgdesc="Title bars with traffic lights for Widgdows OS (hyprbars, built for this Hyprland)"
 arch=(x86_64)

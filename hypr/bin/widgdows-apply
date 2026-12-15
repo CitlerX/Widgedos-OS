@@ -7,5 +7,7 @@ while IFS=: read -r name _ uid gid _ home _; do
     [ -f "$home/.config/hypr/hyprland.lua" ] || cp /etc/skel/.config/hypr/hyprland.lua "$home/.config/hypr/hyprland.lua"
     chown -R "$uid:$gid" "$home/.config"
 done < /etc/passwd
-sed -i '/^\[widgdows\]/,/^$/d' /etc/pacman.conf
+# Widgdows updates: the USB's own package folder becomes the online repository that every build publishes
+# (the hypr-repo release on GitHub), so "pacman -Syu" and Software Update bring new Widgdows versions
+sed -i '/^\[widgdows\]/,/^$/ s|^Server = .*|Server = https://github.com/CitlerX/Widgedos-OS/releases/download/hypr-repo|' /etc/pacman.conf
 exit 0

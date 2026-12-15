@@ -29,6 +29,7 @@ hl.on("window.open", function(w) hl.dispatch(hl.dsp.focus({ window = "address:" 
 hl.on("hyprland.start", function()
     hl.exec_cmd("widgdows-shell-start")   -- the shell, restarted if it stops (and its log shown if it can't start)
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("hypridle -c " .. W .. "/hypridle.conf")   -- locks before sleep
     -- the shell shows notifications itself (Pulse Island + Controls), so no separate notification daemon
     -- in a VM the graphics library logs an error every frame (~1 MB a minute, kept in RAM): keep the log under 20 MB
     if vm then hl.exec_cmd([[while sleep 300; do for f in "$XDG_RUNTIME_DIR"/hypr/*/hyprland.log; do [ "$(stat -c %s "$f")" -gt 20000000 ] && : > "$f"; done; done]]) end

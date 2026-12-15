@@ -151,5 +151,7 @@ NAME="Widgdows-OS-Hyprland-$(date +%Y.%m.%d).iso"
 sudo mv "$ISO" "$OUT/$NAME"
 sudo chown "$(id -u):$(id -g)" "$OUT/$NAME"
 ( cd "$OUT" && sha256sum "$NAME" > "$NAME.sha256" )
+# the packages, as the online repository installed systems update from (CI publishes it as the hypr-repo release)
+rm -rf "$HERE/repo-out"; mkdir -p "$HERE/repo-out"; cp -L "$W"/repo/*.pkg.tar.zst "$W"/repo/widgdows.db "$W"/repo/widgdows.files "$HERE/repo-out/"
 sudo rm -rf "$W"
 say "Done: out/$NAME"
