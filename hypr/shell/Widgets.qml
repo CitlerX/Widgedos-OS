@@ -12,7 +12,23 @@ Singleton {
     property bool dragging: false
     property string galleryTab: "Widgets"
     property string selected: ""      // the widget being styled in the editor
-    onEditingChanged: if (!editing) selected = ""
+    onEditingChanged: if (!editing) { selected = ""; picked = [] }
+    // auto-align: snap to a grid and to the other widgets while dragging (saved in widgets.json)
+    readonly property bool snap: data.snap
+    function setSnap(on) { data.snap = on }
+    readonly property int grid: 20               // grid step in 1080p pixels
+    property var guides: []                      // lines to draw while dragging: [{ v: true, at: px }]
+    // groups: widgets with the same `group` move together. Shift+click picks several.
+    property var picked: []
+    function pick(id) { picked = picked.indexOf(id) >= 0 ? picked.filter(x => x !== id) : picked.concat([id]) }
+    property string dragGroup: ""
+    property real dragDx: 0
+    property real dragDy: 0
+    function groupOf(id) { const it = itemOf(id); return it && it.group ? it.group : "" }
+    function group(ids) { const g = "g" + Date.now(); save(items.map(i => ids.indexOf(i.id) >= 0 ? Object.assign({}, i, { group: g }) : i)); picked = [] }
+    function ungroup(g) { save(items.map(i => { if (i.group !== g) return i; const n = Object.assign({}, i); delete n.group; return n })); picked = [] }
+    // move several widgets at once: { id: [fx, fy] }
+    function moveMany(pos) { save(items.map(i => pos[i.id] ? Object.assign({}, i, { x: Math.max(0, Math.min(0.95, pos[i.id][0])), y: Math.max(0, Math.min(0.92, pos[i.id][1])) }) : i)) }
     readonly property var items: data.items
 
     // the gallery: type, name, colour, size in units of 1080p pixels
@@ -37,7 +53,7 @@ Singleton {
         { type: "greeting", name: "Greeting",    hue: "clock",    w: 520, h: 170, glass: false, fields: [["label", "Your name", "from your account"]] },
         { type: "image",    name: "Picture",     hue: "photos",   w: 300, h: 220, fields: [["src", "Picture", "", "file"], ["folder", "…or a folder (slideshow)", "", "folder"], ["every", "Seconds per picture", "10"],
             ["fit", "Fit: cover, contain, stretch", "cover"], ["filter", "Filter: bw, sepia, blur, dim, vivid", ""], ["tint", "Tint colour", "#ff3b3b"], ["tintA", "Tint strength (0–100)", "0"], ["caption", "Caption", ""]] },
-        { type: "custom",   name: "Custom",      hue: "system",   w: 260, h: 150, fields: [["html", "Text and {{tokens}} (simple HTML works)", "<b>{{time}}</b><br>{{weekday}}"], ["label", "{{label}}", ""], ["date", "Date for {{days}} / {{since}}", "2026-12-24"]] },
+        { type: "custom",   name: "Custom (HTML/CSS)", hue: "system", w: 260, h: 150, fields: [["html", "HTML with <style> and {{tokens}}", "<style>b{font-size:34cqmin}</style><b>{{time}}</b><br>{{weekday}}", "area"], ["label", "{{label}}", ""], ["date", "Date for {{days}} / {{since}}", "2026-12-24"]] },
         // the Widgdows app's widgets (AppKit.qml + WApp.qml)
         {"type": "digital", "name": "Digital clock", "hue": "clock", "w": 300, "h": 150, "app": true},
         {"type": "date", "name": "Date", "hue": "calendar", "w": 220, "h": 120, "app": true},
@@ -57,7 +73,7 @@ Singleton {
         {"type": "cpu", "name": "Processor", "hue": "system", "w": 180, "h": 120, "app": true},
         {"type": "ram", "name": "Memory", "hue": "system", "w": 180, "h": 120, "app": true},
         {"type": "media", "name": "Now playing (text)", "hue": "music", "w": 300, "h": 120, "app": true},
-        {"type": "text", "name": "Text", "hue": "notes", "w": 240, "h": 100, "app": true, "fields": [["text", "Text", ""]]},
+        {"type": "text", "name": "Text", "hue": "notes", "w": 240, "h": 100, "app": true, "fields": [["text", "Text", "", "area"]]},
         {"type": "discord", "name": "Discord messages", "hue": "system", "w": 340, "h": 260, "app": true, "fields": [["token", "Bot token (kept private)", "paste it here"], ["channels", "Channel ids (comma separated)", ""], ["count", "How many", "4"]]},
         {"type": "crypto", "name": "Crypto prices", "hue": "timer", "w": 260, "h": 150, "app": true, "fields": [["coins", "Coins (comma separated)", "bitcoin,ethereum"], ["cur", "Currency", "usd"]]},
         {"type": "hn", "name": "Hacker News", "hue": "timer", "w": 300, "h": 180, "app": true, "fields": [["n", "How many", "4"]]},
@@ -109,6 +125,12 @@ Singleton {
         {"type": "workday", "name": "Workday / school day", "hue": "timer", "w": 300, "h": 120, "app": true, "fields": [["from", "From", "08:00"], ["to", "To", "16:00"]]},
         {"type": "since", "name": "Days since", "hue": "calendar", "w": 240, "h": 140, "app": true, "fields": [["label", "What", "Days since we met"], ["date", "Date (YYYY-MM-DD)", "2025-06-01"]]},
         {"type": "countlist", "name": "Countdowns list", "hue": "calendar", "w": 300, "h": 200, "app": true, "fields": [["items", "Dates and names (comma separated)", "2026-12-24 Christmas Eve, 2026-12-31 New Year"]]},
+        {"type": "player", "name": "Music player", "hue": "music", "w": 360, "h": 140, "app": true},
+        {"type": "apps", "name": "App shortcuts", "hue": "system", "w": 280, "h": 130, "app": true, "fields": [["apps", "Apps (comma separated)", "firefox,org.gnome.Nautilus,kitty,code"]]},
+        {"type": "sticky", "name": "Sticky note", "hue": "notes", "w": 220, "h": 200, "app": true, "fields": [["text", "Text", "Remember: call the dentist", "area"]]},
+        {"type": "maccal", "name": "Calendar (wide)", "hue": "calendar", "w": 330, "h": 160, "app": true},
+        {"type": "macstocks", "name": "Stocks (big)", "hue": "battery", "w": 330, "h": 200, "app": true, "fields": [["symbols", "Symbols", "aapl.us,msft.us,nvda.us,tsla.us"]]},
+        {"type": "birthday", "name": "Next birthday", "hue": "calendar", "w": 260, "h": 140, "app": true, "fields": [["name", "Whose", "My birthday"], ["birth", "Birthday (YYYY-MM-DD)", "2010-06-01"]]},
         {"type": "focus", "name": "Focus", "hue": "system", "w": 420, "h": 130, "app": true, "fields": [["text", "What are you doing?", "Finish the essay"]]}
     ]
     function kind(t) { for (const k of kinds) if (k.type === t) return k; return kinds[0] }
@@ -128,7 +150,7 @@ Singleton {
     function clearStyle(id) { save(items.map(i => { if (i.id !== id) return i; const n = Object.assign({}, i); for (const k of ["hue", "strength", "radius", "font", "scale", "fin", "ink"]) delete n[k]; return n })) }
     function duplicate(id) {
         const it = items.find(i => i.id === id); if (!it) return;
-        const n = Object.assign({}, it, { id: it.type + "-" + Date.now(), x: Math.min(0.9, it.x + 0.02), y: Math.min(0.9, it.y + 0.03) });
+        const n = Object.assign({}, it, { id: it.type + "-" + Date.now(), x: Math.min(0.9, it.x + 0.02), y: Math.min(0.9, it.y + 0.03) }); delete n.group;
         save(items.concat([n])); selected = n.id;
     }
     function itemOf(id) { return items.find(i => i.id === id) || null }
@@ -230,6 +252,7 @@ Singleton {
         JsonAdapter {
             id: data
             property var items: []
+            property bool snap: true
         }
     }
 }

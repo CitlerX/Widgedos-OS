@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Widgets
 import Quickshell.Bluetooth
 import Quickshell.Networking
 
@@ -34,7 +35,8 @@ Card {
     Loader {
         anchors.fill: parent
         sourceComponent: ({ stat: stat, rows: rows, list: list, text: textV, dots: dots, letters: letters, rings: rings, graph: graph, week: weekV, flip: flip,
-            led: led, tear: tear, habit: habit, calc: calc, breathe: breathe, arc: arc, toggles: toggles, lyrics: lyrics, timetable: timetable, typo: typo })[w.v.kind] || textV
+            led: led, tear: tear, habit: habit, calc: calc, breathe: breathe, arc: arc, toggles: toggles, lyrics: lyrics, timetable: timetable, typo: typo,
+            player: player, apps: appsV, sticky: sticky, mcal: mcal })[w.v.kind] || textV
     }
 
     // a big number with a line above and below, maybe a bar and buttons
@@ -461,6 +463,112 @@ Card {
             spacing: -6 * w.s
             T { text: w.v.a; font.pixelSize: w.height * 0.3; font.weight: Font.Black; Layout.fillWidth: true; fontSizeMode: Text.HorizontalFit }
             T { text: w.v.b; font.pixelSize: w.height * 0.24; font.weight: Font.Light; color: Theme.dim; Layout.fillWidth: true; fontSizeMode: Text.HorizontalFit }
+        }
+    }
+    // the app's Player: cover, song, a progress bar and the buttons
+    Component {
+        id: player
+        RowLayout {
+            spacing: 14 * w.s
+            Rectangle {
+                Layout.preferredWidth: w.height - 2 * w.pad * w.s; Layout.preferredHeight: Layout.preferredWidth; radius: 12 * w.s; color: Qt.rgba(1, 1, 1, 0.12); clip: true
+                Image { anchors.fill: parent; source: Player.art; fillMode: Image.PreserveAspectCrop; visible: !!Player.art; asynchronous: true }
+                Glyph { anchors.centerIn: parent; visible: !Player.art; name: "music"; font.pixelSize: 34 * w.s; color: Theme.dim }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true; spacing: 3 * w.s
+                T { Layout.fillWidth: true; text: Player.title || "Nothing playing"; font.pixelSize: 16 * w.s; font.weight: Font.Bold }
+                T { Layout.fillWidth: true; text: Player.artist; color: Theme.dim; font.pixelSize: 13 * w.s }
+                RowLayout {
+                    Layout.fillWidth: true; spacing: 6 * w.s
+                    T { text: Player.fmt(Player.position); color: Theme.dim; font.pixelSize: 11 * w.s; font.features: { "tnum": 1 } }
+                    Rectangle {
+                        Layout.fillWidth: true; height: 4 * w.s; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.18)
+                        Rectangle { width: parent.width * (Player.length > 0 ? Math.min(1, Player.position / Player.length) : 0); height: parent.height; radius: parent.radius; color: w.fg }
+                    }
+                    T { text: Player.fmt(Player.length); color: Theme.dim; font.pixelSize: 11 * w.s; font.features: { "tnum": 1 } }
+                }
+                RowLayout {
+                    Layout.alignment: Qt.AlignHCenter; spacing: 18 * w.s
+                    Repeater {
+                        model: [["prev", () => Player.prev()], [Player.playing ? "pause" : "play", () => Player.toggle()], ["next", () => Player.next()]]
+                        Glyph {
+                            required property var modelData
+                            name: modelData[0]; color: w.fg; font.pixelSize: 24 * w.s
+                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: parent.modelData[1]() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // app shortcuts: icons that open the apps
+    Component {
+        id: appsV
+        Flow {
+            spacing: 12 * w.s
+            T { visible: !w.v.ids.length; text: "Add apps in this widget's settings"; color: Theme.dim; font.pixelSize: 13 * w.s }
+            Repeater {
+                model: w.v.ids.map(id => DesktopEntries.byId(id) || DesktopEntries.heuristicLookup(id)).filter(e => !!e).slice(0, 8)
+                Column {
+                    required property var modelData
+                    width: 56 * w.s; spacing: 4 * w.s
+                    IconImage { anchors.horizontalCenter: parent.horizontalCenter; implicitSize: 42 * w.s; asynchronous: true; source: Quickshell.iconPath(modelData.icon, "application-x-executable") }
+                    T { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData.name; font.pixelSize: 11 * w.s }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    TapHandler { enabled: !Widgets.editing; onTapped: modelData.execute() }
+                }
+            }
+        }
+    }
+    // a yellow sticky note
+    Component {
+        id: sticky
+        Item {
+            Rectangle { anchors.fill: parent; anchors.margins: -w.pad * w.s; radius: 6 * w.s; color: "#ffe36e"; rotation: -1.5; antialiasing: true }
+            Text { anchors.fill: parent; text: w.v.text || ""; color: "#3b3200"; font.family: w.ui; font.pixelSize: 16 * w.s; wrapMode: Text.Wrap; elide: Text.ElideRight; rotation: -1.5 }
+        }
+    }
+    // the macOS calendar: today on the left, the month on the right
+    Component {
+        id: mcal
+        RowLayout {
+            spacing: 14 * w.s
+            readonly property var d: AppKit.now
+            readonly property int first: (new Date(d.getFullYear(), d.getMonth(), 1).getDay() + 6) % 7
+            readonly property int count: new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
+            ColumnLayout {
+                Layout.preferredWidth: 90 * w.s; spacing: 0
+                T { text: Qt.formatDate(parent.parent.d, "dddd").toUpperCase(); color: "#ff453a"; font.pixelSize: 12 * w.s; font.weight: Font.Bold }
+                T { text: parent.parent.d.getDate(); font.pixelSize: 44 * w.s; font.weight: Font.Bold }
+                Item { Layout.fillHeight: true }
+                T { text: "No events today"; color: Theme.dim; font.pixelSize: 11 * w.s; Layout.fillWidth: true; wrapMode: Text.Wrap; maximumLineCount: 2 }
+            }
+            ColumnLayout {
+                id: mg
+                Layout.fillWidth: true; Layout.fillHeight: true; spacing: 2 * w.s
+                readonly property var d: parent.d
+                T { text: Qt.formatDate(mg.d, "MMMM").toUpperCase(); color: "#ff453a"; font.pixelSize: 11 * w.s; font.weight: Font.Bold }
+                Grid {
+                    Layout.fillWidth: true; columns: 7; rowSpacing: 0; columnSpacing: 0
+                    Repeater {
+                        model: 7 + mg.parent.first + mg.parent.count
+                        Item {
+                            required property int index
+                            readonly property int day: index - 7 - mg.parent.first + 1
+                            width: mg.width / 7; height: 15 * w.s
+                            Rectangle { anchors.centerIn: parent; visible: parent.day === mg.d.getDate(); width: 17 * w.s; height: width; radius: width / 2; color: "#ff453a" }
+                            T {
+                                anchors.centerIn: parent; font.pixelSize: 10 * w.s; font.weight: index < 7 ? Font.Bold : Font.Normal
+                                color: index < 7 ? Theme.dim : w.fg
+                                text: index < 7 ? Qt.formatDate(new Date(2024, 0, 1 + index), "ddd").charAt(0) : parent.day >= 1 ? parent.day : ""
+                            }
+                        }
+                    }
+                }
+                Item { Layout.fillHeight: true }
+            }
         }
     }
 }
