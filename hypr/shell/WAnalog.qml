@@ -9,7 +9,10 @@ Item {
     property var item: ({})
     readonly property string ui: Theme.fontOf(item ? item.font : "")
     implicitWidth: 200 * s; implicitHeight: 200 * s
-    SystemClock { id: clock; precision: SystemClock.Seconds }
+    // with software rendering (virtual machines) a ticking second hand redraws the desktop every second
+    // (the shell idled at 15-30% of a core in VMware): there it shows hours and minutes only
+    readonly property bool soft: Quickshell.env("LIBGL_ALWAYS_SOFTWARE") === "1"
+    SystemClock { id: clock; precision: w.soft ? SystemClock.Minutes : SystemClock.Seconds }
     readonly property real hh: clock.hours % 12 + clock.minutes / 60
     GlassPanel { anchors.fill: parent; source: w.glass; radius: width / 2; bezel: 34 * w.s; refraction: 30 * w.s; hue: Theme.styleHue(w.item, Theme.hue("clock", 0.38)) }
     Repeater {
@@ -31,6 +34,6 @@ Item {
     }
     Hand { width: 7 * w.s; len: 0.24; color: Theme.text; turn: w.hh * 30 }
     Hand { width: 5 * w.s; len: 0.34; color: Theme.text; turn: clock.minutes * 6 + clock.seconds * 0.1 }
-    Hand { width: 2 * w.s; len: 0.38; color: "#ff9f0a"; turn: clock.seconds * 6 }
+    Hand { visible: !w.soft; width: 2 * w.s; len: 0.38; color: "#ff9f0a"; turn: clock.seconds * 6 }
     Rectangle { anchors.centerIn: parent; width: 10 * w.s; height: width; radius: width / 2; color: "#ff9f0a" }
 }
