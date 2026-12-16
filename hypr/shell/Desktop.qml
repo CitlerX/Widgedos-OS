@@ -211,7 +211,7 @@ PanelWindow {
                 color: on ? Theme.accent : Qt.rgba(1, 1, 1, ph.hovered ? 0.22 : 0.12)
                 Text { id: pl; anchors.centerIn: parent; text: parent.label; color: "white"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.DemiBold }
                 HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: parent.hit() }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: parent.hit() }
             }
             Pill { visible: Widgets.picked.length < 2; label: "Snap"; on: Widgets.snap; onHit: Widgets.setSnap(!Widgets.snap) }
             Pill { visible: Widgets.picked.length < 2; label: "Tidy up"; onHit: win.tidy() }
@@ -225,11 +225,12 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 88 * win.s; height: 34 * win.s; radius: height / 2; color: Theme.accent
                 Text { anchors.centerIn: parent; text: "Done"; color: "white"; font.family: Theme.ui; font.pixelSize: 15 * win.s; font.weight: Font.DemiBold }
-                TapHandler { onTapped: Widgets.editing = false }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.editing = false }
             }
         }
     }
     WidgetInspector {
+        z: 1   // over the gallery on small screens
         visible: Widgets.editing && !!it
         // on the other side of the screen from the widget being styled
         x: it && it.x > 0.45 ? 30 * win.s : parent.width - width - 30 * win.s
@@ -268,7 +269,7 @@ PanelWindow {
                         Text { text: modelData[1]; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s }
                     }
                     HoverHandler { id: mh }
-                    TapHandler { onTapped: { menu.visible = false; modelData[2]() } }
+                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { menu.visible = false; modelData[2]() } }
                 }
             }
         }

@@ -24,7 +24,7 @@ Item {
                     implicitWidth: tl.implicitWidth + 28 * g.s; implicitHeight: 34 * g.s; radius: height / 2
                     color: g.tab === modelData ? Qt.rgba(1, 1, 1, 0.22) : "transparent"
                     Text { id: tl; anchors.centerIn: parent; text: modelData; color: Theme.text; font.family: Theme.ui; font.pixelSize: 17 * g.s; font.weight: Font.Bold }
-                    TapHandler { onTapped: g.tab = modelData }
+                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: g.tab = modelData }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                 }
             }
@@ -43,7 +43,7 @@ Item {
             Item { Layout.fillWidth: true }
             Text {
                 text: "Reset layout"; color: Theme.accent; font.family: Theme.ui; font.pixelSize: 14 * g.s
-                TapHandler { onTapped: Widgets.reset() }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.reset() }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
             }
         }
@@ -68,7 +68,7 @@ Item {
                     text: modelData.name; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * g.s
                 }
                 HoverHandler { id: h; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: { const p = g.place ? g.place(modelData.w * g.s * ((modelData.opts || {}).scale || 1), modelData.h * g.s) : [0.42, 0.30]; Widgets.add(modelData.type, p[0], p[1], modelData.opts) } }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { const p = g.place ? g.place(modelData.w * g.s * ((modelData.opts || {}).scale || 1), modelData.h * g.s) : [0.42, 0.30]; Widgets.selected = Widgets.add(modelData.type, p[0], p[1], modelData.opts) } }
             }
         }
             // presets: built-in ones, yours, and "save this desktop"
@@ -101,13 +101,13 @@ Item {
                     }
                     Rectangle { anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottomMargin: 4 * g.s; width: parent.width * 0.4; height: 7 * g.s; radius: 3 * g.s; color: Qt.rgba(1, 1, 1, 0.35) }
                     HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: Widgets.applyPreset(pc.modelData) }
+                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.applyPreset(pc.modelData) }
                 }
                 Rectangle {   // delete one of yours
                     visible: !!pc.modelData.file
                     x: map.width - 26 * g.s; y: 6 * g.s; width: 20 * g.s; height: width; radius: width / 2; color: Qt.rgba(0, 0, 0, 0.55)
                     Glyph { anchors.centerIn: parent; name: "close"; font.pixelSize: 13 * g.s }
-                    TapHandler { onTapped: Widgets.deletePreset(pc.modelData) }
+                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.deletePreset(pc.modelData) }
                 }
                 Text {
                     visible: !pc.modelData.save
@@ -168,7 +168,7 @@ Item {
                         }
                         Rectangle { anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 8 * g.s; width: 14 * g.s; height: width; radius: width / 2; color: tc.modelData.accent || Theme.accent; visible: !!tc.modelData.accent }
                         HoverHandler { id: th; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: Widgets.applyTheme(tc.modelData) }
+                        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.applyTheme(tc.modelData) }
                     }
                     Text { anchors.top: chip.bottom; anchors.topMargin: 8 * g.s; anchors.horizontalCenter: parent.horizontalCenter; text: tc.modelData.name; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * g.s }
                 }
