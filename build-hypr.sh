@@ -137,7 +137,9 @@ sed -i -e 's/^iso_name=.*/iso_name="widgdows-os"/' \
        -e 's/^iso_label=.*/iso_label="WIDGDOWS_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"/' \
        -e 's|^iso_publisher=.*|iso_publisher="Widgdows OS <https://github.com/CitlerX/Widgedos-OS>"|' \
        -e 's|^iso_application=.*|iso_application="Widgdows OS Live/Install"|' "$P/profiledef.sh"
-sed -i '/^file_permissions=(/a\  ["/etc/sudoers.d"]="0:0:750"\n  ["/etc/sudoers.d/liveuser"]="0:0:440"\n  ["/etc/gshadow"]="0:0:400"\n  ["/home/liveuser"]="1000:1000:750"\n  ["/usr/local/bin/widgdows-welcome"]="0:0:755"\n  ["/usr/local/bin/widgdows-install"]="0:0:755"\n  ["/usr/local/bin/widgdows-vm-log"]="0:0:755"' "$P/profiledef.sh"
+# (the live user's keyring is a plain, unencrypted file on purpose: no password exists to lock it with, and
+#  without it Spotify and Claude stop at "Choose password for new keyring". Live USB only, never installed.)
+sed -i '/^file_permissions=(/a\  ["/etc/sudoers.d"]="0:0:750"\n  ["/etc/sudoers.d/liveuser"]="0:0:440"\n  ["/etc/gshadow"]="0:0:400"\n  ["/home/liveuser"]="1000:1000:750"\n  ["/home/liveuser/.local/share/keyrings"]="1000:1000:700"\n  ["/home/liveuser/.local/share/keyrings/default"]="1000:1000:600"\n  ["/home/liveuser/.local/share/keyrings/Default.keyring"]="1000:1000:600"\n  ["/usr/local/bin/widgdows-welcome"]="0:0:755"\n  ["/usr/local/bin/widgdows-install"]="0:0:755"\n  ["/usr/local/bin/widgdows-vm-log"]="0:0:755"' "$P/profiledef.sh"
 # Boot menu
 grep -rl 'Arch Linux' "$P/efiboot" "$P/syslinux" "$P/grub" 2>/dev/null | xargs -r sed -i 's/Arch Linux/Widgdows OS/g'
 # the live system keeps changes in RAM; archiso's default of 256 MB fills up as soon as an app downloads anything
