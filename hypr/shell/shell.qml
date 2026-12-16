@@ -55,6 +55,7 @@ ShellRoot {
         target: "switcher"
         function next(): void { switcher.step(1) }
         function prev(): void { switcher.step(-1) }
+        function commit(): void { switcher.commit() }
     }
     IpcHandler {
         target: "store"

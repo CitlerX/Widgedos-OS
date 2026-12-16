@@ -207,7 +207,7 @@ PanelWindow {
                         const d = drag.overDesk;
                         drag.overDesk = -1;
                         if (d > 0 && d !== win.wsId)
-                            Hypr.run(`hl.dsp.window.move({ workspace = ${d}, window = ${Hypr.q(Hypr.sel(tile.modelData))}, follow = false })`);
+                        { Hypr.run(`hl.dsp.window.move({ workspace = ${d}, window = ${Hypr.q(Hypr.sel(tile.modelData))}, follow = false })`); Hyprland.refreshToplevels() }
                     }
                     onCentroidChanged: if (active) drag.find(centroid.scenePosition)
                 }

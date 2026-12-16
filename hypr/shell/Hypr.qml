@@ -9,8 +9,14 @@ Singleton {
     function q(s) { return JSON.stringify(s) }
     function run(lua) { Hyprland.dispatch(lua) }
     function focus(t) {
-        if (isMinimized(t)) restore(t);
-        else run(`hl.dsp.focus({ window = ${q(sel(t))} })`);
+        if (isMinimized(t)) { restore(t); return }
+        const o = t.lastIpcObject || {};
+        if (!o.floating && windows.some(w => w !== t && w.workspace === t.workspace && (w.lastIpcObject || {}).floating)) {
+            run(`hl.dsp.window.float({ action = "on", window = ${q(sel(t))} })`);
+            run(`hl.dsp.window.center({ window = ${q(sel(t))} })`);
+        }
+        run(`hl.dsp.focus({ window = ${q(sel(t))} })`);
+        run(`hl.dsp.window.bring_to_top()`);
     }
     // "minimize": the window flows into the PulseBar (MinimizeFx draws that) and waits in a hidden workspace,
     // where the PulseBar shows it as a thumbnail

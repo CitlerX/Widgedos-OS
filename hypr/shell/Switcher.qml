@@ -88,7 +88,7 @@ PanelWindow {
                     required property int index
                     readonly property bool cur: index === ShellState.switcherIdx
                     width: panel.cell; height: panel.cell
-                    Rectangle { anchors.fill: parent; anchors.margins: 4 * win.s; radius: 22 * win.s; color: Qt.rgba(1, 1, 1, cellItem.cur ? 0.18 : (h.hovered ? 0.08 : 0)) }
+                    Rectangle { anchors.fill: parent; anchors.margins: 4 * win.s; radius: 22 * win.s; color: Qt.rgba(1, 1, 1, cellItem.cur ? 0.18 : 0) }
                     IconImage {
                         anchors.centerIn: parent; width: 84 * win.s; height: width; asynchronous: true
                         source: Quickshell.iconPath(cellItem.modelData.entry ? cellItem.modelData.entry.icon : "", "application-x-executable")
@@ -99,7 +99,13 @@ PanelWindow {
                         spacing: 3 * win.s; visible: cellItem.modelData.wins.length > 1
                         Repeater { model: Math.min(4, cellItem.modelData.wins.length); Rectangle { width: 4 * win.s; height: width; radius: width / 2; color: Theme.dim } }
                     }
-                    HoverHandler { id: h; onHoveredChanged: if (hovered) ShellState.switcherIdx = cellItem.index }
+                    HoverHandler { id: h }
+                    MouseArea {
+                        anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton
+                        property point first: Qt.point(-1, -1)
+                        onEntered: first = Qt.point(mouseX, mouseY)
+                        onPositionChanged: if (Math.abs(mouseX - first.x) + Math.abs(mouseY - first.y) > 4) ShellState.switcherIdx = cellItem.index
+                    }
                     TapHandler { onTapped: { ShellState.switcherIdx = cellItem.index; win.commit() } }
                 }
             }

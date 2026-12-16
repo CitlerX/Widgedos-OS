@@ -164,6 +164,7 @@ end)
 
 -- keys
 local mod = "SUPER"
+hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call switcher commit"), { release = true, transparent = true })  -- letting go of Super picks in the app switcher
 hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call launcher superUp"), { release = true })  -- tap Super: apps
 hl.bind(mod .. " + SPACE",   hl.dsp.exec_cmd(qs .. " ipc call search toggle"))   -- search in the middle of the screen
 hl.bind(mod .. " + up",      hl.dsp.exec_cmd(qs .. " ipc call overview toggle")) -- every window side by side, desktops on top
