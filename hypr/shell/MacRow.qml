@@ -28,5 +28,5 @@ Item {
     }
     Rectangle { visible: r.divider; anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: r.icon ? 46 : 12; anchors.rightMargin: 12; height: 1; color: Qt.rgba(1, 1, 1, 0.07) }
     HoverHandler { id: h; enabled: r.clickable; cursorShape: Qt.PointingHandCursor }
-    TapHandler { enabled: r.clickable; onTapped: r.clicked() }
+    TapHandler { enabled: r.clickable; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: r.clicked() }
 }

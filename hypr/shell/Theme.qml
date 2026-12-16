@@ -53,6 +53,8 @@ Singleton {
         if (st >= 0) { const d = Qt.color(def); return Qt.rgba(d.r, d.g, d.b, d.a > 0 ? st : 0) }
         return def;
     }
+    // text colour on a widget: its own ink, else what a finish needs (dark on metal, green on CRT), else `def`
+    function inkOf(item, def) { return item && item.ink ? item.ink : ({ metal: "#1c1f24", crt: "#7dff9a", grid: "#d6e8ff" })[item && item.fin] || def }
     function hue(name, strength) { const c = Qt.color(hues[name] || "#8e8e93"); return Qt.rgba(c.r, c.g, c.b, strength === undefined ? 0.42 : strength) }
     function icon(name) { return String.fromCodePoint(ic[name]) }
 }

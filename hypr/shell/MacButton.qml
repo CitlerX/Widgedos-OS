@@ -11,5 +11,5 @@ Rectangle {
     opacity: tap.pressed ? 0.7 : 1
     Text { id: label; anchors.centerIn: parent; text: b.text; color: "white"; font.family: Theme.ui; font.pixelSize: 13; font.weight: Font.Medium }
     HoverHandler { id: h; cursorShape: Qt.PointingHandCursor }
-    TapHandler { id: tap; onTapped: b.clicked() }
+    TapHandler { id: tap; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: b.clicked() }
 }
