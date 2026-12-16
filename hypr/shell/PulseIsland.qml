@@ -48,13 +48,13 @@ PanelWindow {
     Connections {
         target: Notifs
         function onArrived(n) {
-            if (Prefs.dnd && n.urgency !== 2) return;
+            if (Prefs.mac || (Prefs.dnd && n.urgency !== 2)) return;   // the macOS layout shows banners (Banners.qml)
             win.show({ kind: "note", app: n.appName, title: n.summary, body: n.body, icon: n.appIcon, image: n.image, n: n }, 6000);
         }
     }
     Connections {
         target: Timers
-        function onFinished(t) { win.show({ kind: "note", app: "Timer", title: t.label + " is done", body: "", icon: "", image: "" }, 8000) }
+        function onFinished(t) { if (!Prefs.mac) win.show({ kind: "note", app: "Timer", title: t.label + " is done", body: "", icon: "", image: "" }, 8000) }
     }
     Instantiator {   // headphones connecting
         model: Bluetooth.devices

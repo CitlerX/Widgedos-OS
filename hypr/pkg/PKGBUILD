@@ -13,7 +13,7 @@ depends=(hyprland quickshell qt6-svg qt6-imageformats qt6-wayland hyprlock hyprp
          noto-fonts noto-fonts-emoji brightnessctl playerctl networkmanager network-manager-applet bluez bluez-utils
          blueman pipewire pipewire-pulse wireplumber pavucontrol nwg-look nwg-displays grim slurp wl-clipboard hyprsunset power-profiles-daemon pacman-contrib pciutils
          libnotify flatpak adwaita-icon-theme adwaita-icon-theme-legacy gsettings-desktop-schemas fakeroot gnome-keyring zram-generator hypridle gnome-themes-extra sound-theme-freedesktop glib2 qt6-declarative curl git make gcc pkgconf nodejs wl-clipboard zenity
-         greetd cage greetd-tuigreet)
+         greetd cage greetd-tuigreet widgdows-themes)
 
 optdepends=('widgdows-hyprbars: title bars with traffic lights on every window'
             'linux-wallpaperengine: Wallpaper Engine wallpapers from Steam' 'steam: games, and Wallpaper Engine wallpapers')

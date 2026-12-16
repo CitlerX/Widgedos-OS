@@ -14,9 +14,10 @@ if virt then virt:close() end
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vm and 1 or "auto" })
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "WhiteSur-cursors")   -- macOS-style pointer (widgdows-themes)
 hl.env("QT_QPA_PLATFORM", "wayland")
 -- the shell's icon theme: without one, system icons (the installer, network settings) showed as pink/black squares
-hl.env("QS_ICON_THEME", "Adwaita")
+hl.env("QS_ICON_THEME", "WhiteSur-dark")   -- macOS-style icons (widgdows-themes); Adwaita fills the gaps
 if vm then
     hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
     -- X11 apps (Spotify, Steam) crashed Xwayland's 3D path in VMware and could freeze the desktop
@@ -40,6 +41,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("hypridle -c " .. W .. "/hypridle.conf")   -- locks before sleep
     -- the shell shows notifications itself (Pulse Island + Controls), so no separate notification daemon
+    -- apps started through D-Bus (Quick Look in Files: sushi) need the VM's software rendering too; tested in VMware
+    if vm then hl.exec_cmd("dbus-update-activation-environment --systemd LIBGL_ALWAYS_SOFTWARE=1 XWAYLAND_NO_GLAMOR=1") end
     -- in a VM the graphics library logs an error every frame (~1 MB a minute, kept in RAM): keep the log under 20 MB
     if vm then hl.exec_cmd([[while sleep 300; do for f in "$XDG_RUNTIME_DIR"/hypr/*/hyprland.log; do [ "$(stat -c %s "$f")" -gt 20000000 ] && : > "$f"; done; done]]) end
 end)
@@ -107,9 +110,9 @@ end
 -- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls (only where they draw something:
 -- their full-screen click-catchers are fully transparent, so the rest of the screen stays sharp)
 -- (desktop widgets bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
-hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|board|desktop|overview|search|switcher|launchpad)$" }, blur = true, ignore_alpha = 0.01 })
+hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|board|desktop|overview|search|switcher|launchpad|banners)$" }, blur = true, ignore_alpha = 0.01 })
 -- these animate themselves; the island, the minimize effect and the desktop should not slide around
-hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|board|appmenu|island|fx|desktop|overview|search|switcher|launchpad|hotcorner)$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|board|appmenu|island|fx|desktop|overview|search|switcher|launchpad|hotcorner|banners)$" }, no_anim = true })
 
 -- apps don't maximize themselves: kitty remembered the "maximized" state Hyprland reports for tiled windows and
 -- opened maximized over everything from its second start (the green button uses a dispatcher and still works)
@@ -164,6 +167,7 @@ end)
 
 -- keys
 local mod = "SUPER"
+hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call switcher commit"), { release = true, transparent = true })  -- letting go of Super picks in the app switcher
 hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call launcher superUp"), { release = true })  -- tap Super: apps
 hl.bind(mod .. " + SPACE",   hl.dsp.exec_cmd(qs .. " ipc call search toggle"))   -- search in the middle of the screen
 hl.bind(mod .. " + up",      hl.dsp.exec_cmd(qs .. " ipc call overview toggle")) -- every window side by side, desktops on top

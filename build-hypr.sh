@@ -14,6 +14,8 @@ sudo rm -rf "$W"; mkdir -p "$W/repo" "$OUT"
 say "1/4 The Widgdows Shell package"
 # (Orchard's photo wallpapers are in hypr/wallpapers/photos: CC0 photos from budgie-backgrounds)
 ( cd "$H/pkg" && PKGDEST="$W/repo" makepkg -f -d --noconfirm )
+# the macOS-style icons and cursors (widgdows-shell depends on them, so this one must build)
+( cd "$H/themes" && PKGDEST="$W/repo" makepkg -s -f --noconfirm )
 # Quickshell, rebuilt against the Qt that goes on the ISO: Quickshell uses Qt's private parts, so a Quickshell
 # built for another Qt (even 6.12.0 vs 6.12.1) can crash and leave the screen empty. Our build gets a higher
 # pkgrel (x.1) so pacman takes it over Arch's. Optional: Arch's own Quickshell is used if this fails.
