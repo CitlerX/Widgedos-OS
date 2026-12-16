@@ -18,9 +18,16 @@ PanelWindow {
     implicitHeight: h + 300 * s        // room for the open menus
     exclusiveZone: Math.round(48 * s)   // the bar plus the island that floats over it, so apps start below both
     color: "transparent"
-    WlrLayershell.layer: WlrLayer.Top
+    // Overlay, so it can come down over a full-screen window like on macOS
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "widgdows-menubar"
-    mask: Region { item: strip; Region { item: menu.visible ? menu : null } }
+    mask: Region { item: strip; Region { item: menu.visible ? menu : null } Region { item: bar.fs ? hotArea : null } }
+
+    // a full-screen window on this screen: the bar hides and comes down when the pointer reaches the top
+    readonly property var ws: { const m = Hyprland.monitorFor(modelData); return m ? m.activeWorkspace : null }
+    readonly property bool fs: !!ws && ws.hasFullscreen && ws.toplevels.values.some(t => ((t.lastIpcObject || {}).fullscreen | 0) & 2)
+    readonly property bool shown: !fs || hot.hovered || stripHover.hovered || open !== ""
+    Item { id: hotArea; anchors { top: parent.top; left: parent.left; right: parent.right } height: 2; HoverHandler { id: hot } }
     // an open menu closes on Esc or a click anywhere else, like every other menu
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     HyprlandFocusGrab { windows: [bar]; active: bar.open !== ""; onCleared: bar.open = "" }
@@ -57,8 +64,10 @@ PanelWindow {
     // the bar itself
     Rectangle {
         id: strip
-        anchors { top: parent.top; left: parent.left; right: parent.right }
+        anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: bar.shown ? 0 : -bar.h }
+        Behavior on anchors.topMargin { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         height: bar.h
+        HoverHandler { id: stripHover }
         color: Prefs.reduceTransparency ? "#1c1c1e" : Qt.rgba(0.08, 0.08, 0.10, 0.32)
         MouseArea { anchors.fill: parent; onClicked: bar.open = "" }
 
@@ -103,11 +112,12 @@ PanelWindow {
                 BarText { text: Math.round(Sys.battery * 100) + "%" }
                 Glyph { name: Sys.charging ? "charging" : "battery"; font.pixelSize: 17 * bar.s }
             }
-            Hit { onClicked: ShellState.toggleControls(); Glyph { name: Net.barIcon; font.pixelSize: 16 * bar.s } }
-            Hit { onClicked: ShellState.toggleControls(); Glyph { name: "controls"; font.pixelSize: 16 * bar.s } }
-            Hit {
+            Hit {   // one button for Controls: network, controls, notifications and the clock
                 onClicked: { Notifs.unread = 0; ShellState.toggleControls() }
                 SystemClock { id: clk; precision: SystemClock.Minutes }
+                Glyph { name: Net.barIcon; font.pixelSize: 16 * bar.s }
+                Glyph { name: "controls"; font.pixelSize: 16 * bar.s }
+                Rectangle { visible: Notifs.unread > 0; anchors.verticalCenter: parent.verticalCenter; width: 7 * bar.s; height: width; radius: width / 2; color: "#ff453a" }
                 BarText { text: Qt.formatDateTime(clk.date, Prefs.clock24 ? "ddd d MMM   HH:mm" : "ddd d MMM   h:mm AP") }
             }
         }

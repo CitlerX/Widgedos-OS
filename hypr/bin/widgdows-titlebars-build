@@ -13,6 +13,7 @@ git clone -q --filter=blob:none https://github.com/hyprwm/hyprland-plugins "$T/h
 cd "$T/hp"
 PIN=$(grep "# $HV\$" hyprpm.toml | sed -n 's/.*", "\([0-9a-f]\{40\}\)".*/\1/p' | head -n1)
 [ -n "$PIN" ] && git checkout -q "$PIN"
+git apply /usr/share/widgdows/hyprbars-snap.patch 2>/dev/null || true   # edge tiling (optional)
 make -C hyprbars all >/dev/null
 mkdir -p "$OUT" && cp hyprbars/hyprbars.so "$OUT/"
 hyprctl reload >/dev/null

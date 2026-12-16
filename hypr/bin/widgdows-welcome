@@ -3,6 +3,7 @@
 clear
 printf '\n\n   \033[1mWidgdows OS\033[0m\n\n'
 printf '   You are trying Widgdows OS from the USB stick. Nothing is changed on this computer.\n\n'
+printf '   Changes live in memory and have little room: Steam alone needs about 4 GB.\n\n'
 printf '   Super key        apps          Super + Enter   terminal\n'
 printf '   Super + I        settings      Super + Q       close a window\n\n'
 printf '   Press \033[1mI\033[0m to install Widgdows OS on this computer,\n'

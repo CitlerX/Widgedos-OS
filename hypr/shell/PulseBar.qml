@@ -155,7 +155,8 @@ PanelWindow {
                     onMiddleClicked: Hypr.close(modelData)
                 }
             }
-            Rectangle { id: sep2; width: 1; height: bar.u * 0.8; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(1, 1, 1, 0.2) }
+            // kept in place (only hidden): minimized windows land by it
+            Rectangle { id: sep2; opacity: Prefs.mac || !Prefs.showMenuBar || !!Player.active ? 1 : 0; width: 1; height: bar.u * 0.8; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(1, 1, 1, 0.2) }
 
             // live widgets
             BarItem {   // what's playing
@@ -175,7 +176,7 @@ PanelWindow {
                 onRightClicked: Player.next()
             }
             BarItem {   // keyboard layout: EN English (click to switch)
-                visible: !Prefs.mac
+                visible: !Prefs.showMenuBar
                 u: bar.u; mouseX: row.mx; magnify: false; tip: "Switch keyboard (Alt+Shift)"
                 baseW: kbCol.implicitWidth + 16 * bar.s
                 Column {
@@ -186,14 +187,14 @@ PanelWindow {
                 onClicked: Sys.nextLayout()
             }
             BarItem {   // battery
-                visible: Sys.hasBattery && !Prefs.mac
+                visible: Sys.hasBattery && !Prefs.showMenuBar
                 u: bar.u; mouseX: row.mx; magnify: false; tip: Math.round(Sys.battery * 100) + "%" + (Sys.charging ? ", charging" : "")
                 baseW: bar.u * 0.8
                 Ring { anchors.centerIn: parent; width: bar.u * 0.66; height: width; thickness: 4 * bar.s; value: Sys.battery; icon: Sys.charging ? "charging" : ""; label: Math.round(Sys.battery * 100); color: Sys.battery < 0.2 ? "#ff453a" : "#30d158" }
                 onClicked: ShellState.openSettings("battery")
             }
             BarItem {   // clock
-                visible: !Prefs.mac
+                visible: !Prefs.showMenuBar   // the menu bar has them in one button
                 u: bar.u; mouseX: row.mx; magnify: false
                 baseW: clockCol.implicitWidth + 16 * bar.s
                 SystemClock { id: clk; precision: SystemClock.Minutes }
@@ -205,7 +206,7 @@ PanelWindow {
                 onClicked: ShellState.toggleControls()
             }
             BarItem {   // notifications
-                visible: !Prefs.mac
+                visible: !Prefs.showMenuBar   // the menu bar has them in one button
                 u: bar.u; mouseX: row.mx; magnify: false; tip: Prefs.dnd ? "Do not disturb" : (Notifs.list.length + " notifications")
                 baseW: bar.u * 0.75
                 Glyph { anchors.centerIn: parent; name: Prefs.dnd ? "bellOff" : "bell"; font.pixelSize: bar.u * 0.46 }
@@ -218,7 +219,7 @@ PanelWindow {
                 onClicked: { Notifs.unread = 0; ShellState.toggleControls() }
             }
             BarItem {   // Controls
-                visible: !Prefs.mac
+                visible: !Prefs.showMenuBar   // the menu bar has them in one button
                 u: bar.u; mouseX: row.mx; magnify: false; tip: "Controls"
                 baseW: bar.u * 0.75
                 Glyph { anchors.centerIn: parent; name: "controls"; font.pixelSize: bar.u * 0.46 }

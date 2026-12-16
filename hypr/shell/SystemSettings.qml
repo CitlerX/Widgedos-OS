@@ -134,7 +134,7 @@ FloatingWindow {
                             Glyph { anchors.centerIn: parent; visible: lights.hovered; name: modelData[1]; font.pixelSize: 9; color: Qt.rgba(0, 0, 0, 0.6) }
                             TapHandler {
                                 onTapped: {
-                                    if (index === 2) Hypr.run("hl.dsp.window.fullscreen({ mode = 1 })");   // green: fill the screen
+                                    if (index === 2) Hypr.run("hl.dsp.window.fullscreen()");   // green: full screen, like macOS
                                     else ShellState.settingsOpen = false;
                                 }
                             }
@@ -627,7 +627,10 @@ FloatingWindow {
                     model: [["Super", "Open Grove"], ["Super + Space", "Open Grove"], ["Super + I", "System Settings"], ["Super + A", "Controls"],
                             ["Super + W", "Widgets panel"], ["Super + Shift + W", "Edit desktop widgets"], ["Super + Return", "Terminal"], ["Super + E", "Files"], ["Super + B", "Browser"],
                             ["Super + Q", "Close window"], ["Super + M", "Minimize to the PulseBar"], ["F11 or Super + F", "Full screen"], ["Super + V", "Float window"],
-                            ["Super + L", "Lock"], ["Super + 1…9", "Workspaces"], ["Print", "Screenshot an area"], ["Alt + Shift", "Switch keyboard layout"]]
+                            ["Super + L", "Lock"], ["Super + Tab", "Next window"], ["Super + Ctrl + ← / →", "Window to the left / right half"],
+                            ["Super + Ctrl + ↑ / ↓", "Fill the screen / old size"], ["Drag a window to an edge", "Tile it (top: fill, corners: quarters)"],
+                            ["Super + 1…9", "Workspaces"], ["Super + Ctrl + 1…9", "Move window to a workspace"],
+                            ["Super + Shift + 3", "Screenshot (saved in Pictures)"], ["Super + Shift + 4", "Screenshot an area"], ["Print", "Copy an area"], ["Alt + Shift", "Switch keyboard layout"]]
                     MacRow {
                         required property var modelData
                         title: modelData[1]

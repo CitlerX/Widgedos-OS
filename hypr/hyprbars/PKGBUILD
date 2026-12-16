@@ -18,6 +18,8 @@ build() {
   PIN=$(grep "# $HV\$" hyprpm.toml | sed -n 's/.*", "\([0-9a-f]\{40\}\)".*/\1/p' | head -n1)
   [ -n "$PIN" ] && git checkout -q "$PIN"
   echo "Hyprland $HV, hyprland-plugins ${PIN:-main}"
+  # Widgdows: drop a window on a screen edge to tile it, like macOS (calls widgdows_snap in hyprland.lua)
+  git apply "$startdir/snap.patch" || echo "WARNING: snap.patch did not apply; title bars work, edge tiling won't"
   make -C hyprbars all
 }
 package() {

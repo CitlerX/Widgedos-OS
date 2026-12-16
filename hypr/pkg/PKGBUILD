@@ -34,6 +34,7 @@ package() {
   install -Dm644 "$h/fonts/Doto.ttf" "$pkgdir/usr/share/fonts/widgdows/Doto.ttf"
   install -Dm644 "$h/fonts/Doto-OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/Doto-OFL.txt"
   install -Dm755 "$h"/bin/widgdows-session "$h"/bin/widgdows-apply "$h"/bin/widgdows-titlebars-build "$h"/bin/widgdows-shell-start "$h"/bin/widgdows-lock "$h"/bin/widgdows-glass -t "$pkgdir/usr/bin/"
+  install -Dm644 "$h/hyprbars/snap.patch" "$pkgdir/usr/share/widgdows/hyprbars-snap.patch"   # edge tiling, for widgdows-titlebars-build
   install -Dm644 "$h/skel/.config/hypr/hyprland.lua" "$pkgdir/etc/skel/.config/hypr/hyprland.lua"
   # apps draw no minimize/maximize/close buttons of their own: the traffic lights on every window do that
   # (GTK 3 and 4 read this key on Wayland)
