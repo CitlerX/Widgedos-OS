@@ -13,7 +13,7 @@ ShaderEffect {
     property real dark: 0.22
     property real fill: 0.18
     property real pressed: 0
-    property color hue: "transparent"            // coloured glass (Orchard widgets)
+    property color hue: Theme.glassHue            // coloured glass (Orchard widgets); else the colour theme's
     property real reduce: Prefs.reduceTransparency ? 1 : 0
 
     // values the shader reads

@@ -68,7 +68,8 @@ PanelWindow {
         Behavior on anchors.topMargin { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         height: bar.h
         HoverHandler { id: stripHover }
-        color: Prefs.reduceTransparency ? "#1c1c1e" : Qt.rgba(0.08, 0.08, 0.10, 0.32)
+        color: Prefs.reduceTransparency ? "#1c1c1e" : Prefs.theme === "burgundy" ? Qt.rgba(0.24, 0.03, 0.08, 0.5)
+            : Prefs.theme === "black" ? Qt.rgba(0, 0, 0, 0.7) : Qt.rgba(0.08, 0.08, 0.10, 0.32)
         MouseArea { anchors.fill: parent; onClicked: bar.open = "" }
 
         component BarText: Text { color: Theme.text; font.family: Theme.ui; font.pixelSize: 13.5 * bar.s; verticalAlignment: Text.AlignVCenter }

@@ -9,6 +9,7 @@ Singleton {
     property alias weFps: data.weFps
     property alias weMuted: data.weMuted
     property alias accent: data.accent
+    property alias theme: data.theme                  // "grey", "burgundy" or "black" (Theme.themes)
     property alias dockScale: data.dockScale
     property alias dockMagnify: data.dockMagnify
     property alias showWidgets: data.showWidgets
@@ -48,6 +49,7 @@ Singleton {
             property int weFps: 30
             property bool weMuted: true
             property string accent: "#0a84ff"
+            property string theme: "grey"
             property real dockScale: 1.0
             property bool dockMagnify: true
             property bool showWidgets: true
