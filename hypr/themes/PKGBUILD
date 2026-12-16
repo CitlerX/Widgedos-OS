@@ -8,7 +8,7 @@ pkgdesc="macOS-style icons and cursors for Widgdows OS (WhiteSur icon theme and 
 arch=(any)
 url="https://github.com/vinceliuice/WhiteSur-icon-theme"
 license=(GPL-3.0-or-later)
-makedepends=(curl)
+makedepends=(curl gtk-update-icon-cache)   # install.sh builds the icon caches
 
 build() {
   cd "$srcdir"
@@ -27,5 +27,7 @@ package() {
   find "$pkgdir/usr/share/icons" \( -iname '*apple*' -o -iname 'start-here*' -o -iname 'distributor-logo*' \) -exec rm -f {} + 2>/dev/null || true
   # links that pointed at removed files would break the icon cache
   find "$pkgdir/usr/share/icons" -xtype l -delete
+  # caches made before the removal are stale: pacman's icon-cache hook makes new ones on install
+  find "$pkgdir/usr/share/icons" -name icon-theme.cache -delete
   ls "$pkgdir/usr/share/icons"
 }
