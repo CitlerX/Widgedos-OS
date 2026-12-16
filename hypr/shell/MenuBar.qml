@@ -18,7 +18,7 @@ PanelWindow {
     implicitHeight: h + 300 * s        // room for the open menus
     exclusiveZone: Math.round(48 * s)   // the bar plus the island that floats over it, so apps start below both
     color: "transparent"
-    // Overlay, so it can come down over a full-screen window like on macOS
+    // Overlay, so it can come down over a full-screen window like on macOS (the island, made after it, stays above it)
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "widgdows-menubar"
     mask: Region { item: strip; Region { item: menu.visible ? menu : null } Region { item: bar.fs ? hotArea : null } }
