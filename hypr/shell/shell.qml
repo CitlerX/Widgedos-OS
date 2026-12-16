@@ -6,6 +6,9 @@ import Quickshell.Io
 import Quickshell.Hyprland
 
 ShellRoot {
+    // no live reload: an update replacing these files mid-way reloaded the shell half-updated and killed
+    // the Software Update window; Software Update restarts the shell itself when it is done
+    settings.watchFiles: false
     Variants { model: Quickshell.screens; delegate: Component { Desktop {} } }
     Variants { model: Quickshell.screens; delegate: Component { PulseBar {} } }
     Variants { model: Quickshell.screens; delegate: Component { MenuBar {} } }

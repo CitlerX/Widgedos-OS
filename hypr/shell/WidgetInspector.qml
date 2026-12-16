@@ -119,7 +119,9 @@ Item {
                         anchors.fill: parent; anchors.margins: 6; clip: true; contentHeight: area.implicitHeight; boundsBehavior: Flickable.StopAtBounds
                         TextEdit {
                             id: area
-                            width: af.width; height: Math.max(implicitHeight, af.height); wrapMode: TextEdit.Wrap;   // the whole box takes the click color: Theme.text; selectByMouse: true; selectionColor: Theme.accent
+                            // the whole box takes the click
+                            width: af.width; height: Math.max(implicitHeight, af.height); wrapMode: TextEdit.Wrap
+                            color: Theme.text; selectByMouse: true; selectionColor: Theme.accent
                             font.family: modelData[0] === "html" ? "monospace" : Theme.ui; font.pixelSize: 12
                             text: ins.it && ins.it[modelData[0]] !== undefined ? String(ins.it[modelData[0]]) : ""
                             // saved shortly after typing stops, so nothing is lost when the editor closes
