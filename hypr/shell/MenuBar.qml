@@ -58,7 +58,7 @@ PanelWindow {
               ["close", "Quit " + bar.frontName, () => { if (bar.front) Hypr.close(bar.front) }]],
         window: [["minimize", "Minimize", () => Hypr.minimize(bar.front)], ["fullscreen", "Full Screen", () => Hypr.run("hl.dsp.window.fullscreen()")],
                  ["dock", "Float or Tile", () => Hypr.run("hl.dsp.window.float({ action = \"toggle\" })")], ["-"],
-                 ["grid", "Show All Apps", () => ShellState.toggleGrove()], ["widgets", "Edit Widgets", () => Widgets.editing = true]]
+                 ["grid", "Overview", () => ShellState.toggleOverview()], ["apps", "Show All Apps", () => ShellState.toggleGrove()], ["widgets", "Edit Widgets", () => Widgets.editing = true]]
     })
 
     // the bar itself

@@ -107,9 +107,9 @@ end
 -- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls (only where they draw something:
 -- their full-screen click-catchers are fully transparent, so the rest of the screen stays sharp)
 -- (desktop widgets bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
-hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|board|desktop)$" }, blur = true, ignore_alpha = 0.01 })
+hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|board|desktop|overview|search|switcher)$" }, blur = true, ignore_alpha = 0.01 })
 -- these animate themselves; the island, the minimize effect and the desktop should not slide around
-hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|board|appmenu|island|fx|desktop)$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|board|appmenu|island|fx|desktop|overview|search|switcher)$" }, no_anim = true })
 
 -- apps don't maximize themselves: kitty remembered the "maximized" state Hyprland reports for tiled windows and
 -- opened maximized over everything from its second start (the green button uses a dispatcher and still works)
@@ -164,8 +164,10 @@ end)
 
 -- keys
 local mod = "SUPER"
-hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call launcher toggle"), { release = true })  -- tap Super: apps
-hl.bind(mod .. " + SPACE",   hl.dsp.exec_cmd(qs .. " ipc call launcher toggle"))
+hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call launcher superUp"), { release = true })  -- tap Super: apps
+hl.bind(mod .. " + SPACE",   hl.dsp.exec_cmd(qs .. " ipc call search toggle"))   -- search in the middle of the screen
+hl.bind(mod .. " + up",      hl.dsp.exec_cmd(qs .. " ipc call overview toggle")) -- every window side by side, desktops on top
+hl.bind("F3",                hl.dsp.exec_cmd(qs .. " ipc call overview toggle"))
 hl.bind(mod .. " + I",       hl.dsp.exec_cmd(qs .. " ipc call settings toggle"))
 hl.bind(mod .. " + A",       hl.dsp.exec_cmd(qs .. " ipc call controls toggle"))
 hl.bind(mod .. " + W",       hl.dsp.exec_cmd(qs .. " ipc call widgets board"))   -- the Widgets panel, like Windows
@@ -187,14 +189,11 @@ hl.bind("Print",             hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy")
 local shot = [[d="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"; mkdir -p "$d"; f="$d/Screenshot $(date '+%Y-%m-%d at %H.%M.%S').png"; ]]
 hl.bind(mod .. " + SHIFT + 3", hl.dsp.exec_cmd(shot .. [[grim "$f" && wl-copy < "$f" && notify-send -a Screenshot -i "$f" "Screenshot saved" "${f##*/}"]]))
 hl.bind(mod .. " + SHIFT + 4", hl.dsp.exec_cmd(shot .. [[g="$(slurp)" && grim -g "$g" "$f" && wl-copy < "$f" && notify-send -a Screenshot -i "$f" "Screenshot saved" "${f##*/}"]]))
--- Super+Tab: the next window, brought to the front (like Cmd+Tab)
-hl.bind(mod .. " + TAB", function()
-    hl.dispatch(hl.dsp.window.cycle_next())
-    hl.dispatch(hl.dsp.window.bring_to_top())
-end)
+-- Super+Tab: the app switcher (hold Super, Tab moves on, letting go picks; Shift goes back)
+hl.bind(mod .. " + TAB",         hl.dsp.exec_cmd(qs .. " ipc call switcher next"))
+hl.bind(mod .. " + SHIFT + TAB", hl.dsp.exec_cmd(qs .. " ipc call switcher prev"))
 hl.bind(mod .. " + left",  hl.dsp.focus({ direction = "left" }))
 hl.bind(mod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mod .. " + down",  hl.dsp.focus({ direction = "down" }))
 for i = 1, 9 do
     hl.bind(mod .. " + " .. i,             hl.dsp.focus({ workspace = i }))

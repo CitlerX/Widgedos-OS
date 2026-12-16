@@ -629,10 +629,10 @@ FloatingWindow {
             MacGroup {
                 title: "Keyboard shortcuts"
                 Repeater {
-                    model: [["Super", "Open Grove"], ["Super + Space", "Open Grove"], ["Super + I", "System Settings"], ["Super + A", "Controls"],
+                    model: [["Super", "Open Grove"], ["Super + Space", "Search apps, files and the web"], ["Super + ↑ or F3", "Overview: all windows and desktops"], ["Super + I", "System Settings"], ["Super + A", "Controls"],
                             ["Super + W", "Widgets panel"], ["Super + Shift + W", "Edit desktop widgets"], ["Super + Return", "Terminal"], ["Super + E", "Files"], ["Super + B", "Browser"],
                             ["Super + Q", "Close window"], ["Super + M", "Minimize to the PulseBar"], ["F11 or Super + F", "Full screen"], ["Super + V", "Float window"],
-                            ["Super + L", "Lock"], ["Super + Tab", "Next window"], ["Super + Ctrl + ← / →", "Window to the left / right half"],
+                            ["Super + L", "Lock"], ["Super + Tab (hold Super)", "Switch apps"], ["Super + Ctrl + ← / →", "Window to the left / right half"],
                             ["Super + Ctrl + ↑ / ↓", "Fill the screen / old size"], ["Drag a window to an edge", "Tile it (top: fill, corners: quarters)"],
                             ["Super + 1…9", "Workspaces"], ["Super + Ctrl + 1…9", "Move window to a workspace"],
                             ["Super + Shift + 3", "Screenshot (saved in Pictures)"], ["Super + Shift + 4", "Screenshot an area"], ["Print", "Copy an area"], ["Alt + Shift", "Switch keyboard layout"]]
