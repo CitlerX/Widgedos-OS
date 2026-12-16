@@ -14,9 +14,10 @@ if virt then virt:close() end
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = vm and 1 or "auto" })
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "WhiteSur-cursors")   -- macOS-style pointer (widgdows-themes)
 hl.env("QT_QPA_PLATFORM", "wayland")
 -- the shell's icon theme: without one, system icons (the installer, network settings) showed as pink/black squares
-hl.env("QS_ICON_THEME", "Adwaita")
+hl.env("QS_ICON_THEME", "WhiteSur-dark")   -- macOS-style icons (widgdows-themes); Adwaita fills the gaps
 if vm then
     hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
     -- X11 apps (Spotify, Steam) crashed Xwayland's 3D path in VMware and could freeze the desktop

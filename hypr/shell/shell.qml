@@ -33,6 +33,10 @@ ShellRoot {
         onTriggered: {
             if (Prefs.nightShift) Quickshell.execDetached(["sh", "-c", "pkill hyprsunset; hyprsunset -t 4200 >/dev/null 2>&1 &"]);
             Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", Prefs.darkMode ? "prefer-dark" : "default"]);
+            // the macOS-style icons and pointer for apps, unless you picked others yourself (nwg-look)
+            Quickshell.execDetached(["sh", "-c", "k=org.gnome.desktop.interface; [ -d /usr/share/icons/WhiteSur-dark ] || exit 0; " +
+                "case \"$(gsettings get $k icon-theme)\" in \"'Adwaita'\"|\"'WhiteSur'\"|\"'WhiteSur-dark'\") gsettings set $k icon-theme " + (Prefs.darkMode ? "WhiteSur-dark" : "WhiteSur") + ";; esac; " +
+                "[ \"$(gsettings get $k cursor-theme)\" = \"'Adwaita'\" ] && gsettings set $k cursor-theme WhiteSur-cursors; exit 0"]);
         }
     }
 

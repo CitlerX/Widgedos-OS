@@ -1,0 +1,31 @@
+# The macOS-style look for apps: the WhiteSur icon theme and WhiteSur cursors by Vince Liuice
+# (https://github.com/vinceliuice, GPL-3.0; community artwork in the macOS style, no Apple files).
+# Built by build-hypr.sh; widgdows-shell depends on it, so Software Update brings it to installed systems.
+pkgname=widgdows-themes
+pkgver=1.${WIDGDOWS_BUILD:-0}
+pkgrel=1
+pkgdesc="macOS-style icons and cursors for Widgdows OS (WhiteSur icon theme and cursors)"
+arch=(any)
+url="https://github.com/vinceliuice/WhiteSur-icon-theme"
+license=(GPL-3.0-or-later)
+makedepends=(curl)
+
+build() {
+  cd "$srcdir"
+  for r in WhiteSur-icon-theme WhiteSur-cursors; do
+    rm -rf "$r"; mkdir "$r"
+    curl -fsSL "https://github.com/vinceliuice/$r/archive/refs/heads/master.tar.gz" | tar -xz -C "$r" --strip-components=1
+  done
+}
+
+package() {
+  install -d "$pkgdir/usr/share/icons"
+  cd "$srcdir/WhiteSur-icon-theme"
+  ./install.sh -d "$pkgdir/usr/share/icons" -n WhiteSur
+  cp -r "$srcdir/WhiteSur-cursors/dist" "$pkgdir/usr/share/icons/WhiteSur-cursors"
+  # no Apple logos (start-here and distributor logos): the menu bar draws the Widgdows mark instead
+  find "$pkgdir/usr/share/icons" \( -iname '*apple*' -o -iname 'start-here*' -o -iname 'distributor-logo*' \) -exec rm -f {} + 2>/dev/null || true
+  # links that pointed at removed files would break the icon cache
+  find "$pkgdir/usr/share/icons" -xtype l -delete
+  ls "$pkgdir/usr/share/icons"
+}
