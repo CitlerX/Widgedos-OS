@@ -329,6 +329,7 @@ FloatingWindow {
             }
             MacGroup {
                 title: "Pulse Island"
+                MacRow { title: "Hot corner"; subtitle: "Push the pointer into the top-left corner to open Overview"; MacSwitch { checked: Prefs.hotCorner; onToggled: v => Prefs.hotCorner = v } }
                 MacRow { title: "Menu bar"; subtitle: "The bar at the top with menus, status and the clock (always on in the macOS layout)"; MacSwitch { checked: Prefs.showMenuBar; enabled: !Prefs.mac; onToggled: v => Prefs.menuBar = v } }
                 MacRow { title: "Notch"; subtitle: "Move the pointer to the top of the screen and the island docks there as a notch"; MacSwitch { checked: Prefs.notch; onToggled: v => Prefs.notch = v } }
                 MacRow { title: "Keep windows clear of the island"; divider: false; MacSwitch { checked: Prefs.islandReserve; onToggled: v => Prefs.islandReserve = v } }
@@ -629,10 +630,10 @@ FloatingWindow {
             MacGroup {
                 title: "Keyboard shortcuts"
                 Repeater {
-                    model: [["Super", "Open Grove"], ["Super + Space", "Open Grove"], ["Super + I", "System Settings"], ["Super + A", "Controls"],
+                    model: [["Super", "Open Grove"], ["Super + Space", "Search apps, files and the web"], ["Super + ↑ or F3", "Overview: all windows and desktops"], ["Super + I", "System Settings"], ["Super + A", "Controls"],
                             ["Super + W", "Widgets panel"], ["Super + Shift + W", "Edit desktop widgets"], ["Super + Return", "Terminal"], ["Super + E", "Files"], ["Super + B", "Browser"],
                             ["Super + Q", "Close window"], ["Super + M", "Minimize to the PulseBar"], ["F11 or Super + F", "Full screen"], ["Super + V", "Float window"],
-                            ["Super + L", "Lock"], ["Super + Tab", "Next window"], ["Super + Ctrl + ← / →", "Window to the left / right half"],
+                            ["Super + L", "Lock"], ["Super + Tab (hold Super)", "Switch apps"], ["Super + Ctrl + ← / →", "Window to the left / right half"],
                             ["Super + Ctrl + ↑ / ↓", "Fill the screen / old size"], ["Drag a window to an edge", "Tile it (top: fill, corners: quarters)"],
                             ["Super + 1…9", "Workspaces"], ["Super + Ctrl + 1…9", "Move window to a workspace"],
                             ["Super + Shift + 3", "Screenshot (saved in Pictures)"], ["Super + Shift + 4", "Screenshot an area"], ["Print", "Copy an area"], ["Alt + Shift", "Switch keyboard layout"]]

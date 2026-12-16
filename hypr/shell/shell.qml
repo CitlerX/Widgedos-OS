@@ -14,12 +14,17 @@ ShellRoot {
     Variants { model: Quickshell.screens; delegate: Component { MenuBar {} } }
     Variants { model: Quickshell.screens; delegate: Component { PulseIsland {} } }
     Variants { model: Quickshell.screens; delegate: Component { MinimizeFx {} } }
+    Variants { model: Quickshell.screens; delegate: Component { HotCorner {} } }
     Grove {}
     Controls {}
     WidgetBoard {}
     SystemSettings {}
     Store {}
-    AppMenu {}          // after Grove: opens on top of it
+    Launchpad {}
+    AppMenu {}          // after Grove and Launchpad: opens on top of them
+    Overview {}
+    SearchBar {}
+    Switcher { id: switcher }
 
     // bring back Night Shift and the app colour scheme after logging in
     Timer {
@@ -34,6 +39,21 @@ ShellRoot {
     IpcHandler {
         target: "launcher"
         function toggle(): void { ShellState.toggleGrove() }
+        // tap Super: Grove, but not the release that ends Super+Tab
+        function superUp(): void { if (ShellState.switcherOpen) switcher.commit(); else if (Date.now() - ShellState.switchedAt > 700) ShellState.toggleGrove() }
+    }
+    IpcHandler {
+        target: "overview"
+        function toggle(): void { ShellState.toggleOverview() }
+    }
+    IpcHandler {
+        target: "search"
+        function toggle(): void { ShellState.toggleSearch() }
+    }
+    IpcHandler {
+        target: "switcher"
+        function next(): void { switcher.step(1) }
+        function prev(): void { switcher.step(-1) }
     }
     IpcHandler {
         target: "store"
