@@ -22,6 +22,7 @@ if [ -f /etc/ly/config.ini ]; then
         echo 'waylandsessions = /usr/share/widgdows/wayland-sessions' >> /etc/ly/config.ini
     fi
     sed -i 's|^#\? *xinitrc *=.*|xinitrc = null|' /etc/ly/config.ini   # no "xinitrc" entry in the list either
+    sed -i 's|^#\? *shell *=.*|shell = false|' /etc/ly/config.ini     # nor ly's own "shell" (it came first, so session 0 was a text console)
     [ -f /etc/ly/save.txt ] && sed -i 's/^\([^:]*\):[0-9][0-9]*$/\1:0/' /etc/ly/save.txt
 fi
 exit 0
