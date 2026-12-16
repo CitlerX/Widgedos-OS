@@ -12,6 +12,10 @@ Singleton {
     readonly property color on: "#f4f4f4"
     readonly property color ink: "#0c0c0c"
     readonly property color accent: Prefs.accent
+    // colour themes (System Settings > Appearance): the tint of the dock, menus and panels
+    readonly property var themes: ({ grey: ["Grey", "transparent", "#0a84ff"], burgundy: ["Burgundy", Qt.rgba(0.40, 0.05, 0.11, 0.55), "#ff375f"],
+                                     black: ["True Black", Qt.rgba(0, 0, 0, 0.75), "#8e8e93"] })
+    readonly property color glassHue: (themes[Prefs.theme] || themes.grey)[1]
     readonly property string dots: "Doto"
     readonly property string ui: "Inter"
     readonly property string icons: "Symbols Nerd Font"

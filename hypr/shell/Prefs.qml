@@ -9,6 +9,7 @@ Singleton {
     property alias weFps: data.weFps
     property alias weMuted: data.weMuted
     property alias accent: data.accent
+    property alias theme: data.theme                  // "grey", "burgundy" or "black" (Theme.themes)
     property alias dockScale: data.dockScale
     property alias dockMagnify: data.dockMagnify
     property alias showWidgets: data.showWidgets
@@ -31,19 +32,24 @@ Singleton {
     property alias notch: data.notch
     property alias hotCorner: data.hotCorner          // the top-left corner opens Overview                  // the island becomes a notch when the pointer reaches the top
 
+    // hyprland.lua reads the layout (floating windows in the macOS layout): load it again once the file is saved
+    function reloadHypr() { Quickshell.execDetached(["sh", "-c", "sleep 1; hyprctl reload"]) }
     FileView {
         id: file
         path: Quickshell.env("HOME") + "/.config/widgdows/settings.json"
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
-        onLoadFailed: error => { if (error === FileViewError.FileNotFound) writeAdapter() }
+        onLoadFailed: error => { if (error === FileViewError.FileNotFound) { data.macVersion = 1; writeAdapter() } }
+        // Widgdows looks like macOS by default now: older settings move to the macOS layout once (Settings > Desktop can go back)
+        onLoaded: if (data.macVersion < 1) { data.macVersion = 1; if (data.layout !== "mac") { data.layout = "mac"; Widgets.usePreset("mac"); reloadHypr() } }
         JsonAdapter {
             id: data
             property string wallpaper: "photo:lake-sherburne"
             property int weFps: 30
             property bool weMuted: true
             property string accent: "#0a84ff"
+            property string theme: "grey"
             property real dockScale: 1.0
             property bool dockMagnify: true
             property bool showWidgets: true
@@ -59,7 +65,8 @@ Singleton {
             property bool dnd: false
             property bool darkMode: true
             property bool barAutoHide: false
-            property string layout: "orchard"
+            property string layout: "mac"
+            property int macVersion: 0          // 1 once the move to the macOS layout is done (onLoaded)
             property string weatherCity: ""
             property bool notch: false          // off: the island just grows when you point at it
             property bool menuBar: true

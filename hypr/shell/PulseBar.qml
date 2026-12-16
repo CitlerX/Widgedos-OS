@@ -72,7 +72,8 @@ PanelWindow {
         height: bar.u + 18 * bar.s
         HoverHandler { id: hot; onHoveredChanged: if (hovered) bar.reveal = true; else hideLater.restart() }
         HoverHandler { id: track; onPointChanged: if (hovered) row.mx = point.position.x - row.x; onHoveredChanged: if (!hovered) row.mx = -9999 }
-        GlassPanel { anchors.fill: parent; radius: Prefs.mac ? 22 * bar.s : height / 2.4; bezel: 22 * bar.s; fill: 0.42; tint: 0.08 }
+        GlassPanel { anchors.fill: parent; radius: Prefs.mac ? 20 * bar.s : height / 2.4; bezel: 22 * bar.s; fill: Prefs.mac ? 0.5 : 0.42; tint: 0.08 }
+        Rectangle { visible: Prefs.mac; anchors.fill: parent; radius: 20 * bar.s; color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.2) }
 
         Row {
             id: row
@@ -92,19 +93,7 @@ PanelWindow {
                 }
                 onClicked: ShellState.toggleBoard()
             }
-            // Grove (all apps)
-            BarItem {
-                u: bar.u; mouseX: row.mx; magnify: Prefs.dockMagnify; tip: Prefs.mac ? "Apps" : "Grove"
-                Rectangle {
-                    anchors.fill: parent; anchors.margins: 3 * bar.s; radius: width * 0.28
-                    gradient: Gradient { GradientStop { position: 0; color: "#7ad97a" } GradientStop { position: 1; color: "#2f9e5b" } }
-                    Glyph { anchors.centerIn: parent; name: "grid"; font.pixelSize: parent.width * 0.55; color: "white" }
-                }
-                onClicked: ShellState.toggleGrove()
-            }
-            Repeater {
-                model: bar.apps
-                BarItem {
+            component AppIcon: BarItem {
                     id: app
                     required property var modelData
                     readonly property bool active: modelData.wins.some(t => t.activated)
@@ -113,21 +102,53 @@ PanelWindow {
                     Rectangle {   // running
                         visible: app.modelData.wins.length > 0
                         anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.bottom; anchors.topMargin: 2 * bar.s
-                        width: (app.active ? 14 : 5) * bar.s; height: 4 * bar.s; radius: height / 2
-                        color: app.active ? Theme.accent : Qt.rgba(1, 1, 1, 0.75)
+                        // macOS layout: one small dot; Orchard: a bar that grows for the app in front
+                        width: (Prefs.mac ? 4 : (app.active ? 14 : 5)) * bar.s; height: 4 * bar.s; radius: height / 2
+                        color: Prefs.mac ? Qt.rgba(1, 1, 1, 0.85) : (app.active ? Theme.accent : Qt.rgba(1, 1, 1, 0.75))
                         Behavior on width { NumberAnimation { duration: 180 } }
                     }
                     onClicked: {
                         const w = modelData.wins;
                         if (!w.length) { app.hopOnce(); modelData.entry.execute(); return }
                         const i = w.findIndex(t => t.activated);
-                        if (i >= 0 && w.length === 1) Hypr.minimize(w[0]);
+                        if (i >= 0 && w.length === 1 && !Prefs.mac) Hypr.minimize(w[0]);   // macOS: the dock never minimizes
                         else Hypr.focus(w[(i + 1) % w.length]);
                     }
                     onMiddleClicked: { app.hopOnce(); modelData.entry.execute() }
                     // the Windows-style menu: open, pin to taskbar / Start, close
                     onRightClicked: (x, y) => ShellState.showAppMenu(modelData.entry, modelData.wins, app, x, y, bar.screen, bar.screen.height - bar.height)
                 }
+            Repeater {   // macOS layout: Files first, like Finder
+                model: Prefs.mac ? bar.apps.slice(0, 1) : []
+                AppIcon {}
+            }
+            // Grove (all apps)
+            BarItem {
+                u: bar.u; mouseX: row.mx; magnify: Prefs.dockMagnify; tip: Prefs.mac ? "Apps" : "Grove"
+                Rectangle {
+                    visible: !Prefs.mac
+                    anchors.fill: parent; anchors.margins: 3 * bar.s; radius: width * 0.28
+                    gradient: Gradient { GradientStop { position: 0; color: "#7ad97a" } GradientStop { position: 1; color: "#2f9e5b" } }
+                    Glyph { anchors.centerIn: parent; name: "grid"; font.pixelSize: parent.width * 0.55; color: "white" }
+                }
+                Rectangle {   // the macOS layout's Apps icon: a slate tile with nine coloured dots
+                    visible: Prefs.mac
+                    anchors.fill: parent; anchors.margins: 3 * bar.s; radius: width * 0.24
+                    gradient: Gradient { GradientStop { position: 0; color: "#5a6372" } GradientStop { position: 1; color: "#2b303a" } }
+                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
+                    Grid {
+                        anchors.centerIn: parent; columns: 3; spacing: parent.width * 0.08
+                        Repeater {
+                            model: ["#ff5f57", "#febc2e", "#28c840", "#5ac8fa", "#0a84ff", "#bf5af2", "#ff375f", "#ff9f0a", "#30d158"]
+                            Rectangle { required property string modelData; width: parent.parent.width * 0.17; height: width; radius: width * 0.3; color: modelData }
+                        }
+                    }
+                }
+                onClicked: ShellState.toggleGrove()
+            }
+            Repeater {   // macOS layout: the app after the Apps button starts the row (Files, like Finder)
+                model: Prefs.mac ? bar.apps.slice(1) : bar.apps
+                AppIcon {}
             }
             Rectangle { visible: Hypr.minimized.length > 0; width: 1; height: bar.u * 0.8; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(1, 1, 1, 0.2) }
             // minimized windows, shown as small live pictures of themselves

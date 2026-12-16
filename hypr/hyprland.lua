@@ -24,17 +24,35 @@ if vm then
     hl.env("XWAYLAND_NO_GLAMOR", "1")
 end
 
+-- a floating window (Settings, Store) always stays above tiled ones, so a tiled window brought forward would stay
+-- hidden behind it: float that one too, centred in the free area like macOS (below the menu bar, its title bar
+-- included, never bigger than the free area)
+local function floatOver(w)
+    if w.floating or not w.workspace or #hl.get_windows({ workspace = w.workspace, floating = true }) == 0 then return end
+    local sel = "address:" .. w.address
+    hl.dispatch(hl.dsp.window.float({ action = "on", window = sel }))
+    local m = w.monitor or hl.get_active_monitor()
+    if not m then return end
+    local sc, r, g, bar = m.scale or 1, m.reserved, 8, 30   -- gap, and the title bar drawn above the window
+    local ax, ay = m.x + r.left + g, m.y + r.top + g
+    local aw, ah = m.width / sc - r.left - r.right - 2 * g, m.height / sc - r.top - r.bottom - 2 * g - bar
+    local ww, wh = math.min(w.size.x, aw), math.min(w.size.y, ah)
+    hl.dispatch(hl.dsp.window.resize({ x = math.floor(ww), y = math.floor(wh), window = sel }))
+    hl.dispatch(hl.dsp.window.move({ x = math.floor(ax + (aw - ww) / 2), y = math.floor(ay + bar + (ah - wh) / 2), window = sel }))
+end
 -- a new window always gets the keyboard (on an empty desktop the shell's desktop layer kept it)
 hl.on("window.open", function(w)
-    local sel = "address:" .. w.address
-    -- a floating window (Settings, Store) always stays above tiled ones, so a new tiled window
-    -- (Super+Enter terminal) would open hidden behind it: float that one too, centred, like macOS
-    if not w.floating and w.workspace and #hl.get_windows({ workspace = w.workspace, floating = true }) > 0 then
-        hl.dispatch(hl.dsp.window.float({ action = "on", window = sel }))
-        hl.dispatch(hl.dsp.window.center({ window = sel }))
-    end
-    hl.dispatch(hl.dsp.focus({ window = sel }))
+    floatOver(w)
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
 end)
+-- the shell's app switcher and Overview bring a window to the front with this (hyprctl eval)
+function widgdows_raise(addr)
+    local w = hl.get_window("address:" .. addr)
+    if not w then return end
+    floatOver(w)
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = "address:" .. w.address }))
+end
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("widgdows-shell-start")   -- the shell, restarted if it stops (and its log shown if it can't start)
@@ -96,8 +114,28 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "s
 -- Liquid Glass everywhere (System Settings > Appearance, saved in the shell's settings.json):
 -- app windows turn see-through and the blur above frosts what is behind them
 local pf = io.open((os.getenv("HOME") or "") .. "/.config/widgdows/settings.json")
-local glassAll = false
-if pf then glassAll = (pf:read("*a") or ""):find('"liquidGlass"%s*:%s*true') ~= nil; pf:close() end
+local glassAll, macLayout = false, true
+if pf then
+    local txt = pf:read("*a") or ""
+    glassAll = txt:find('"liquidGlass"%s*:%s*true') ~= nil
+    macLayout = txt:find('"layout"%s*:%s*"orchard"') == nil   -- the macOS layout is the default
+    pf:close()
+end
+-- macOS layout: windows float freely where they open (no tiling) with smaller, Mac-like corners;
+-- drag to the screen edges or Super+Ctrl+arrows still tiles them
+if macLayout then
+    hl.config({ decoration = { rounding = 12 } })
+    -- macOS motion: windows grow in quickly from a little smaller without bouncing, shrink and fade away,
+    -- desktops slide sideways as whole screens
+    hl.curve("mac",    { type = "bezier", points = { {0.25, 0.9}, {0.3, 1} } })
+    hl.curve("macOut", { type = "bezier", points = { {0.4, 0}, {0.9, 0.6} } })
+    hl.animation({ leaf = "windowsIn",  enabled = true, speed = 2.6, bezier = "mac",    style = "popin 90%" })
+    hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.8, bezier = "macOut", style = "popin 94%" })
+    hl.animation({ leaf = "fadeIn",     enabled = true, speed = 2.2, bezier = "mac" })
+    hl.animation({ leaf = "fadeOut",    enabled = true, speed = 1.8, bezier = "macOut" })
+    hl.animation({ leaf = "workspaces", enabled = true, speed = 4,   bezier = "mac",    style = "slide" })
+    hl.window_rule({ match = { class = ".*" }, float = true, center = true })
+end
 if glassAll then
     -- a lens rather than plain blur (tried in VMware: plain opacity made dark windows look black)
     hl.config({ decoration = { active_opacity = 0.88, inactive_opacity = 0.82, blur = { variant = "acrylic", brightness = 1.1, vibrancy = 0.4,
@@ -170,6 +208,7 @@ local mod = "SUPER"
 hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call switcher commit"), { release = true, transparent = true })  -- letting go of Super picks in the app switcher
 hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd(qs .. " ipc call launcher superUp"), { release = true })  -- tap Super: apps
 hl.bind(mod .. " + SPACE",   hl.dsp.exec_cmd(qs .. " ipc call search toggle"))   -- search in the middle of the screen
+hl.bind("ALT + SPACE",       hl.dsp.exec_cmd(qs .. " ipc call search toggle"))   -- Alt sits where a Mac keyboard has Cmd
 hl.bind(mod .. " + up",      hl.dsp.exec_cmd(qs .. " ipc call overview toggle")) -- every window side by side, desktops on top
 hl.bind("F3",                hl.dsp.exec_cmd(qs .. " ipc call overview toggle"))
 hl.bind(mod .. " + I",       hl.dsp.exec_cmd(qs .. " ipc call settings toggle"))

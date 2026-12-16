@@ -10,13 +10,8 @@ Singleton {
     function run(lua) { Hyprland.dispatch(lua) }
     function focus(t) {
         if (isMinimized(t)) { restore(t); return }
-        const o = t.lastIpcObject || {};
-        if (!o.floating && windows.some(w => w !== t && w.workspace === t.workspace && (w.lastIpcObject || {}).floating)) {
-            run(`hl.dsp.window.float({ action = "on", window = ${q(sel(t))} })`);
-            run(`hl.dsp.window.center({ window = ${q(sel(t))} })`);
-        }
-        run(`hl.dsp.focus({ window = ${q(sel(t))} })`);
-        run(`hl.dsp.window.bring_to_top()`);
+        // hyprland.lua floats it over floating windows (fitted under the menu bar), focuses it and puts it on top
+        Quickshell.execDetached(["hyprctl", "eval", `if widgdows_raise then widgdows_raise(${q(sel(t).slice(8))}) end`]);
     }
     // "minimize": the window flows into the PulseBar (MinimizeFx draws that) and waits in a hidden workspace,
     // where the PulseBar shows it as a thumbnail
@@ -32,6 +27,11 @@ Singleton {
     }
     // bring one of the shell's own windows (System Settings, the Store) back if it was minimized
     function bringBack(title) { const t = windows.find(w => w.title === title && appId(w) === "org.quickshell"); if (t) focus(t) }
+    // after a full-screen panel (app switcher, Overview) has gone: while it closes, Hyprland gives the keyboard
+    // back to the window under the pointer (follow_mouse), which won over the picked one
+    property var pending: null
+    Timer { id: soon; interval: 120; onTriggered: { Hypr.focus(Hypr.pending); Hypr.pending = null } }
+    function focusSoon(t) { pending = t; soon.restart() }
     function close(t) { run(`hl.dsp.window.close({ window = ${q(sel(t))} })`) }
     function isMinimized(t) { return !!(t && t.workspace && String(t.workspace.name).indexOf("minimized") >= 0) }
     function appId(t) { const o = t ? t.lastIpcObject : null; return o && o["class"] ? String(o["class"]) : (t && t.wayland ? t.wayland.appId : "") }

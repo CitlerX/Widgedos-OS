@@ -26,7 +26,16 @@ PanelWindow {
     // what the menu shows: [icon, text, action]; "-" is a line
     readonly property var items: {
         if (!m || !m.entry) return [];
-        const e = m.entry, wins = m.wins || [], r = [["openNew", wins.length ? "New window" : "Open", () => ShellState.launch(e)], ["-"],
+        const e = m.entry, wins = m.wins || [];
+        if (Prefs.mac) {   // like the menu on a Mac's dock icon
+            const mr = wins.map(t => ["openNew", t.title || e.name, () => Hypr.focus(t)]);
+            if (mr.length) mr.push(["-"]);
+            mr.push(["openNew", wins.length ? "New Window" : "Open", () => ShellState.launch(e)], ["-"],
+                    [pinned(Prefs.pinned) ? "pinOff" : "pin", pinned(Prefs.pinned) ? "Remove from Dock" : "Keep in Dock", () => toggle("pinned")]);
+            if (wins.length) mr.push(["-"], ["minimize", "Hide", () => { for (const t of wins) Hypr.minimize(t) }], ["close", "Quit", () => { for (const t of wins) Hypr.close(t) }]);
+            return mr;
+        }
+        const r = [["openNew", wins.length ? "New window" : "Open", () => ShellState.launch(e)], ["-"],
             [pinned(Prefs.pinned) ? "pinOff" : "pin", pinned(Prefs.pinned) ? "Unpin from taskbar" : "Pin to taskbar", () => toggle("pinned")],
             [pinned(Prefs.startPinned) ? "pinOff" : "pin", pinned(Prefs.startPinned) ? "Unpin from Start" : "Pin to Start", () => toggle("startPinned")]];
         if (wins.length) r.push(["-"], ["close", wins.length > 1 ? "Close all windows" : "Close window", () => { for (const t of wins) Hypr.close(t) }]);

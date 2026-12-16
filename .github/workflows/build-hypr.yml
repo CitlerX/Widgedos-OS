@@ -25,7 +25,7 @@ jobs:
     outputs:
       iso: ${{ steps.iso.outputs.name }}
     container:
-      image: archlinux:base-devel
+      image: public.ecr.aws/docker/library/archlinux:base-devel   # Docker Hub's official image via the AWS mirror (Docker Hub sign-in failed on the runners)
       options: --privileged
       volumes:
         - /usr/share/dotnet:/host/dotnet

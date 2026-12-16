@@ -31,7 +31,7 @@ PanelWindow {
         }
     }
     function close() { ShellState.overviewOpen = false }
-    function go(t) { close(); Hypr.focus(t) }
+    function go(t) { close(); Hypr.focusSoon(t) }
 
     readonly property int wsId: mon && mon.activeWorkspace ? mon.activeWorkspace.id : 1
     readonly property var desks: {
@@ -112,7 +112,9 @@ PanelWindow {
         // a new desktop
         Rectangle {
             width: 56 * win.s; height: 176 * win.s * (win.height / Math.max(1, win.width)); radius: 10 * win.s
-            color: Qt.rgba(1, 1, 1, ph.hovered ? 0.20 : 0.10); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.18)
+            color: Qt.rgba(1, 1, 1, ph.hovered ? 0.20 : 0.10); border.width: 1
+            readonly property int modelData: Math.max(0, ...win.desks) + 1   // a window dropped here moves to a new desktop
+            border.color: drag.overDesk === modelData ? Theme.accent : Qt.rgba(1, 1, 1, 0.18)
             Glyph { anchors.centerIn: parent; name: "plus"; font.pixelSize: 24 * win.s }
             HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: { win.close(); Hypr.run(`hl.dsp.focus({ workspace = ${Math.max(0, ...win.desks) + 1} })`) } }
@@ -151,7 +153,8 @@ PanelWindow {
                 readonly property bool held: dragger.active
                 x: win.spread ? gx : g[0] - area.x
                 y: win.spread ? gy : g[1] - area.y
-                transform: Translate { x: dragger.activeTranslation.x; y: dragger.activeTranslation.y }
+                // back in its place once let go (the handler keeps its last translation; tested in VMware)
+                transform: Translate { x: dragger.active ? dragger.activeTranslation.x : 0; y: dragger.active ? dragger.activeTranslation.y : 0 }
                 width: win.spread ? g[2] * k : g[2]
                 height: win.spread ? g[3] * k : g[3]
                 z: held ? 10 : 1

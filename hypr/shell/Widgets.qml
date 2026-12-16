@@ -50,6 +50,8 @@ Singleton {
         { type: "todo",     name: "To do",       hue: "system",   w: 300, h: 240 },
         { type: "progress", name: "Progress",    hue: "timer",    w: 300, h: 170 },
         { type: "moon",     name: "Moon",        hue: "system",   w: 170, h: 170 },
+        { type: "face",     name: "Face",        hue: "system",   w: 260, h: 260 },
+        { type: "code",     name: "Code your own", hue: "system", w: 300, h: 300, fields: [["code", "JavaScript: function render(ctx, frame) { … } (or ask your AI)", "function render(ctx, frame) {\n  // ripples of dots; change anything, or ask an AI for a new one\n  const n = 16, d = Math.min(frame.width, frame.height) / n;\n  ctx.fillStyle = frame.theme.color;\n  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {\n    const r = Math.hypot(x - n / 2, y - n / 2);\n    const k = (Math.sin(r - frame.time * 3) + 1) / 2;\n    ctx.globalAlpha = 0.15 + 0.85 * k;\n    ctx.beginPath(); ctx.arc((frame.width - d * n) / 2 + (x + 0.5) * d, (frame.height - d * n) / 2 + (y + 0.5) * d, d * 0.35, 0, 7); ctx.fill();\n  }\n}", "area"], ["fps", "Frames per second (1–60)", "30"]] },
         { type: "greeting", name: "Greeting",    hue: "clock",    w: 520, h: 170, glass: false, fields: [["label", "Your name", "from your account"]] },
         { type: "image",    name: "Picture",     hue: "photos",   w: 300, h: 220, fields: [["src", "Picture", "", "file"], ["folder", "…or a folder (slideshow)", "", "folder"], ["every", "Seconds per picture", "10"],
             ["fit", "Fit: cover, contain, stretch", "cover"], ["filter", "Filter: bw, sepia, blur, dim, vivid", ""], ["tint", "Tint colour", "#ff3b3b"], ["tintA", "Tint strength (0–100)", "0"], ["caption", "Caption", ""]] },
@@ -248,7 +250,7 @@ Singleton {
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
-        onLoadFailed: error => { if (error === FileViewError.FileNotFound) { data.items = w.defaults; writeAdapter() } }
+        onLoadFailed: error => { if (error === FileViewError.FileNotFound) { data.items = Prefs.mac ? w.macDefaults : w.defaults; writeAdapter() } }
         JsonAdapter {
             id: data
             property var items: []

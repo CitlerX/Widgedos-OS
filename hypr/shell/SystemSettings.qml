@@ -278,6 +278,14 @@ FloatingWindow {
                     }
                 }
                 MacRow {
+                    title: "Colour theme"; subtitle: "The tint of the dock, menu bar, menus and panels"
+                    MacSegmented {
+                        options: ["Grey", "Burgundy", "True Black"]
+                        current: ["grey", "burgundy", "black"].indexOf(Prefs.theme)
+                        onPicked: i => { const t = ["grey", "burgundy", "black"][i]; Prefs.theme = t; Prefs.accent = Theme.themes[t][2] }
+                    }
+                }
+                MacRow {
                     title: "Accent colour"
                     Row {
                         spacing: 9
@@ -317,7 +325,7 @@ FloatingWindow {
                 footer: "Orchard: PulseBar with live widgets and the Pulse Island. macOS: a menu bar with the island as its notch, a classic dock and small widgets in the corner. Switching also lays out the widgets for that style."
                 MacRow {
                     title: "Desktop layout"; divider: false
-                    MacSegmented { options: ["Orchard", "macOS"]; current: Prefs.mac ? 1 : 0; onPicked: i => { const n = i === 1 ? "mac" : "orchard"; if (Prefs.layout !== n) { Prefs.layout = n; Widgets.usePreset(n) } } }
+                    MacSegmented { options: ["Orchard", "macOS"]; current: Prefs.mac ? 1 : 0; onPicked: i => { const n = i === 1 ? "mac" : "orchard"; if (Prefs.layout !== n) { Prefs.layout = n; Widgets.usePreset(n); Prefs.reloadHypr() } } }
                 }
             }
             MacGroup {
@@ -630,7 +638,7 @@ FloatingWindow {
             MacGroup {
                 title: "Keyboard shortcuts"
                 Repeater {
-                    model: [["Super", "Open Grove"], ["Super + Space", "Search apps, files and the web"], ["Super + ↑ or F3", "Overview: all windows and desktops"], ["Super + I", "System Settings"], ["Super + A", "Controls"],
+                    model: [["Super", "Open Grove"], ["Super + Space or Alt + Space", "Search apps, files and the web"], ["Super + ↑ or F3", "Overview: all windows and desktops"], ["Super + I", "System Settings"], ["Super + A", "Controls"],
                             ["Super + W", "Widgets panel"], ["Super + Shift + W", "Edit desktop widgets"], ["Super + Return", "Terminal"], ["Super + E", "Files"], ["Super + B", "Browser"],
                             ["Super + Q", "Close window"], ["Super + M", "Minimize to the PulseBar"], ["F11 or Super + F", "Full screen"], ["Super + V", "Float window"],
                             ["Super + L", "Lock"], ["Super + Tab (hold Super)", "Switch apps"], ["Super + Ctrl + ← / →", "Window to the left / right half"],
