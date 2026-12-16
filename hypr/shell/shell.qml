@@ -23,6 +23,7 @@ ShellRoot {
     Launchpad {}
     AppMenu {}          // after Grove and Launchpad: opens on top of them
     Overview {}
+    Banners {}
     SearchBar {}
     Switcher { id: switcher }
 
