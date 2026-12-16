@@ -171,6 +171,15 @@ PanelWindow {
     Shortcut { sequence: "Shift+Right"; enabled: Widgets.editing; onActivated: win.nudge(5, 0) }
     Shortcut { sequence: "Shift+Up"; enabled: Widgets.editing; onActivated: win.nudge(0, -5) }
     Shortcut { sequence: "Shift+Down"; enabled: Widgets.editing; onActivated: win.nudge(0, 5) }
+    // a new widget goes in the first free place on the grid (top to bottom, left to right), not on top of another one
+    function freeSpot(w, h) {
+        const g = Widgets.grid * win.s, gap = 16 * win.s, top = (Prefs.showMenuBar ? 60 : 24) * win.s, rs = [];
+        for (let i = 0; i < frames.count; i++) { const o = frames.itemAt(i); if (o) rs.push([o.x - gap, o.y - gap, o.x + o.width + gap, o.y + o.height + gap]) }
+        for (let y = Math.ceil(top / g) * g; y + h < win.height * 0.6; y += g)
+            for (let x = Math.ceil(24 * win.s / g) * g; x + w < win.width - 24 * win.s; x += g)
+                if (!rs.some(r => x < r[2] && x + w > r[0] && y < r[3] && y + h > r[1])) return [x / win.width, y / win.height];
+        return [0.42, 0.30];
+    }
     // "Tidy up": every widget onto the grid
     function tidy() {
         const G = Widgets.grid * win.s, pos = {};
@@ -227,6 +236,7 @@ PanelWindow {
     }
     WidgetGallery {
         id: gallery
+        place: (w, h) => win.freeSpot(w, h)
         visible: Widgets.editing
         s: win.s; glass: win.glass
         anchors.horizontalCenter: parent.horizontalCenter

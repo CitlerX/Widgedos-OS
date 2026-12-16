@@ -9,6 +9,7 @@ Item {
     height: 300 * s
     property alias tab: tabState.value
     property string find: ""
+    property var place: null           // (w, h) => [fx, fy]: a free spot on the desktop for a new widget
     QtObject { id: tabState; property string value: Widgets.galleryTab }
     GlassPanel { anchors.fill: parent; radius: 34 * g.s; bezel: 30 * g.s; fill: 0.80; tint: 0.04 }
     MouseArea { anchors.fill: parent }
@@ -67,7 +68,7 @@ Item {
                     text: modelData.name; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * g.s
                 }
                 HoverHandler { id: h; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: Widgets.add(modelData.type, 0.42, 0.30, modelData.opts) }
+                TapHandler { onTapped: { const p = g.place ? g.place(modelData.w * g.s * ((modelData.opts || {}).scale || 1), modelData.h * g.s) : [0.42, 0.30]; Widgets.add(modelData.type, p[0], p[1], modelData.opts) } }
             }
         }
             // presets: built-in ones, yours, and "save this desktop"
