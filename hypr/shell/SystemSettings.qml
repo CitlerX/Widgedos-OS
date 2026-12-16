@@ -61,10 +61,15 @@ FloatingWindow {
             }
         }
     }
-    // Software Update: runs in a terminal; when it closes, count again (it still said "2 updates" afterwards)
+    // Software Update: runs in a terminal in its own session (setsid), so nothing that happens to the shell can stop
+    // pacman half-way; when the desktop package changed, the shell restarts once the window is closed.
+    // When it closes, count again (it still said "2 updates" afterwards)
     Process {
         id: updRun
-        command: ["kitty", "--title", "Software Update", "sh", "-c", "sudo pacman -Syu; flatpak update -y 2>/dev/null; echo; echo Done. Press Enter to close.; read"]
+        command: ["setsid", "-w", "kitty", "--title", "Software Update", "sh", "-c",
+            "v=$(pacman -Q widgdows-shell 2>/dev/null); sudo pacman -Syu; flatpak update -y 2>/dev/null; echo; " +
+            "if [ \"$(pacman -Q widgdows-shell 2>/dev/null)\" != \"$v\" ]; then echo 'Done. The desktop restarts when you press Enter.'; read _; pkill -x qs; " +
+            "else echo 'Done. Press Enter to close.'; read _; fi"]
         onExited: updCount.running = true
     }
     Process {
