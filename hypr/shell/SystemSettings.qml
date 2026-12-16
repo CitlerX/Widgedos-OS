@@ -329,6 +329,7 @@ FloatingWindow {
             }
             MacGroup {
                 title: "Pulse Island"
+                MacRow { title: "Hot corner"; subtitle: "Push the pointer into the top-left corner to open Overview"; MacSwitch { checked: Prefs.hotCorner; onToggled: v => Prefs.hotCorner = v } }
                 MacRow { title: "Menu bar"; subtitle: "The bar at the top with menus, status and the clock (always on in the macOS layout)"; MacSwitch { checked: Prefs.showMenuBar; enabled: !Prefs.mac; onToggled: v => Prefs.menuBar = v } }
                 MacRow { title: "Notch"; subtitle: "Move the pointer to the top of the screen and the island docks there as a notch"; MacSwitch { checked: Prefs.notch; onToggled: v => Prefs.notch = v } }
                 MacRow { title: "Keep windows clear of the island"; divider: false; MacSwitch { checked: Prefs.islandReserve; onToggled: v => Prefs.islandReserve = v } }

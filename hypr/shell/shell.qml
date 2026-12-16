@@ -14,12 +14,14 @@ ShellRoot {
     Variants { model: Quickshell.screens; delegate: Component { MenuBar {} } }
     Variants { model: Quickshell.screens; delegate: Component { PulseIsland {} } }
     Variants { model: Quickshell.screens; delegate: Component { MinimizeFx {} } }
+    Variants { model: Quickshell.screens; delegate: Component { HotCorner {} } }
     Grove {}
     Controls {}
     WidgetBoard {}
     SystemSettings {}
     Store {}
-    AppMenu {}          // after Grove: opens on top of it
+    Launchpad {}
+    AppMenu {}          // after Grove and Launchpad: opens on top of them
     Overview {}
     SearchBar {}
     Switcher { id: switcher }

@@ -28,7 +28,8 @@ Singleton {
     readonly property bool mac: data.layout === "mac"
     property alias menuBar: data.menuBar              // the menu bar at the top (always on in the macOS layout)
     readonly property bool showMenuBar: data.layout === "mac" || data.menuBar
-    property alias notch: data.notch                  // the island becomes a notch when the pointer reaches the top
+    property alias notch: data.notch
+    property alias hotCorner: data.hotCorner          // the top-left corner opens Overview                  // the island becomes a notch when the pointer reaches the top
 
     FileView {
         id: file
@@ -62,6 +63,7 @@ Singleton {
             property string weatherCity: ""
             property bool notch: false          // off: the island just grows when you point at it
             property bool menuBar: true
+            property bool hotCorner: true
         }
     }
 }

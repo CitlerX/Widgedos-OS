@@ -94,7 +94,7 @@ PanelWindow {
             }
             // Grove (all apps)
             BarItem {
-                u: bar.u; mouseX: row.mx; magnify: Prefs.dockMagnify; tip: "Grove"
+                u: bar.u; mouseX: row.mx; magnify: Prefs.dockMagnify; tip: Prefs.mac ? "Apps" : "Grove"
                 Rectangle {
                     anchors.fill: parent; anchors.margins: 3 * bar.s; radius: width * 0.28
                     gradient: Gradient { GradientStop { position: 0; color: "#7ad97a" } GradientStop { position: 1; color: "#2f9e5b" } }

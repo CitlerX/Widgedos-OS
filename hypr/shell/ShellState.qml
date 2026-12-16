@@ -13,13 +13,14 @@ Singleton {
     property bool islandOpen: false
     property bool boardOpen: false        // the Widgets panel (WidgetBoard.qml)
     property bool overviewOpen: false     // all windows side by side, desktops on top (Overview.qml)
+    property bool launchpadOpen: false    // the macOS layout's full-screen app pages (Launchpad.qml)
     property bool searchOpen: false       // the search bar in the middle of the screen (SearchBar.qml)
     property bool switcherOpen: false     // Super+Tab app switcher (Switcher.qml)
     property int switcherIdx: 0
     property double switchedAt: 0         // when the switcher last closed: the Super release that follows must not open Grove
     property var appMenu: null    // the open right-click menu on an app (AppMenu.qml)
     property var bars: ({})       // screen name -> PulseBar (for where minimized windows go)
-    function closeAll() { overviewOpen = false; searchOpen = false; switcherOpen = false; groveOpen = false; controlsOpen = false; islandOpen = false; boardOpen = false; appMenu = null }
+    function closeAll() { launchpadOpen = false; overviewOpen = false; searchOpen = false; switcherOpen = false; groveOpen = false; controlsOpen = false; islandOpen = false; boardOpen = false; appMenu = null }
     function toggleBoard() { const o = !boardOpen; closeAll(); boardOpen = o }
     // item: what was clicked (x, y: the pointer in it); scr: its screen; top: where its window starts on that screen
     function showAppMenu(entry, wins, item, x, y, scr, top) {
@@ -27,7 +28,11 @@ Singleton {
         const p = item.mapToItem(null, x, y);
         appMenu = { entry: entry, wins: wins || [], screen: scr, x: p.x, y: p.y + (top || 0) };
     }
-    function toggleGrove() { const o = !groveOpen; closeAll(); groveOpen = o }
+    // the macOS layout opens the full-screen app pages instead of Grove
+    function toggleGrove() {
+        if (Prefs.mac) { const o = !launchpadOpen; closeAll(); launchpadOpen = o; return }
+        const o = !groveOpen; closeAll(); groveOpen = o;
+    }
     function toggleOverview() { const o = !overviewOpen; closeAll(); overviewOpen = o }
     function toggleSearch() { const o = !searchOpen; closeAll(); searchOpen = o }
     function toggleControls() { const o = !controlsOpen; closeAll(); controlsOpen = o }
