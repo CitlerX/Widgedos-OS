@@ -248,7 +248,7 @@ Singleton {
         watchChanges: true
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
-        onLoadFailed: error => { if (error === FileViewError.FileNotFound) { data.items = w.defaults; writeAdapter() } }
+        onLoadFailed: error => { if (error === FileViewError.FileNotFound) { data.items = Prefs.mac ? w.macDefaults : w.defaults; writeAdapter() } }
         JsonAdapter {
             id: data
             property var items: []

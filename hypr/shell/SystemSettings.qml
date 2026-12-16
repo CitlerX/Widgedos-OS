@@ -317,7 +317,7 @@ FloatingWindow {
                 footer: "Orchard: PulseBar with live widgets and the Pulse Island. macOS: a menu bar with the island as its notch, a classic dock and small widgets in the corner. Switching also lays out the widgets for that style."
                 MacRow {
                     title: "Desktop layout"; divider: false
-                    MacSegmented { options: ["Orchard", "macOS"]; current: Prefs.mac ? 1 : 0; onPicked: i => { const n = i === 1 ? "mac" : "orchard"; if (Prefs.layout !== n) { Prefs.layout = n; Widgets.usePreset(n) } } }
+                    MacSegmented { options: ["Orchard", "macOS"]; current: Prefs.mac ? 1 : 0; onPicked: i => { const n = i === 1 ? "mac" : "orchard"; if (Prefs.layout !== n) { Prefs.layout = n; Widgets.usePreset(n); Prefs.reloadHypr() } } }
                 }
             }
             MacGroup {

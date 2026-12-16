@@ -114,8 +114,19 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "s
 -- Liquid Glass everywhere (System Settings > Appearance, saved in the shell's settings.json):
 -- app windows turn see-through and the blur above frosts what is behind them
 local pf = io.open((os.getenv("HOME") or "") .. "/.config/widgdows/settings.json")
-local glassAll = false
-if pf then glassAll = (pf:read("*a") or ""):find('"liquidGlass"%s*:%s*true') ~= nil; pf:close() end
+local glassAll, macLayout = false, true
+if pf then
+    local txt = pf:read("*a") or ""
+    glassAll = txt:find('"liquidGlass"%s*:%s*true') ~= nil
+    macLayout = txt:find('"layout"%s*:%s*"orchard"') == nil   -- the macOS layout is the default
+    pf:close()
+end
+-- macOS layout: windows float freely where they open (no tiling) with smaller, Mac-like corners;
+-- drag to the screen edges or Super+Ctrl+arrows still tiles them
+if macLayout then
+    hl.config({ decoration = { rounding = 12 } })
+    hl.window_rule({ match = { class = ".*" }, float = true, center = true })
+end
 if glassAll then
     -- a lens rather than plain blur (tried in VMware: plain opacity made dark windows look black)
     hl.config({ decoration = { active_opacity = 0.88, inactive_opacity = 0.82, blur = { variant = "acrylic", brightness = 1.1, vibrancy = 0.4,
