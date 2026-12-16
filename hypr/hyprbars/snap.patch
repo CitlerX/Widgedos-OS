@@ -1,0 +1,48 @@
+--- a/hyprbars/barDeco.cpp
++++ b/hyprbars/barDeco.cpp
+@@ -128,6 +128,13 @@
+ }
+ 
+ void CHyprBar::onMouseButton(Event::SCallbackInfo& info, IPointer::SButtonEvent e) {
++    // Widgdows: a drag that ends over a layer surface (the menu bar, the dock) still ends here,
++    // or dropping a window on the top edge or in a corner did nothing
++    if (e.state != WL_POINTER_BUTTON_STATE_PRESSED && m_bDraggingThis) {
++        handleUpEvent(info);
++        return;
++    }
++
+     if (!inputIsValid())
+         return;
+ 
+@@ -301,6 +308,10 @@
+     return true;
+ }
+ 
++// Widgdows: set while a title bar drag moves the window (not the top-edge resize); when it ends,
++// the compositor config (widgdows_snap) tiles the window if it was dropped on a screen edge
++static bool g_widgdowsMoving = false;
++
+ void CHyprBar::handleUpEvent(Event::SCallbackInfo& info) {
+     // Only the bar that took the press gets here, and its window can have lost
+     // focus by the release, as one minimized from its own button has. The
+@@ -318,7 +329,10 @@
+             (void)Config::Actions::floatWindow(Config::Actions::eTogglableAction::TOGGLE_ACTION_DISABLE);
+ 
+         LOG(Log::DEBUG, "[hyprbars] Dragging ended on {:x}", (uintptr_t)m_pWindow.lock().get());
++        if (g_widgdowsMoving && !m_bTouchEv)
++            Config::Supplementary::executor()->spawn("hyprctl eval 'if widgdows_snap then widgdows_snap() end'");
+     }
++    g_widgdowsMoving = false;
+ 
+     m_bDragPending = false;
+     m_bTouchEv     = false;
+@@ -327,7 +341,8 @@
+ 
+ void CHyprBar::handleMovement() {
+     g_layoutManager->beginDragTarget(m_pWindow.lock()->layoutTarget(), MBIND_MOVE);
+-    m_bDraggingThis = true;
++    m_bDraggingThis  = true;
++    g_widgdowsMoving = true;
+     LOG(Log::DEBUG, "[hyprbars] Dragging initiated on {:x}", (uintptr_t)m_pWindow.lock().get());
+     return;
+ }

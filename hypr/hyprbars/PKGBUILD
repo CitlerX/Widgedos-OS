@@ -1,0 +1,29 @@
+# macOS-style title bars with traffic lights for every window: the hyprbars plugin
+# (https://github.com/hyprwm/hyprland-plugins, BSD-3-Clause), built for the Hyprland version in Arch right now.
+pkgname=widgdows-hyprbars
+pkgver=1.${WIDGDOWS_BUILD:-0}
+pkgrel=1
+pkgdesc="Title bars with traffic lights for Widgdows OS (hyprbars, built for this Hyprland)"
+arch=(x86_64)
+url="https://github.com/hyprwm/hyprland-plugins"
+license=(BSD-3-Clause)
+depends=(hyprland)
+makedepends=(git pkgconf gcc make pixman libdrm libinput wayland libxkbcommon pango cairo)
+
+build() {
+  HV=$(pacman -Q hyprland | awk '{print $2}' | cut -d- -f1); echo "$HV" > "$srcdir/hv"
+  rm -rf "$srcdir/hp"; git clone -q --filter=blob:none https://github.com/hyprwm/hyprland-plugins "$srcdir/hp"
+  cd "$srcdir/hp"
+  # the plugin commit made for this Hyprland release (hyprpm.toml pins them), else the newest
+  PIN=$(grep "# $HV\$" hyprpm.toml | sed -n 's/.*", "\([0-9a-f]\{40\}\)".*/\1/p' | head -n1)
+  [ -n "$PIN" ] && git checkout -q "$PIN"
+  echo "Hyprland $HV, hyprland-plugins ${PIN:-main}"
+  # Widgdows: drop a window on a screen edge to tile it, like macOS (calls widgdows_snap in hyprland.lua)
+  git apply "$startdir/snap.patch" || echo "WARNING: snap.patch did not apply; title bars work, edge tiling won't"
+  make -C hyprbars all
+}
+package() {
+  HV=$(cat "$srcdir/hv")
+  install -Dm755 "$srcdir/hp/hyprbars/hyprbars.so" "$pkgdir/usr/lib/widgdows/hyprbars/$HV/hyprbars.so"
+  install -Dm644 "$srcdir/hp/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
