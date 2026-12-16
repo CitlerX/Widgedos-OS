@@ -40,9 +40,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("hypridle -c " .. W .. "/hypridle.conf")   -- locks before sleep
     -- the shell shows notifications itself (Pulse Island + Controls), so no separate notification daemon
-    -- in a VM the graphics library logs an error every frame (~1 MB a minute, kept in RAM): keep the log under 20 MB
     -- apps started through D-Bus (Quick Look in Files: sushi) need the VM's software rendering too; tested in VMware
     if vm then hl.exec_cmd("dbus-update-activation-environment --systemd LIBGL_ALWAYS_SOFTWARE=1 XWAYLAND_NO_GLAMOR=1") end
+    -- in a VM the graphics library logs an error every frame (~1 MB a minute, kept in RAM): keep the log under 20 MB
     if vm then hl.exec_cmd([[while sleep 300; do for f in "$XDG_RUNTIME_DIR"/hypr/*/hyprland.log; do [ "$(stat -c %s "$f")" -gt 20000000 ] && : > "$f"; done; done]]) end
 end)
 
