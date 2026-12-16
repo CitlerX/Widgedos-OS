@@ -50,7 +50,7 @@ PanelWindow {
         const a = apps[ShellState.switcherIdx];
         ShellState.switcherOpen = false;
         ShellState.switchedAt = Date.now();
-        if (a && a.wins.length) Hypr.focus(a.wins[0]);
+        if (a && a.wins.length) Hypr.focusSoon(a.wins[0]);
     }
     function cancel() { ShellState.switcherOpen = false; ShellState.switchedAt = Date.now() }
 

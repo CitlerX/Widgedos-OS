@@ -31,7 +31,7 @@ PanelWindow {
         }
     }
     function close() { ShellState.overviewOpen = false }
-    function go(t) { close(); Hypr.focus(t) }
+    function go(t) { close(); Hypr.focusSoon(t) }
 
     readonly property int wsId: mon && mon.activeWorkspace ? mon.activeWorkspace.id : 1
     readonly property var desks: {

@@ -24,17 +24,35 @@ if vm then
     hl.env("XWAYLAND_NO_GLAMOR", "1")
 end
 
+-- a floating window (Settings, Store) always stays above tiled ones, so a tiled window brought forward would stay
+-- hidden behind it: float that one too, centred in the free area like macOS (below the menu bar, its title bar
+-- included, never bigger than the free area)
+local function floatOver(w)
+    if w.floating or not w.workspace or #hl.get_windows({ workspace = w.workspace, floating = true }) == 0 then return end
+    local sel = "address:" .. w.address
+    hl.dispatch(hl.dsp.window.float({ action = "on", window = sel }))
+    local m = w.monitor or hl.get_active_monitor()
+    if not m then return end
+    local sc, r, g, bar = m.scale or 1, m.reserved, 8, 30   -- gap, and the title bar drawn above the window
+    local ax, ay = m.x + r.left + g, m.y + r.top + g
+    local aw, ah = m.width / sc - r.left - r.right - 2 * g, m.height / sc - r.top - r.bottom - 2 * g - bar
+    local ww, wh = math.min(w.size.x, aw), math.min(w.size.y, ah)
+    hl.dispatch(hl.dsp.window.resize({ x = math.floor(ww), y = math.floor(wh), window = sel }))
+    hl.dispatch(hl.dsp.window.move({ x = math.floor(ax + (aw - ww) / 2), y = math.floor(ay + bar + (ah - wh) / 2), window = sel }))
+end
 -- a new window always gets the keyboard (on an empty desktop the shell's desktop layer kept it)
 hl.on("window.open", function(w)
-    local sel = "address:" .. w.address
-    -- a floating window (Settings, Store) always stays above tiled ones, so a new tiled window
-    -- (Super+Enter terminal) would open hidden behind it: float that one too, centred, like macOS
-    if not w.floating and w.workspace and #hl.get_windows({ workspace = w.workspace, floating = true }) > 0 then
-        hl.dispatch(hl.dsp.window.float({ action = "on", window = sel }))
-        hl.dispatch(hl.dsp.window.center({ window = sel }))
-    end
-    hl.dispatch(hl.dsp.focus({ window = sel }))
+    floatOver(w)
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
 end)
+-- the shell's app switcher and Overview bring a window to the front with this (hyprctl eval)
+function widgdows_raise(addr)
+    local w = hl.get_window("address:" .. addr)
+    if not w then return end
+    floatOver(w)
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = "address:" .. w.address }))
+end
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("widgdows-shell-start")   -- the shell, restarted if it stops (and its log shown if it can't start)
