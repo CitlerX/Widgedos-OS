@@ -30,6 +30,8 @@ PanelWindow {
     // (on top of the menu bar and every app); move away and it floats again
     readonly property bool notched: Prefs.notch && (edgeHover.hovered || (stay.running || hov.hovered) && wasNotched)
     property bool wasNotched: false
+    // with the menu bar it always hangs from the top edge, like the notch on a Mac
+    readonly property bool hang: notched || Prefs.showMenuBar
     onNotchedChanged: { if (notched) wasNotched = true; else wasNotched = false }
     Timer { id: stay; interval: 700 }
     Item {
@@ -79,7 +81,7 @@ PanelWindow {
         case "both": return Qt.size(400, 38);
         case "music": return Qt.size(360, 38);
         case "timer": return Qt.size(220, 38);
-        default: return win.notched ? Qt.size(230, 34) : Qt.size(180, Prefs.showMenuBar ? 26 : 34);
+        default: return win.notched ? Qt.size(230, 34) : Qt.size(180, Prefs.showMenuBar ? 28 : 34);
         }
     }
 
@@ -87,13 +89,13 @@ PanelWindow {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
         // in the macOS layout it hangs from the top of the screen like a notch
-        y: win.notched ? 0 : (Prefs.showMenuBar ? 3 : 8) * win.s
+        y: win.hang ? 0 : 8 * win.s
         Behavior on y { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }
         width: win.want.width * win.s
-        height: (win.want.height + (win.notched ? 4 : 0)) * win.s
+        height: (win.want.height + (win.hang ? 4 : 0)) * win.s
         radius: Math.min(height / 2, 36 * win.s)
-        topLeftRadius: win.notched ? 0 : radius
-        topRightRadius: win.notched ? 0 : radius
+        topLeftRadius: win.hang ? 0 : radius
+        topRightRadius: win.hang ? 0 : radius
         color: "black"
         clip: true
         Behavior on width { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }

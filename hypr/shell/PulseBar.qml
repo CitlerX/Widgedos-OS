@@ -235,7 +235,7 @@ PanelWindow {
                     Glyph { anchors.centerIn: parent; name: "downloads"; font.pixelSize: parent.width * 0.55; color: "white" }
                 }
                 // xdg-user-dir answers $HOME when no Downloads folder is set up, and xdg-open had no app for folders
-                onClicked: ShellState.run("d=$(xdg-user-dir DOWNLOAD 2>/dev/null); [ -n \"$d\" ] && [ \"$d\" != \"$HOME\" ] || d=$HOME/Downloads; mkdir -p \"$d\"; nautilus \"$d\"")
+                onClicked: ShellState.run("d=$(xdg-user-dir DOWNLOAD 2>/dev/null); [ -n \"$d\" ] && [ \"$d\" != \"$HOME\" ] || d=$HOME/Downloads; mkdir -p \"$d\"; nautilus --new-window \"$d\" >>\"$HOME/.cache/widgdows-dock.log\" 2>&1")
             }
             BarItem {
                 visible: Prefs.mac
@@ -245,7 +245,7 @@ PanelWindow {
                     color: Qt.rgba(1, 1, 1, 0.16); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.22)
                     Glyph { anchors.centerIn: parent; name: Sys.trash > 0 ? "trash" : "trashO"; font.pixelSize: parent.width * 0.58 }
                 }
-                onClicked: ShellState.run("nautilus trash:///")
+                onClicked: ShellState.run("nautilus --new-window trash:/// >>\"$HOME/.cache/widgdows-dock.log\" 2>&1")
             }
         }
     }

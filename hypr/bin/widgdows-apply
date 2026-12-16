@@ -25,4 +25,11 @@ if [ -f /etc/ly/config.ini ]; then
     sed -i 's|^#\? *shell *=.*|shell = false|' /etc/ly/config.ini     # nor ly's own "shell" (it came first, so session 0 was a text console)
     [ -f /etc/ly/save.txt ] && sed -i 's/^\([^:]*\):[0-9][0-9]*$/\1:0/' /etc/ly/save.txt
 fi
+# the graphical login screen (greetd + the Widgdows greeter) instead of ly's text one, switched once;
+# ly stays installed. The greeter falls back to a text login by itself if it can't start.
+if [ -f /usr/share/widgdows/greetd.toml ] && command -v greetd >/dev/null && [ ! -f /etc/greetd/.widgdows ]; then
+    install -Dm644 /usr/share/widgdows/greetd.toml /etc/greetd/config.toml && touch /etc/greetd/.widgdows
+    systemctl disable ly.service ly@tty1.service ly@tty2.service 2>/dev/null
+    systemctl enable -f greetd.service
+fi
 exit 0

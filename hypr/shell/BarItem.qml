@@ -38,7 +38,9 @@ Item {
         Text { id: tipText; anchors.centerIn: parent; text: b.tip; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 }
     }
     HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
-    TapHandler { id: tap; acceptedButtons: Qt.LeftButton; onTapped: b.clicked() }
+    // ReleaseWithinBounds: a click still counts if the pointer moved a little or the button was held a while
+    // (the magnifying dock moves under the pointer, and clicks on Downloads/Trash got lost)
+    TapHandler { id: tap; acceptedButtons: Qt.LeftButton; gesturePolicy: TapHandler.ReleaseWithinBounds; longPressThreshold: 0; onTapped: b.clicked() }
     TapHandler { acceptedButtons: Qt.RightButton; onTapped: (p, button) => b.rightClicked(p.position.x, p.position.y) }
     TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: b.middleClicked() }
     SequentialAnimation {
