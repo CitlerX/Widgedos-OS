@@ -46,11 +46,11 @@ PanelWindow {
         id: panel
         width: 400 * win.s
         height: col.implicitHeight + 40 * win.s
-        anchors.right: parent.right; anchors.rightMargin: (Prefs.mac ? 8 : 18) * win.s
+        anchors.right: parent.right; anchors.rightMargin: (Prefs.showMenuBar ? 8 : 18) * win.s
         // Orchard: above the PulseBar. macOS layout: under the menu bar, like Control Center
-        y: Prefs.mac ? (ShellState.controlsOpen ? 40 : 20) * win.s : parent.height - height - (ShellState.controlsOpen ? 96 : 60) * win.s
+        y: Prefs.showMenuBar ? (ShellState.controlsOpen ? 40 : 20) * win.s : parent.height - height - (ShellState.controlsOpen ? 96 : 60) * win.s
         opacity: ShellState.controlsOpen ? 1 : 0
-        scale: ShellState.controlsOpen ? 1 : 0.95; transformOrigin: Prefs.mac ? Item.TopRight : Item.BottomRight
+        scale: ShellState.controlsOpen ? 1 : 0.95; transformOrigin: Prefs.showMenuBar ? Item.TopRight : Item.BottomRight
         Behavior on opacity { NumberAnimation { duration: 180 } }
         Behavior on scale { NumberAnimation { duration: 240; easing.type: Easing.OutBack } }
         Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }

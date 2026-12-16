@@ -204,7 +204,7 @@ end
 -- on the left or right edge for half the screen, in a corner for a quarter (the title bar plugin calls
 -- widgdows_snap() when a drag ends); dragging it away again brings back its old size.
 -- Keys: Super+Ctrl+Left/Right halves, Super+Ctrl+Up fill, Super+Ctrl+Down back to the old size.
-local unsnapped = {}   -- window address -> size before it was snapped
+local unsnapped = {}   -- window address -> { w, h, x, y, floating } before it was snapped
 local function place(w, where)
     local sel = "address:" .. w.address
     local m = w.monitor or hl.get_active_monitor()
@@ -221,16 +221,20 @@ local function place(w, where)
         bottomleft = { ax, ay + hh + g, hw, hh }, bottomright = { ax + hw + g, ay + hh + g, hw, hh },
     })[where]
     if not box then return end
-    if not unsnapped[w.address] then unsnapped[w.address] = { w.size.x, w.size.y } end
+    if not unsnapped[w.address] then unsnapped[w.address] = { w.size.x, w.size.y, w.at.x, w.at.y, w.floating } end
     if not w.floating then hl.dispatch(hl.dsp.window.float({ action = "on", window = sel })) end
     hl.dispatch(hl.dsp.window.resize({ x = math.floor(box[3]), y = math.floor(box[4] - bar), window = sel }))
     hl.dispatch(hl.dsp.window.move({ x = math.floor(box[1]), y = math.floor(box[2] + bar), window = sel }))
 end
-local function restore(w)
+-- back to the size it had; from the keyboard (moveBack) also to where it was, or back into the tiling
+local function restore(w, moveBack)
     local old = w and unsnapped[w.address]
     if not old then return end
     unsnapped[w.address] = nil
-    hl.dispatch(hl.dsp.window.resize({ x = old[1], y = old[2], window = "address:" .. w.address }))
+    local sel = "address:" .. w.address
+    if moveBack and not old[5] then hl.dispatch(hl.dsp.window.float({ action = "off", window = sel })); return end
+    hl.dispatch(hl.dsp.window.resize({ x = old[1], y = old[2], window = sel }))
+    if moveBack then hl.dispatch(hl.dsp.window.move({ x = old[3], y = old[4], window = sel })) end
 end
 function widgdows_snap()
     local w, c, m = hl.get_active_window(), hl.get_cursor_pos(), hl.get_monitor_at_cursor()
@@ -257,7 +261,7 @@ hl.bind(mod .. " + CTRL + down",  function()
     local w = hl.get_active_window()
     if not w then return end
     if w.fullscreen and w.fullscreen ~= 0 then hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" })) end
-    restore(w)
+    restore(w, true)
 end)
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
