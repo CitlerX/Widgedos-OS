@@ -17,11 +17,12 @@ PanelWindow {
     WlrLayershell.namespace: "widgdows-desktop"
     // edit mode takes the keyboard, so Esc works without clicking the desktop first
     WlrLayershell.keyboardFocus: Widgets.editing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
-    // Esc: first drop the picked widgets, then the one being styled, then leave edit mode
     Shortcut {
         sequence: "Escape"; enabled: Widgets.editing; context: Qt.WindowShortcut
-        onActivated: { if (Widgets.picked.length) Widgets.picked = []; else if (Widgets.selected) Widgets.selected = ""; else Widgets.editing = false }
+        onActivated: win.back()
     }
+    // Esc or a click on the empty desktop: first drop the picked widgets, then the one being styled, then leave edit mode
+    function back() { if (Widgets.picked.length) Widgets.picked = []; else if (Widgets.selected) Widgets.selected = ""; else Widgets.editing = false }
     color: WallpaperEngine.active ? "transparent" : "black"
     readonly property Item glass: WallpaperEngine.active ? null : frost
 
@@ -52,7 +53,7 @@ PanelWindow {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: m => {
             if (m.button === Qt.RightButton) { menu.x = Math.min(m.x, win.width - menu.width - 8); menu.y = Math.min(m.y, win.height - menu.height - 8); menu.visible = true }
-            else { menu.visible = false; if (Widgets.editing) Widgets.editing = false }
+            else { menu.visible = false; if (Widgets.editing) win.back() }
         }
     }
 
