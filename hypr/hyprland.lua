@@ -24,7 +24,16 @@ if vm then
 end
 
 -- a new window always gets the keyboard (on an empty desktop the shell's desktop layer kept it)
-hl.on("window.open", function(w) hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address })) end)
+hl.on("window.open", function(w)
+    local sel = "address:" .. w.address
+    -- a floating window (Settings, Store) always stays above tiled ones, so a new tiled window
+    -- (Super+Enter terminal) would open hidden behind it: float that one too, centred, like macOS
+    if not w.floating and w.workspace and #hl.get_windows({ workspace = w.workspace, floating = true }) > 0 then
+        hl.dispatch(hl.dsp.window.float({ action = "on", window = sel }))
+        hl.dispatch(hl.dsp.window.center({ window = sel }))
+    end
+    hl.dispatch(hl.dsp.focus({ window = sel }))
+end)
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("widgdows-shell-start")   -- the shell, restarted if it stops (and its log shown if it can't start)
