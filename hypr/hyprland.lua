@@ -17,12 +17,22 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland")
 -- the shell's icon theme: without one, system icons (the installer, network settings) showed as pink/black squares
 hl.env("QS_ICON_THEME", "Adwaita")
-if vm then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end
+if vm then
+    hl.env("LIBGL_ALWAYS_SOFTWARE", "1")
+    -- X11 apps (Spotify, Steam) crashed Xwayland's 3D path in VMware and could freeze the desktop
+    hl.env("XWAYLAND_NO_GLAMOR", "1")
+end
+
+-- a new window always gets the keyboard (on an empty desktop the shell's desktop layer kept it)
+hl.on("window.open", function(w) hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address })) end)
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("widgdows-shell-start")   -- the shell, restarted if it stops (and its log shown if it can't start)
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("hypridle -c " .. W .. "/hypridle.conf")   -- locks before sleep
     -- the shell shows notifications itself (Pulse Island + Controls), so no separate notification daemon
+    -- in a VM the graphics library logs an error every frame (~1 MB a minute, kept in RAM): keep the log under 20 MB
+    if vm then hl.exec_cmd([[while sleep 300; do for f in "$XDG_RUNTIME_DIR"/hypr/*/hyprland.log; do [ "$(stat -c %s "$f")" -gt 20000000 ] && : > "$f"; done; done]]) end
 end)
 
 hl.config({
@@ -71,6 +81,20 @@ hl.animation({ leaf = "layersOut",   enabled = true, speed = 2,   bezier = "away
 hl.animation({ leaf = "workspaces",  enabled = true, speed = 4.5, bezier = "snappy", style = "slidefade 18%" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "snappy", style = "slidefadevert 30%" })
 
+-- Liquid Glass everywhere (System Settings > Appearance, saved in the shell's settings.json):
+-- app windows turn see-through and the blur above frosts what is behind them
+local pf = io.open((os.getenv("HOME") or "") .. "/.config/widgdows/settings.json")
+local glassAll = false
+if pf then glassAll = (pf:read("*a") or ""):find('"liquidGlass"%s*:%s*true') ~= nil; pf:close() end
+if glassAll then
+    -- a lens rather than plain blur (tried in VMware: plain opacity made dark windows look black)
+    hl.config({ decoration = { active_opacity = 0.88, inactive_opacity = 0.82, blur = { variant = "acrylic", brightness = 1.1, vibrancy = 0.4,
+        acrylic = { clarity = 0.03, refraction = 40, bulb = 40 } } } })
+    -- these make their own background see-through (kitty, GTK 4 apps through gtk.css, the shell's windows):
+    -- whole-window opacity on top would only fade their text
+    hl.window_rule({ match = { class = "^(kitty|org.gnome.*|org.quickshell)$" }, opacity = "1 override 1 override" })
+end
+
 -- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls (only where they draw something:
 -- their full-screen click-catchers are fully transparent, so the rest of the screen stays sharp)
 -- (desktop widgets bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
@@ -78,9 +102,16 @@ hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|control
 -- these animate themselves; the island, the minimize effect and the desktop should not slide around
 hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|board|appmenu|island|fx|desktop)$" }, no_anim = true })
 
+-- apps don't maximize themselves: kitty remembered the "maximized" state Hyprland reports for tiled windows and
+-- opened maximized over everything from its second start (the green button uses a dispatcher and still works)
+hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
+
 -- System Settings opens as a centred floating window
 -- (its size comes from the window itself, which fits it to the screen)
 hl.window_rule({ match = { class = "^org.quickshell$", title = "^(System Settings|Widgdows Store)$" }, float = true, center = true })
+-- ...and so do the tools it opens, or they would open behind it (a floating window stays above tiled ones)
+hl.window_rule({ match = { class = "^(nwg-look|nwg-displays|nm-connection-editor|org.pulseaudio.pavucontrol|blueman-manager)$" }, float = true, center = true })
+hl.window_rule({ match = { class = "^kitty$", title = "^Software Update$" }, float = true, center = true })
 
 -- macOS traffic lights on every window: the hyprbars plugin, built for this Hyprland version
 -- (packaged by Widgdows OS; after a Hyprland update widgdows-titlebars-build makes a new one in your home folder)
@@ -98,7 +129,7 @@ hl.on("config.reloaded", function()
     if not (hl.plugin and hl.plugin.hyprbars) then return end
     hl.config({ plugin = { hyprbars = {
         bar_height = 30,
-        bar_color = "rgba(262628f0)",
+        bar_color = glassAll and "rgba(26262899)" or "rgba(262628f0)",
         ["col.text"] = "rgba(ffffffc8)",
         bar_text_size = 11,
         bar_text_font = "Inter",
@@ -113,11 +144,11 @@ hl.on("config.reloaded", function()
         inactive_button_color = "rgba(58585cff)",
         on_double_click = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'",
     } } })
-    -- close, minimize (into the dock), full screen: left to right like macOS. Green is real full screen
-    -- (F11 or Super+F leaves it): a tiled window already fills its space, so "maximize" looked like nothing happened
+    -- close, minimize (into the dock), maximize: left to right like macOS (F11 or Super+F is full screen;
+    -- the green button used to be full screen too, which hid the dock and lights with no way back by mouse)
     hl.plugin.hyprbars.add_button({ bg_color = "rgba(ff5f57ff)", fg_color = "rgba(4d0000b0)", size = 13, icon = "×", action = "hyprctl dispatch 'hl.dsp.window.close()'" })
     hl.plugin.hyprbars.add_button({ bg_color = "rgba(febc2eff)", fg_color = "rgba(5a3a00b0)", size = 13, icon = "−", action = qs .. " ipc call windows minimize" })
-    hl.plugin.hyprbars.add_button({ bg_color = "rgba(28c840ff)", fg_color = "rgba(00440cb0)", size = 13, icon = "+", action = "hyprctl dispatch 'hl.dsp.window.fullscreen()'" })
+    hl.plugin.hyprbars.add_button({ bg_color = "rgba(28c840ff)", fg_color = "rgba(00440cb0)", size = 13, icon = "+", action = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'" })
     -- System Settings draws its own traffic lights in its sidebar
     hl.window_rule({ match = { class = "^org.quickshell$" }, ["hyprbars:no_bar"] = "true" })
 end)
@@ -140,7 +171,7 @@ hl.bind(mod .. " + Q",       hl.dsp.window.close())
 hl.bind(mod .. " + F",       hl.dsp.window.fullscreen())
 hl.bind("F11",               hl.dsp.window.fullscreen())   -- like Windows and browsers
 hl.bind(mod .. " + V",       hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mod .. " + L",       hl.dsp.exec_cmd("hyprlock -c " .. W .. "/hyprlock.conf"))
+hl.bind(mod .. " + L",       hl.dsp.exec_cmd("widgdows-lock"))
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
 hl.bind("Print",             hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
 hl.bind(mod .. " + left",  hl.dsp.focus({ direction = "left" }))

@@ -127,10 +127,15 @@ PanelWindow {
                 }
             }
 
-            // home: pinned + folders
-            ColumnLayout {
+            // home: pinned + folders. It scrolls when it doesn't fit, so the bottom row always stays inside the menu
+            Flickable {
                 visible: win.q.trim() === "" && win.view === "home"
-                Layout.fillWidth: true; Layout.fillHeight: true; spacing: 12 * win.s
+                Layout.fillWidth: true; Layout.fillHeight: true
+                clip: true; contentHeight: homeCol.implicitHeight; boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            ColumnLayout {
+                id: homeCol
+                width: parent.width; spacing: 12 * win.s
                 RowLayout {
                     Text { text: "Pinned"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 16 * win.s; font.weight: Font.Bold }
                     Item { Layout.fillWidth: true }
@@ -150,7 +155,7 @@ PanelWindow {
                 }
                 Text { text: "Folders"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 16 * win.s; font.weight: Font.Bold; topPadding: 6 * win.s }
                 GridLayout {
-                    Layout.fillWidth: true; columns: 4; rowSpacing: 14 * win.s; columnSpacing: 14 * win.s
+                    Layout.fillWidth: true; columns: 5; rowSpacing: 14 * win.s; columnSpacing: 10 * win.s
                     Repeater {
                         model: Find.folders
                         Item {
@@ -158,11 +163,11 @@ PanelWindow {
                             required property var modelData
                             readonly property var inside: win.apps.filter(e => Find.folderOf(e) === modelData.name)
                             visible: inside.length > 0
-                            Layout.fillWidth: true; implicitHeight: 150 * win.s
+                            Layout.fillWidth: true; implicitHeight: 140 * win.s
                             Rectangle {
                                 id: box
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                width: 112 * win.s; height: width; radius: 28 * win.s
+                                width: 104 * win.s; height: width; radius: 26 * win.s
                                 color: Qt.rgba(1, 1, 1, fh.hovered ? 0.16 : 0.10); border.width: 1; border.color: Theme.line
                                 scale: ft.pressed ? 0.94 : 1
                                 Behavior on scale { NumberAnimation { duration: 100 } }
@@ -180,7 +185,7 @@ PanelWindow {
                         }
                     }
                 }
-                Item { Layout.fillHeight: true }
+            }
             }
 
             // a folder, or all apps
@@ -239,7 +244,7 @@ PanelWindow {
             Column {
                 id: pcol; anchors.centerIn: parent; width: parent.width - 12 * win.s
                 Repeater {
-                    model: [["lock", "Lock", "hyprlock -c /usr/share/widgdows/hyprlock.conf"], ["sleepMode", "Sleep", "systemctl suspend"],
+                    model: [["lock", "Lock", "widgdows-lock"], ["sleepMode", "Sleep", "systemctl suspend"],
                             ["logout", "Sign out", "hyprctl dispatch 'hl.dsp.exit()'"], ["restart", "Restart", "systemctl reboot"], ["power", "Shut down", "systemctl poweroff"]]
                     Rectangle {
                         required property var modelData

@@ -85,8 +85,7 @@ PanelWindow {
                 Tile {
                     s: win.s; wide: false; Layout.fillWidth: true; icon: "darkMode"; lit: Prefs.darkMode
                     onToggled: {
-                        Prefs.darkMode = !Prefs.darkMode;
-                        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", Prefs.darkMode ? "prefer-dark" : "default"]);
+                        ShellState.setDark(!Prefs.darkMode);
                     }
                 }
                 Tile {
@@ -201,7 +200,7 @@ PanelWindow {
                 }
                 Item { Layout.fillWidth: true }
                 Repeater {
-                    model: [["cog", () => ShellState.openSettings("general")], ["lock", () => ShellState.run("hyprlock -c /usr/share/widgdows/hyprlock.conf")],
+                    model: [["cog", () => ShellState.openSettings("general")], ["lock", () => ShellState.run("widgdows-lock")],
                             ["logout", () => ShellState.run("hyprctl dispatch 'hl.dsp.exit()'")],
                             ["restart", () => ShellState.run("systemctl reboot")], ["power", () => ShellState.run("systemctl poweroff")]]
                     Rectangle {

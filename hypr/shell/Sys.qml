@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.UPower
 
@@ -37,7 +38,8 @@ Singleton {
     // keyboard layout (Alt+Shift switches between Danish and English)
     Process {
         id: kb; running: true
-        command: ["sh", "-c", "hyprctl devices -j | grep -o '\"active_keymap\": *\"[^\"]*\"' | tail -n1 | cut -d'\"' -f4"]
+        // the main keyboard's layout (the last keyboard listed is not always the one you type on)
+        command: ["sh", "-c", "hyprctl devices -j | awk -F'\"' '/\"active_keymap\"/ {k = $4} /\"main\": *true/ {print k; exit}'"]
         stdout: StdioCollector { onStreamFinished: sys.setLayout(text.trim()) }
     }
     function setLayout(name) {
@@ -48,4 +50,7 @@ Singleton {
     }
     function nextLayout() { Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", "next"]); kbLater.start() }
     Timer { id: kbLater; interval: 300; onTriggered: kb.running = true }
+    // Alt+Shift switches send an event; a trip to another console (Ctrl+Alt+F3) resets the layout without one
+    Connections { target: Hyprland; function onRawEvent(e) { if (e.name === "activelayout") kbLater.restart() } }
+    Timer { interval: 10000; running: true; repeat: true; onTriggered: kb.running = true }
 }

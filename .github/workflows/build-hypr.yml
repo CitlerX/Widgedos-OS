@@ -50,6 +50,8 @@ jobs:
           git config --system --add safe.directory '*'
 
       - name: Build Widgdows OS
+        env:
+          WIDGDOWS_BUILD: ${{ github.run_number }}   # package versions (2.0.<run>): installed systems see each build as an update
         run: sudo -H -E -u builder ./build-hypr.sh
 
       - name: Name of the ISO
@@ -78,6 +80,23 @@ jobs:
           tag="hypr-v$(date +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
           printf 'Widgdows OS, Hyprland edition: Arch Linux with Hyprland and the Widgdows desktop.\n\n%s\n\nTry it in VirtualBox (EFI on, 3D acceleration on) or write it to a USB stick with Rufus (DD mode) or Ventoy.\n' "$join" > notes.md
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target hyprland --prerelease --title "Widgdows OS Hyprland $(date +%Y.%m.%d)" --notes-file notes.md "${files[@]}"
+
+      - name: Publish the package repository (updates for installed systems)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # one fixed release, hypr-repo, holds the newest packages; installed systems have it in pacman.conf
+          cd repo-out
+          r=(--repo "$GITHUB_REPOSITORY")
+          gh release view hypr-repo "${r[@]}" >/dev/null 2>&1 || gh release create hypr-repo "${r[@]}" --target hyprland --prerelease \
+            --title "Widgdows OS package repository" --notes "The pacman repository installed Widgdows OS (Hyprland) systems update from. Every build replaces it. Not an ISO."
+          gh release upload hypr-repo "${r[@]}" --clobber *.pkg.tar.zst
+          gh release upload hypr-repo "${r[@]}" --clobber widgdows.db widgdows.files   # the index last, after the packages it lists
+          # packages from older builds go
+          gh release view hypr-repo "${r[@]}" --json assets --jq '.assets[].name' | while read -r a; do
+            [ -e "$a" ] || gh release delete-asset hypr-repo "$a" "${r[@]}" -y
+          done
 
   boot-test:
     name: Boot test (QEMU)

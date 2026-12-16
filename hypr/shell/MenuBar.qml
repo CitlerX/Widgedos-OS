@@ -41,7 +41,7 @@ PanelWindow {
                  ["cog", "System Settings…", () => ShellState.openSettings("general")], ["update", "Software Update…", () => ShellState.openSettings("update")], ["-"],
                  ["sleepMode", "Sleep", () => ShellState.run("systemctl suspend")], ["restart", "Restart…", () => ShellState.run("systemctl reboot")],
                  ["power", "Shut Down…", () => ShellState.run("systemctl poweroff")], ["-"],
-                 ["lock", "Lock Screen", () => ShellState.run("hyprlock -c /usr/share/widgdows/hyprlock.conf")], ["logout", "Log Out", () => Hypr.run("hl.dsp.exit()")]],
+                 ["lock", "Lock Screen", () => ShellState.run("widgdows-lock")], ["logout", "Log Out", () => Hypr.run("hl.dsp.exit()")]],
         app: [["about", "About " + bar.frontName, () => {
                   const e = bar.frontEntry;
                   Quickshell.execDetached(["zenity", "--info", "--no-markup", "--title", "About " + bar.frontName, "--text",

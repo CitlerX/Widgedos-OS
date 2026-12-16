@@ -1,7 +1,7 @@
 # Widgdows Shell: the Widgdows OS desktop for Hyprland (Quickshell), with its settings, wallpaper and font.
 # Built by build-hypr.sh from the files in ../ (the hypr folder).
 pkgname=widgdows-shell
-pkgver=2.0.0
+pkgver=2.0.${WIDGDOWS_BUILD:-0}   # the build number: every build is a newer version for pacman
 pkgrel=1
 pkgdesc="Widgdows OS desktop for Hyprland (Orchard): PulseBar, Pulse Island, Grove, Controls, desktop widgets, window animations, System Settings"
 arch=(any)
@@ -11,7 +11,7 @@ depends=(hyprland quickshell qt6-svg qt6-imageformats qt6-wayland hyprlock hyprp
          xdg-desktop-portal-hyprland xdg-desktop-portal-gtk kitty foot nautilus ttf-nerd-fonts-symbols inter-font
          noto-fonts noto-fonts-emoji brightnessctl playerctl networkmanager network-manager-applet bluez bluez-utils
          blueman pipewire pipewire-pulse wireplumber pavucontrol nwg-look nwg-displays grim slurp wl-clipboard hyprsunset power-profiles-daemon pacman-contrib pciutils
-         libnotify flatpak adwaita-icon-theme adwaita-icon-theme-legacy gsettings-desktop-schemas fakeroot sound-theme-freedesktop glib2 qt6-declarative curl git make gcc pkgconf nodejs wl-clipboard zenity)
+         libnotify flatpak adwaita-icon-theme adwaita-icon-theme-legacy gsettings-desktop-schemas fakeroot gnome-keyring zram-generator hypridle gnome-themes-extra sound-theme-freedesktop glib2 qt6-declarative curl git make gcc pkgconf nodejs wl-clipboard zenity)
 
 optdepends=('widgdows-hyprbars: title bars with traffic lights on every window'
             'linux-wallpaperengine: Wallpaper Engine wallpapers from Steam' 'steam: games, and Wallpaper Engine wallpapers')
@@ -20,7 +20,7 @@ package() {
   local h="$startdir/.."
   install -d "$pkgdir/usr/share/widgdows"
   cp -r "$h/shell" "$pkgdir/usr/share/widgdows/shell"
-  install -Dm644 "$h/hyprland.lua" "$h/hyprlock.conf" "$h/archinstall.json" "$h/os-release" -t "$pkgdir/usr/share/widgdows/"
+  install -Dm644 "$h/hyprland.lua" "$h/hyprlock.conf" "$h/hypridle.conf" "$h/archinstall.json" "$h/os-release" -t "$pkgdir/usr/share/widgdows/"
   install -Dm644 "$h"/wallpapers/*.png -t "$pkgdir/usr/share/widgdows/wallpapers/"
   install -Dm644 "$h"/wallpapers/*.png -t "$pkgdir/usr/share/backgrounds/widgdows/"
   # Orchard photo wallpapers (CC0, from budgie-backgrounds)
@@ -33,14 +33,21 @@ package() {
   install -Dm644 "$h"/feeds/feeds.js "$h"/feeds/widgdows-feeds.js -t "$pkgdir/usr/share/widgdows/feeds/"
   install -Dm644 "$h/fonts/Doto.ttf" "$pkgdir/usr/share/fonts/widgdows/Doto.ttf"
   install -Dm644 "$h/fonts/Doto-OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/Doto-OFL.txt"
-  install -Dm755 "$h"/bin/widgdows-session "$h"/bin/widgdows-apply "$h"/bin/widgdows-titlebars-build "$h"/bin/widgdows-shell-start -t "$pkgdir/usr/bin/"
+  install -Dm755 "$h"/bin/widgdows-session "$h"/bin/widgdows-apply "$h"/bin/widgdows-titlebars-build "$h"/bin/widgdows-shell-start "$h"/bin/widgdows-lock "$h"/bin/widgdows-glass -t "$pkgdir/usr/bin/"
   install -Dm644 "$h/skel/.config/hypr/hyprland.lua" "$pkgdir/etc/skel/.config/hypr/hyprland.lua"
   # apps draw no minimize/maximize/close buttons of their own: the traffic lights on every window do that
   # (GTK 3 and 4 read this key on Wayland)
   install -Dm644 /dev/stdin "$pkgdir/usr/share/glib-2.0/schemas/90_widgdows.gschema.override" <<'GS'
 [org.gnome.desktop.wm.preferences]
 button-layout=':'
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
 GS
+  # compressed swap in RAM: without swap, Steam's first update filled all memory and froze the system
+  printf '[zram0]\nzram-size = ram\ncompression-algorithm = zstd\nswap-priority = 100\n' | install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/zram-generator.conf"
+  printf 'vm.swappiness = 150\nvm.page-cluster = 0\n' | install -Dm644 /dev/stdin "$pkgdir/usr/lib/sysctl.d/99-widgdows-zram.conf"
   install -Dm644 /dev/stdin "$pkgdir/usr/share/wayland-sessions/widgdows.desktop" <<DESK
 [Desktop Entry]
 Name=Widgdows OS

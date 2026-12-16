@@ -1,0 +1,26 @@
+#!/bin/sh
+# Liquid Glass everywhere for apps that paint their own background: GTK 4 (gtk.css) and kitty.
+# Usage: widgdows-glass on|off. Only our own block in gtk.css is touched; the rest stays the user's.
+mode=$1
+css="$HOME/.config/gtk-4.0/gtk.css" kit="$HOME/.config/kitty"
+mkdir -p "$(dirname "$css")" "$kit"; touch "$css"
+sed -i '/^\/\* widgdows-glass start \*\//,/^\/\* widgdows-glass end \*\//d' "$css"
+: > "$kit/widgdows-glass.conf"
+if [ "$mode" = on ]; then
+    # light and dark in one: open apps follow a Light/Dark switch by themselves
+    cat >> "$css" <<'CSS'
+/* widgdows-glass start */
+:root { --window-bg-color: rgba(250,250,252,.55); --view-bg-color: rgba(255,255,255,.3); --headerbar-bg-color: rgba(255,255,255,.35);
+        --sidebar-bg-color: rgba(240,240,245,.35); --headerbar-backdrop-color: transparent; --sidebar-backdrop-color: transparent; }
+@media (prefers-color-scheme: dark) {
+    :root { --window-bg-color: rgba(30,30,36,.5); --view-bg-color: rgba(30,30,36,.25); --headerbar-bg-color: rgba(50,50,58,.3);
+            --sidebar-bg-color: rgba(40,40,48,.3); }
+}
+window { backdrop-filter: blur(20px); }
+/* widgdows-glass end */
+CSS
+    echo 'background_opacity 0.5' > "$kit/widgdows-glass.conf"
+fi
+grep -qx 'include widgdows-glass.conf' "$kit/kitty.conf" 2>/dev/null || echo 'include widgdows-glass.conf' >> "$kit/kitty.conf"
+pkill -USR1 -x kitty 2>/dev/null   # open kitty windows read their settings again
+exit 0
