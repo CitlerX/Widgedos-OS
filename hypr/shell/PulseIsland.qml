@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import Quickshell.Widgets
 import Quickshell.Bluetooth
 
@@ -15,9 +16,13 @@ PanelWindow {
     anchors { top: true }
     implicitWidth: 640 * s
     implicitHeight: 280 * s
-    exclusiveZone: Prefs.islandReserve && !Prefs.showMenuBar ? Math.round(46 * s) : 0
+    // with the menu bar: -1 so it sits up in the bar itself (0 put it below the bar, over the windows' traffic lights)
+    exclusiveZone: Prefs.showMenuBar ? -1 : Prefs.islandReserve ? Math.round(46 * s) : 0
     color: "transparent"
-    WlrLayershell.layer: WlrLayer.Top   // under full-screen apps
+    // Overlay like the menu bar it sits in (a later surface stays above it); hidden over a full-screen app instead
+    WlrLayershell.layer: WlrLayer.Overlay
+    readonly property var ws: { const m = Hyprland.monitorFor(modelData); return m ? m.activeWorkspace : null }
+    visible: !(ws && ws.hasFullscreen && ws.toplevels.values.some(t => ((t.lastIpcObject || {}).fullscreen | 0) & 2))
     WlrLayershell.namespace: "widgdows-island"
     mask: Region { item: island; Region { item: Prefs.notch ? edge : null } }
 
@@ -74,7 +79,7 @@ PanelWindow {
         case "both": return Qt.size(400, 38);
         case "music": return Qt.size(360, 38);
         case "timer": return Qt.size(220, 38);
-        default: return win.notched ? Qt.size(230, 34) : Qt.size(180, 34);
+        default: return win.notched ? Qt.size(230, 34) : Qt.size(180, Prefs.showMenuBar ? 26 : 34);
         }
     }
 
@@ -82,7 +87,7 @@ PanelWindow {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
         // in the macOS layout it hangs from the top of the screen like a notch
-        y: win.notched ? 0 : 8 * win.s
+        y: win.notched ? 0 : (Prefs.showMenuBar ? 3 : 8) * win.s
         Behavior on y { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }
         width: win.want.width * win.s
         height: (win.want.height + (win.notched ? 4 : 0)) * win.s
