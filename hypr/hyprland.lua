@@ -153,11 +153,11 @@ hl.on("config.reloaded", function()
         inactive_button_color = "rgba(58585cff)",
         on_double_click = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'",
     } } })
-    -- close, minimize (into the dock), maximize: left to right like macOS (F11 or Super+F is full screen;
-    -- the green button used to be full screen too, which hid the dock and lights with no way back by mouse)
+    -- close, minimize (into the dock), full screen: left to right like macOS (a double click on the title bar fills
+    -- the screen between the menu bar and the dock; in full screen, point at the top for the menu bar: Window > Full Screen)
     hl.plugin.hyprbars.add_button({ bg_color = "rgba(ff5f57ff)", fg_color = "rgba(4d0000b0)", size = 13, icon = "×", action = "hyprctl dispatch 'hl.dsp.window.close()'" })
     hl.plugin.hyprbars.add_button({ bg_color = "rgba(febc2eff)", fg_color = "rgba(5a3a00b0)", size = 13, icon = "−", action = qs .. " ipc call windows minimize" })
-    hl.plugin.hyprbars.add_button({ bg_color = "rgba(28c840ff)", fg_color = "rgba(00440cb0)", size = 13, icon = "+", action = "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = 1 })'" })
+    hl.plugin.hyprbars.add_button({ bg_color = "rgba(28c840ff)", fg_color = "rgba(00440cb0)", size = 13, icon = "+", action = "hyprctl dispatch 'hl.dsp.window.fullscreen()'" })
     -- System Settings draws its own traffic lights in its sidebar
     hl.window_rule({ match = { class = "^org.quickshell$" }, ["hyprbars:no_bar"] = "true" })
 end)
@@ -183,14 +183,82 @@ hl.bind(mod .. " + V",       hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + L",       hl.dsp.exec_cmd("widgdows-lock"))
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
 hl.bind("Print",             hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
+-- macOS screenshots: Super+Shift+3 the whole screen, Super+Shift+4 an area; saved in Pictures/Screenshots
+local shot = [[d="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"; mkdir -p "$d"; f="$d/Screenshot $(date '+%Y-%m-%d at %H.%M.%S').png"; ]]
+hl.bind(mod .. " + SHIFT + 3", hl.dsp.exec_cmd(shot .. [[grim "$f" && wl-copy < "$f" && notify-send -a Screenshot -i "$f" "Screenshot saved" "${f##*/}"]]))
+hl.bind(mod .. " + SHIFT + 4", hl.dsp.exec_cmd(shot .. [[g="$(slurp)" && grim -g "$g" "$f" && wl-copy < "$f" && notify-send -a Screenshot -i "$f" "Screenshot saved" "${f##*/}"]]))
+-- Super+Tab: the next window, brought to the front (like Cmd+Tab)
+hl.bind(mod .. " + TAB", function()
+    hl.dispatch(hl.dsp.window.cycle_next())
+    hl.dispatch(hl.dsp.window.bring_to_top())
+end)
 hl.bind(mod .. " + left",  hl.dsp.focus({ direction = "left" }))
 hl.bind(mod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mod .. " + down",  hl.dsp.focus({ direction = "down" }))
 for i = 1, 9 do
     hl.bind(mod .. " + " .. i,             hl.dsp.focus({ workspace = i }))
-    hl.bind(mod .. " + SHIFT + " .. i,     hl.dsp.window.move({ workspace = i }))
+    hl.bind(mod .. " + CTRL + " .. i,      hl.dsp.window.move({ workspace = i }))   -- (Super+Shift+3/4 are screenshots, like macOS)
 end
+-- macOS-style window tiling: drop a window dragged by its title bar on the top edge to fill the screen,
+-- on the left or right edge for half the screen, in a corner for a quarter (the title bar plugin calls
+-- widgdows_snap() when a drag ends); dragging it away again brings back its old size.
+-- Keys: Super+Ctrl+Left/Right halves, Super+Ctrl+Up fill, Super+Ctrl+Down back to the old size.
+local unsnapped = {}   -- window address -> size before it was snapped
+local function place(w, where)
+    local sel = "address:" .. w.address
+    local m = w.monitor or hl.get_active_monitor()
+    if not (m and where) then return end
+    if where == "fill" then hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "set", window = sel })); return end
+    local sc, r = m.scale or 1, m.reserved
+    local g, bar = 8, 30   -- gap, and the title bar drawn above the window
+    local ax, ay = m.x + r.left + g, m.y + r.top + g
+    local aw, ah = m.width / sc - r.left - r.right - 2 * g, m.height / sc - r.top - r.bottom - 2 * g
+    local hw, hh = (aw - g) / 2, (ah - g) / 2
+    local box = ({
+        left = { ax, ay, hw, ah }, right = { ax + hw + g, ay, hw, ah },
+        topleft = { ax, ay, hw, hh }, topright = { ax + hw + g, ay, hw, hh },
+        bottomleft = { ax, ay + hh + g, hw, hh }, bottomright = { ax + hw + g, ay + hh + g, hw, hh },
+    })[where]
+    if not box then return end
+    if not unsnapped[w.address] then unsnapped[w.address] = { w.size.x, w.size.y } end
+    if not w.floating then hl.dispatch(hl.dsp.window.float({ action = "on", window = sel })) end
+    hl.dispatch(hl.dsp.window.resize({ x = math.floor(box[3]), y = math.floor(box[4] - bar), window = sel }))
+    hl.dispatch(hl.dsp.window.move({ x = math.floor(box[1]), y = math.floor(box[2] + bar), window = sel }))
+end
+local function restore(w)
+    local old = w and unsnapped[w.address]
+    if not old then return end
+    unsnapped[w.address] = nil
+    hl.dispatch(hl.dsp.window.resize({ x = old[1], y = old[2], window = "address:" .. w.address }))
+end
+function widgdows_snap()
+    local w, c, m = hl.get_active_window(), hl.get_cursor_pos(), hl.get_monitor_at_cursor()
+    if not (w and c and m) then return end
+    local sc, e, corner = m.scale or 1, 3, 60
+    local x, y = c.x - m.x, c.y - m.y
+    local W, H = m.width / sc, m.height / sc
+    local left, right, top, bottom = x <= e, x >= W - 1 - e, y <= e, y >= H - 1 - e
+    local where
+    if (left or x < corner) and (top or y < corner) and (left or top) then where = "topleft"
+    elseif (right or x > W - corner) and (top or y < corner) and (right or top) then where = "topright"
+    elseif (left or x < corner) and (bottom or y > H - corner) and (left or bottom) then where = "bottomleft"
+    elseif (right or x > W - corner) and (bottom or y > H - corner) and (right or bottom) then where = "bottomright"
+    elseif top then where = "fill"
+    elseif left then where = "left"
+    elseif right then where = "right" end
+    if where then place(w, where) elseif w.floating then restore(w) end
+end
+hl.on("window.close", function(w) unsnapped[w.address] = nil end)
+hl.bind(mod .. " + CTRL + left",  function() local w = hl.get_active_window(); if w then place(w, "left") end end)
+hl.bind(mod .. " + CTRL + right", function() local w = hl.get_active_window(); if w then place(w, "right") end end)
+hl.bind(mod .. " + CTRL + up",    function() local w = hl.get_active_window(); if w then place(w, "fill") end end)
+hl.bind(mod .. " + CTRL + down",  function()
+    local w = hl.get_active_window()
+    if not w then return end
+    if w.fullscreen and w.fullscreen ~= 0 then hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" })) end
+    restore(w)
+end)
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
