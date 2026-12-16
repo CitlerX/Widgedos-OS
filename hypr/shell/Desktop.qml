@@ -128,6 +128,49 @@ PanelWindow {
             color: Theme.accent; opacity: 0.9
         }
     }
+    // the frames of some widgets, by id
+    function framesOf(ids) { const l = []; for (let i = 0; i < frames.count; i++) { const o = frames.itemAt(i); if (o && ids.indexOf(o.wid) >= 0) l.push(o) } return l }
+    // save new places; a grouped widget that moved takes the rest of its group along by the same amount
+    function save(pos) {
+        for (const o of framesOf(Object.keys(pos))) {
+            if (!o.cfg.group) continue;
+            const dx = pos[o.wid][0] - o.fx, dy = pos[o.wid][1] - o.fy;
+            for (const p of framesOf(Widgets.items.filter(i => i.group === o.cfg.group).map(i => i.id))) if (!pos[p.wid]) pos[p.wid] = [p.fx + dx, p.fy + dy];
+        }
+        Widgets.moveMany(pos);
+    }
+    // line the picked widgets up: "left", "top", "middle" (same centre line), or "even" (the same gap between each)
+    function align(how) {
+        const l = framesOf(Widgets.picked), pos = {}; if (l.length < 2) return;
+        const W = win.width, H = win.height;
+        if (how === "left") { const x = Math.min(...l.map(o => o.x)); for (const o of l) pos[o.wid] = [x / W, o.y / H] }
+        else if (how === "top") { const y = Math.min(...l.map(o => o.y)); for (const o of l) pos[o.wid] = [o.x / W, y / H] }
+        else if (how === "middle") { const c = l.reduce((a, o) => a + o.y + o.height / 2, 0) / l.length; for (const o of l) pos[o.wid] = [o.x / W, (c - o.height / 2) / H] }
+        else {   // spread along the direction they are already spread in, keeping the first and the last where they are
+            const sx = Math.max(...l.map(o => o.x)) - Math.min(...l.map(o => o.x)), sy = Math.max(...l.map(o => o.y)) - Math.min(...l.map(o => o.y)), hz = sx >= sy;
+            l.sort((a, b) => hz ? a.x - b.x : a.y - b.y);
+            const a = l[0], z = l[l.length - 1], used = l.reduce((t, o) => t + (hz ? o.width : o.height), 0);
+            const gap = ((hz ? z.x + z.width - a.x : z.y + z.height - a.y) - used) / (l.length - 1);
+            let at = hz ? a.x : a.y;
+            for (const o of l) { pos[o.wid] = hz ? [at / W, o.y / H] : [o.x / W, at / H]; at += (hz ? o.width : o.height) + gap }
+        }
+        save(pos);
+    }
+    // arrow keys: move the picked widgets (or the one being styled) one grid step; with Shift five
+    function nudge(dx, dy) {
+        const ids = Widgets.picked.length ? Widgets.picked : Widgets.selected ? [Widgets.selected] : [];
+        const g = Widgets.grid * win.s, pos = {};
+        for (const o of framesOf(ids)) pos[o.wid] = [(o.x + dx * g) / win.width, (o.y + dy * g) / win.height];
+        if (Object.keys(pos).length) save(pos);
+    }
+    Shortcut { sequence: "Left"; enabled: Widgets.editing; onActivated: win.nudge(-1, 0) }
+    Shortcut { sequence: "Right"; enabled: Widgets.editing; onActivated: win.nudge(1, 0) }
+    Shortcut { sequence: "Up"; enabled: Widgets.editing; onActivated: win.nudge(0, -1) }
+    Shortcut { sequence: "Down"; enabled: Widgets.editing; onActivated: win.nudge(0, 1) }
+    Shortcut { sequence: "Shift+Left"; enabled: Widgets.editing; onActivated: win.nudge(-5, 0) }
+    Shortcut { sequence: "Shift+Right"; enabled: Widgets.editing; onActivated: win.nudge(5, 0) }
+    Shortcut { sequence: "Shift+Up"; enabled: Widgets.editing; onActivated: win.nudge(0, -5) }
+    Shortcut { sequence: "Shift+Down"; enabled: Widgets.editing; onActivated: win.nudge(0, 5) }
     // "Tidy up": every widget onto the grid
     function tidy() {
         const G = Widgets.grid * win.s, pos = {};
@@ -148,7 +191,7 @@ PanelWindow {
         Row {
             id: doneRow; anchors.centerIn: parent; spacing: 12 * win.s
             readonly property string selGroup: Widgets.groupOf(Widgets.selected)
-            Text { anchors.verticalCenter: parent.verticalCenter; text: Widgets.picked.length ? Widgets.picked.length + " picked" : "Drag to move · click to style · Shift+click to pick several · Esc to finish"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 15 * win.s }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: Widgets.picked.length ? Widgets.picked.length + " picked" : "Drag to move · click to style · Shift+click to pick several · arrows nudge · Esc to finish"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 15 * win.s }
             component Pill: Rectangle {
                 property string label
                 property bool on: false
@@ -160,8 +203,12 @@ PanelWindow {
                 HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: parent.hit() }
             }
-            Pill { label: "Snap"; on: Widgets.snap; onHit: Widgets.setSnap(!Widgets.snap) }
-            Pill { label: "Tidy up"; onHit: win.tidy() }
+            Pill { visible: Widgets.picked.length < 2; label: "Snap"; on: Widgets.snap; onHit: Widgets.setSnap(!Widgets.snap) }
+            Pill { visible: Widgets.picked.length < 2; label: "Tidy up"; onHit: win.tidy() }
+            Pill { visible: Widgets.picked.length >= 2; label: "Align left"; onHit: win.align("left") }
+            Pill { visible: Widgets.picked.length >= 2; label: "Align top"; onHit: win.align("top") }
+            Pill { visible: Widgets.picked.length >= 2; label: "Centre row"; onHit: win.align("middle") }
+            Pill { visible: Widgets.picked.length >= 3; label: "Space evenly"; onHit: win.align("even") }
             Pill { visible: Widgets.picked.length >= 2; label: "Group"; onHit: Widgets.group(Widgets.picked) }
             Pill { visible: !Widgets.picked.length && doneRow.selGroup !== ""; label: "Ungroup"; onHit: Widgets.ungroup(doneRow.selGroup) }
             Rectangle {
