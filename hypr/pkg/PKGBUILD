@@ -3,6 +3,7 @@
 pkgname=widgdows-shell
 pkgver=2.0.${WIDGDOWS_BUILD:-0}   # the build number: every build is a newer version for pacman
 pkgrel=1
+install=widgdows-shell.install   # runs widgdows-apply after an update, so fixes to it reach installed systems
 pkgdesc="Widgdows OS desktop for Hyprland (Orchard): PulseBar, Pulse Island, Grove, Controls, desktop widgets, window animations, System Settings"
 arch=(any)
 url="https://github.com/CitlerX/Widgedos-OS"
@@ -56,6 +57,10 @@ Comment=Hyprland with the Widgdows desktop
 Exec=widgdows-session
 Type=Application
 DESK
+  # the login screen lists only this session (widgdows-apply points ly here): it preselected plain "Hyprland"
+  # before, which skips widgdows-session (and its backup shell start)
+  install -d "$pkgdir/usr/share/widgdows/wayland-sessions"
+  ln -s /usr/share/wayland-sessions/widgdows.desktop "$pkgdir/usr/share/widgdows/wayland-sessions/widgdows.desktop"
   install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/widgdows-store.desktop" <<DESK
 [Desktop Entry]
 Type=Application

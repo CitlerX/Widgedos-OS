@@ -13,4 +13,15 @@ sed -i '/^\[widgdows\]/,/^$/ s|^Server = .*|Server = https://github.com/CitlerX/
 # the login screen starts in the password field (ly picks the only user by itself); typing the password into
 # the user field gave "authentication error" on the first login (tested in VMware)
 [ -f /etc/ly/config.ini ] && sed -i 's/^#\? *default_input *=.*/default_input = password/' /etc/ly/config.ini
+# ly lists only the Widgdows OS session: it preselected "Hyprland" (plain Hyprland, no widgdows-session) on the
+# first login. The saved session number of each user goes back to 0, the only entry now.
+if [ -f /etc/ly/config.ini ]; then
+    if grep -q '^#\? *waylandsessions *=' /etc/ly/config.ini; then
+        sed -i 's|^#\? *waylandsessions *=.*|waylandsessions = /usr/share/widgdows/wayland-sessions|' /etc/ly/config.ini
+    else
+        echo 'waylandsessions = /usr/share/widgdows/wayland-sessions' >> /etc/ly/config.ini
+    fi
+    sed -i 's|^#\? *xinitrc *=.*|xinitrc = null|' /etc/ly/config.ini   # no "xinitrc" entry in the list either
+    [ -f /etc/ly/save.txt ] && sed -i 's/^\([^:]*\):[0-9][0-9]*$/\1:0/' /etc/ly/save.txt
+fi
 exit 0
