@@ -14,6 +14,6 @@ Rectangle {
         color: "white"
         Behavior on x { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
     }
-    TapHandler { onTapped: { sw.checked = !sw.checked; sw.toggled(sw.checked) } }
+    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { sw.checked = !sw.checked; sw.toggled(sw.checked) } }
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 }

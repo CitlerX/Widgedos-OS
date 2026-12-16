@@ -18,7 +18,7 @@ Rectangle {
                 width: Math.max(70, t.implicitWidth + 24); height: 22; radius: 6
                 color: seg.current === index ? Qt.rgba(1, 1, 1, 0.26) : "transparent"
                 Text { id: t; anchors.centerIn: parent; text: modelData; color: "white"; font.family: Theme.ui; font.pixelSize: 13 }
-                TapHandler { onTapped: { seg.current = index; seg.picked(index) } }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { seg.current = index; seg.picked(index) } }
             }
         }
     }

@@ -506,15 +506,19 @@ Card {
     // app shortcuts: icons that open the apps
     Component {
         id: appsV
-        Flow {
-            spacing: 12 * w.s
+        Row {
+            id: ar
+            spacing: 8 * w.s
+            readonly property var apps: w.v.ids.map(id => DesktopEntries.byId(id) || DesktopEntries.heuristicLookup(id)).filter(e => !!e).slice(0, 8)
+            readonly property real cell: Math.min(60 * w.s, (width - (apps.length - 1) * spacing) / Math.max(1, apps.length))   // all on one row
+            topPadding: Math.max(0, (height - cell * 0.72 - 20 * w.s) / 2)
             T { visible: !w.v.ids.length; text: "Add apps in this widget's settings"; color: Theme.dim; font.pixelSize: 13 * w.s }
             Repeater {
-                model: w.v.ids.map(id => DesktopEntries.byId(id) || DesktopEntries.heuristicLookup(id)).filter(e => !!e).slice(0, 8)
+                model: ar.apps
                 Column {
                     required property var modelData
-                    width: 56 * w.s; spacing: 4 * w.s
-                    IconImage { anchors.horizontalCenter: parent.horizontalCenter; implicitSize: 42 * w.s; asynchronous: true; source: Quickshell.iconPath(modelData.icon, "application-x-executable") }
+                    width: ar.cell; spacing: 4 * w.s
+                    IconImage { anchors.horizontalCenter: parent.horizontalCenter; implicitSize: ar.cell * 0.72; asynchronous: true; source: Quickshell.iconPath(modelData.icon, "application-x-executable") }
                     T { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData.name; font.pixelSize: 11 * w.s }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                     TapHandler { enabled: !Widgets.editing; onTapped: modelData.execute() }

@@ -10,7 +10,7 @@ Item {
     readonly property var it: Widgets.itemOf(Widgets.selected)
     readonly property var kind: it ? Widgets.kind(it.type) : null
     visible: !!it
-    width: 330; height: Math.min(col.implicitHeight + 36, 820)
+    width: 330; height: Math.min(col.implicitHeight + 36, 820, parent ? parent.height - y - 24 : 820)   // fits small screens
     GlassPanel { anchors.fill: parent; radius: 26; bezel: 22; fill: 0.82; tint: 0.04 }
     MouseArea { anchors.fill: parent }
 
@@ -35,7 +35,7 @@ Item {
         spacing: 10
         RowLayout {
             Text { Layout.fillWidth: true; text: ins.kind ? ins.kind.name : ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 17; font.weight: Font.Bold }
-            Glyph { name: "close"; font.pixelSize: 18; color: Theme.dim; TapHandler { onTapped: Widgets.selected = "" } }
+            Glyph { name: "close"; font.pixelSize: 18; color: Theme.dim; TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.selected = "" } }
         }
         Label { text: "Colour" }
         Flow {
@@ -49,7 +49,7 @@ Item {
                     border.width: (ins.it && (ins.it.hue || "") === modelData) ? 2.5 : 1
                     border.color: (ins.it && (ins.it.hue || "") === modelData) ? "white" : Qt.rgba(1, 1, 1, 0.3)
                     Text { visible: !modelData; anchors.centerIn: parent; text: "A"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 11; font.weight: Font.Bold }
-                    TapHandler { onTapped: Widgets.setStyle(ins.it.id, "hue", modelData) }
+                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.setStyle(ins.it.id, "hue", modelData) }
                 }
             }
         }
@@ -78,7 +78,7 @@ Item {
                     Finish { anchors.fill: parent; fin: modelData; radius: 8; tone: "#3a3d44" }
                     Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: (ins.it && (ins.it.fin || "") === modelData) ? 2.5 : 0; border.color: Theme.accent }
                     Text { visible: !modelData; anchors.centerIn: parent; text: "Glass"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 9 }
-                    TapHandler { onTapped: Widgets.setStyle(ins.it.id, "fin", modelData) }
+                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.setStyle(ins.it.id, "fin", modelData) }
                     HoverHandler { id: fh }
                     ToolTipText { visible: fh.hovered; text: modelData ? modelData.charAt(0).toUpperCase() + modelData.slice(1) : "Liquid glass" }
                 }
@@ -103,7 +103,7 @@ Item {
             ColumnLayout {
                 required property var modelData
                 Layout.fillWidth: true; spacing: 4
-                Label { text: modelData[1] }
+                Label { text: modelData[1]; textFormat: Text.PlainText }
                 RowLayout {   // pick a picture or a folder
                     visible: modelData[3] === "file" || modelData[3] === "folder"
                     Layout.fillWidth: true
@@ -119,7 +119,7 @@ Item {
                         anchors.fill: parent; anchors.margins: 6; clip: true; contentHeight: area.implicitHeight; boundsBehavior: Flickable.StopAtBounds
                         TextEdit {
                             id: area
-                            width: af.width; wrapMode: TextEdit.Wrap; color: Theme.text; selectByMouse: true; selectionColor: Theme.accent
+                            width: af.width; height: Math.max(implicitHeight, af.height); wrapMode: TextEdit.Wrap;   // the whole box takes the click color: Theme.text; selectByMouse: true; selectionColor: Theme.accent
                             font.family: modelData[0] === "html" ? "monospace" : Theme.ui; font.pixelSize: 12
                             text: ins.it && ins.it[modelData[0]] !== undefined ? String(ins.it[modelData[0]]) : ""
                             // saved shortly after typing stops, so nothing is lost when the editor closes
@@ -127,7 +127,7 @@ Item {
                             onTextChanged: if (activeFocus && ins.it) { saveLater.wid = ins.it.id; saveLater.value = text; saveLater.restart() }
                             onEditingFinished: if (saveLater.running) { saveLater.stop(); saveLater.triggered() }
                             Timer { id: saveLater; interval: 700; property string wid; property string value; onTriggered: Widgets.setStyle(wid, modelData[0], value) }
-                            Text { visible: !area.text; text: modelData[2]; color: Theme.dim; font: area.font; width: parent.width; wrapMode: Text.Wrap }
+                            Text { visible: !area.text; text: modelData[2]; textFormat: Text.PlainText; color: Theme.dim; font: area.font; width: parent.width; wrapMode: Text.Wrap }
                         }
                     }
                 }
@@ -142,7 +142,7 @@ Item {
                         echoMode: modelData[0] === "token" ? TextInput.Password : TextInput.Normal
                         text: ins.it && modelData[0] !== "token" ? String(ins.it[modelData[0]] !== undefined ? ins.it[modelData[0]] : "") : ""
                         onEditingFinished: { if (modelData[0] === "token") { if (text.trim()) Feeds.setDiscordToken(text.trim()); text = "" } else Widgets.setStyle(ins.it.id, modelData[0], text.trim()) }
-                        Text { visible: !fld.text; text: modelData[2]; color: Theme.dim; font: fld.font }
+                        Text { visible: !fld.text; text: modelData[2]; textFormat: Text.PlainText; color: Theme.dim; font: fld.font }
                     }
                 }
             }

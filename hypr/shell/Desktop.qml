@@ -17,11 +17,12 @@ PanelWindow {
     WlrLayershell.namespace: "widgdows-desktop"
     // edit mode takes the keyboard, so Esc works without clicking the desktop first
     WlrLayershell.keyboardFocus: Widgets.editing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
-    // Esc: first drop the picked widgets, then the one being styled, then leave edit mode
     Shortcut {
         sequence: "Escape"; enabled: Widgets.editing; context: Qt.WindowShortcut
-        onActivated: { if (Widgets.picked.length) Widgets.picked = []; else if (Widgets.selected) Widgets.selected = ""; else Widgets.editing = false }
+        onActivated: win.back()
     }
+    // Esc or a click on the empty desktop: first drop the picked widgets, then the one being styled, then leave edit mode
+    function back() { if (Widgets.picked.length) Widgets.picked = []; else if (Widgets.selected) Widgets.selected = ""; else Widgets.editing = false }
     color: WallpaperEngine.active ? "transparent" : "black"
     readonly property Item glass: WallpaperEngine.active ? null : frost
 
@@ -52,7 +53,7 @@ PanelWindow {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: m => {
             if (m.button === Qt.RightButton) { menu.x = Math.min(m.x, win.width - menu.width - 8); menu.y = Math.min(m.y, win.height - menu.height - 8); menu.visible = true }
-            else { menu.visible = false; if (Widgets.editing) Widgets.editing = false }
+            else { menu.visible = false; if (Widgets.editing) win.back() }
         }
     }
 
@@ -128,6 +129,58 @@ PanelWindow {
             color: Theme.accent; opacity: 0.9
         }
     }
+    // the frames of some widgets, by id
+    function framesOf(ids) { const l = []; for (let i = 0; i < frames.count; i++) { const o = frames.itemAt(i); if (o && ids.indexOf(o.wid) >= 0) l.push(o) } return l }
+    // save new places; a grouped widget that moved takes the rest of its group along by the same amount
+    function save(pos) {
+        for (const o of framesOf(Object.keys(pos))) {
+            if (!o.cfg.group) continue;
+            const dx = pos[o.wid][0] - o.fx, dy = pos[o.wid][1] - o.fy;
+            for (const p of framesOf(Widgets.items.filter(i => i.group === o.cfg.group).map(i => i.id))) if (!pos[p.wid]) pos[p.wid] = [p.fx + dx, p.fy + dy];
+        }
+        Widgets.moveMany(pos);
+    }
+    // line the picked widgets up: "left", "top", "middle" (same centre line), or "even" (the same gap between each)
+    function align(how) {
+        const l = framesOf(Widgets.picked), pos = {}; if (l.length < 2) return;
+        const W = win.width, H = win.height;
+        if (how === "left") { const x = Math.min(...l.map(o => o.x)); for (const o of l) pos[o.wid] = [x / W, o.y / H] }
+        else if (how === "top") { const y = Math.min(...l.map(o => o.y)); for (const o of l) pos[o.wid] = [o.x / W, y / H] }
+        else if (how === "middle") { const c = l.reduce((a, o) => a + o.y + o.height / 2, 0) / l.length; for (const o of l) pos[o.wid] = [o.x / W, (c - o.height / 2) / H] }
+        else {   // spread along the direction they are already spread in, keeping the first and the last where they are
+            const sx = Math.max(...l.map(o => o.x)) - Math.min(...l.map(o => o.x)), sy = Math.max(...l.map(o => o.y)) - Math.min(...l.map(o => o.y)), hz = sx >= sy;
+            l.sort((a, b) => hz ? a.x - b.x : a.y - b.y);
+            const a = l[0], z = l[l.length - 1], used = l.reduce((t, o) => t + (hz ? o.width : o.height), 0);
+            const gap = ((hz ? z.x + z.width - a.x : z.y + z.height - a.y) - used) / (l.length - 1);
+            let at = hz ? a.x : a.y;
+            for (const o of l) { pos[o.wid] = hz ? [at / W, o.y / H] : [o.x / W, at / H]; at += (hz ? o.width : o.height) + gap }
+        }
+        save(pos);
+    }
+    // arrow keys: move the picked widgets (or the one being styled) one grid step; with Shift five
+    function nudge(dx, dy) {
+        const ids = Widgets.picked.length ? Widgets.picked : Widgets.selected ? [Widgets.selected] : [];
+        const g = Widgets.grid * win.s, pos = {};
+        for (const o of framesOf(ids)) pos[o.wid] = [(o.x + dx * g) / win.width, (o.y + dy * g) / win.height];
+        if (Object.keys(pos).length) save(pos);
+    }
+    Shortcut { sequence: "Left"; enabled: Widgets.editing; onActivated: win.nudge(-1, 0) }
+    Shortcut { sequence: "Right"; enabled: Widgets.editing; onActivated: win.nudge(1, 0) }
+    Shortcut { sequence: "Up"; enabled: Widgets.editing; onActivated: win.nudge(0, -1) }
+    Shortcut { sequence: "Down"; enabled: Widgets.editing; onActivated: win.nudge(0, 1) }
+    Shortcut { sequence: "Shift+Left"; enabled: Widgets.editing; onActivated: win.nudge(-5, 0) }
+    Shortcut { sequence: "Shift+Right"; enabled: Widgets.editing; onActivated: win.nudge(5, 0) }
+    Shortcut { sequence: "Shift+Up"; enabled: Widgets.editing; onActivated: win.nudge(0, -5) }
+    Shortcut { sequence: "Shift+Down"; enabled: Widgets.editing; onActivated: win.nudge(0, 5) }
+    // a new widget goes in the first free place on the grid (top to bottom, left to right), not on top of another one
+    function freeSpot(w, h) {
+        const g = Widgets.grid * win.s, gap = 16 * win.s, top = (Prefs.showMenuBar ? 60 : 24) * win.s, rs = [];
+        for (let i = 0; i < frames.count; i++) { const o = frames.itemAt(i); if (o) rs.push([o.x - gap, o.y - gap, o.x + o.width + gap, o.y + o.height + gap]) }
+        for (let y = Math.ceil(top / g) * g; y + h < win.height * 0.6; y += g)
+            for (let x = Math.ceil(24 * win.s / g) * g; x + w < win.width - 24 * win.s; x += g)
+                if (!rs.some(r => x < r[2] && x + w > r[0] && y < r[3] && y + h > r[1])) return [x / win.width, y / win.height];
+        return [0.42, 0.30];
+    }
     // "Tidy up": every widget onto the grid
     function tidy() {
         const G = Widgets.grid * win.s, pos = {};
@@ -148,7 +201,7 @@ PanelWindow {
         Row {
             id: doneRow; anchors.centerIn: parent; spacing: 12 * win.s
             readonly property string selGroup: Widgets.groupOf(Widgets.selected)
-            Text { anchors.verticalCenter: parent.verticalCenter; text: Widgets.picked.length ? Widgets.picked.length + " picked" : "Drag to move · click to style · Shift+click to pick several · Esc to finish"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 15 * win.s }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: Widgets.picked.length ? Widgets.picked.length + " picked" : "Drag to move · click to style · Shift+click to pick several · arrows nudge · Esc to finish"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 15 * win.s }
             component Pill: Rectangle {
                 property string label
                 property bool on: false
@@ -158,21 +211,26 @@ PanelWindow {
                 color: on ? Theme.accent : Qt.rgba(1, 1, 1, ph.hovered ? 0.22 : 0.12)
                 Text { id: pl; anchors.centerIn: parent; text: parent.label; color: "white"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.DemiBold }
                 HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: parent.hit() }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: parent.hit() }
             }
-            Pill { label: "Snap"; on: Widgets.snap; onHit: Widgets.setSnap(!Widgets.snap) }
-            Pill { label: "Tidy up"; onHit: win.tidy() }
+            Pill { visible: Widgets.picked.length < 2; label: "Snap"; on: Widgets.snap; onHit: Widgets.setSnap(!Widgets.snap) }
+            Pill { visible: Widgets.picked.length < 2; label: "Tidy up"; onHit: win.tidy() }
+            Pill { visible: Widgets.picked.length >= 2; label: "Align left"; onHit: win.align("left") }
+            Pill { visible: Widgets.picked.length >= 2; label: "Align top"; onHit: win.align("top") }
+            Pill { visible: Widgets.picked.length >= 2; label: "Centre row"; onHit: win.align("middle") }
+            Pill { visible: Widgets.picked.length >= 3; label: "Space evenly"; onHit: win.align("even") }
             Pill { visible: Widgets.picked.length >= 2; label: "Group"; onHit: Widgets.group(Widgets.picked) }
             Pill { visible: !Widgets.picked.length && doneRow.selGroup !== ""; label: "Ungroup"; onHit: Widgets.ungroup(doneRow.selGroup) }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 88 * win.s; height: 34 * win.s; radius: height / 2; color: Theme.accent
                 Text { anchors.centerIn: parent; text: "Done"; color: "white"; font.family: Theme.ui; font.pixelSize: 15 * win.s; font.weight: Font.DemiBold }
-                TapHandler { onTapped: Widgets.editing = false }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.editing = false }
             }
         }
     }
     WidgetInspector {
+        z: 1   // over the gallery on small screens
         visible: Widgets.editing && !!it
         // on the other side of the screen from the widget being styled
         x: it && it.x > 0.45 ? 30 * win.s : parent.width - width - 30 * win.s
@@ -180,6 +238,7 @@ PanelWindow {
     }
     WidgetGallery {
         id: gallery
+        place: (w, h) => win.freeSpot(w, h)
         visible: Widgets.editing
         s: win.s; glass: win.glass
         anchors.horizontalCenter: parent.horizontalCenter
@@ -210,7 +269,7 @@ PanelWindow {
                         Text { text: modelData[1]; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s }
                     }
                     HoverHandler { id: mh }
-                    TapHandler { onTapped: { menu.visible = false; modelData[2]() } }
+                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { menu.visible = false; modelData[2]() } }
                 }
             }
         }

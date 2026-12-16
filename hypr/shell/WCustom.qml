@@ -35,7 +35,7 @@ Card {
     }
     Text {
         id: inner
-        anchors.fill: parent
+        anchors.fill: parent; clip: true   // HTML taller than the widget stays inside the glass
         textFormat: Text.RichText; wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         text: w.out; color: w.fg; font.family: w.ui; font.pixelSize: 30 * w.s
