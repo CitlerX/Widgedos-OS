@@ -43,7 +43,7 @@ ShellRoot {
         function onAuthFailure(message) {
             busy = false; status = "Wrong password"; pw.text = ""; shake.restart();
         }
-        function onError(error) { busy = false; status = String(error) }
+        function onError(error) { busy = false; if (status !== "Wrong password") status = String(error) }   // greetd closes after a failure
         function onReadyToLaunch() { launched.running = true }
     }
 
