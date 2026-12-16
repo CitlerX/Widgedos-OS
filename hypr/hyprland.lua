@@ -125,6 +125,15 @@ end
 -- drag to the screen edges or Super+Ctrl+arrows still tiles them
 if macLayout then
     hl.config({ decoration = { rounding = 12 } })
+    -- macOS motion: windows grow in quickly from a little smaller without bouncing, shrink and fade away,
+    -- desktops slide sideways as whole screens
+    hl.curve("mac",    { type = "bezier", points = { {0.25, 0.9}, {0.3, 1} } })
+    hl.curve("macOut", { type = "bezier", points = { {0.4, 0}, {0.9, 0.6} } })
+    hl.animation({ leaf = "windowsIn",  enabled = true, speed = 2.6, bezier = "mac",    style = "popin 90%" })
+    hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.8, bezier = "macOut", style = "popin 94%" })
+    hl.animation({ leaf = "fadeIn",     enabled = true, speed = 2.2, bezier = "mac" })
+    hl.animation({ leaf = "fadeOut",    enabled = true, speed = 1.8, bezier = "macOut" })
+    hl.animation({ leaf = "workspaces", enabled = true, speed = 4,   bezier = "mac",    style = "slide" })
     hl.window_rule({ match = { class = ".*" }, float = true, center = true })
 end
 if glassAll then

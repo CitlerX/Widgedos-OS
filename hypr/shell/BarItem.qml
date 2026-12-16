@@ -45,6 +45,7 @@ Item {
     TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: b.middleClicked() }
     SequentialAnimation {
         id: hop
+        loops: Prefs.mac ? 3 : 1   // macOS: the icon keeps bouncing while the app starts
         NumberAnimation { target: b; property: "bounce"; to: b.u * 0.45; duration: 220; easing.type: Easing.OutQuad }
         NumberAnimation { target: b; property: "bounce"; to: 0; duration: 260; easing.type: Easing.OutBounce }
     }
