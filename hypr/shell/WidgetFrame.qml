@@ -14,6 +14,7 @@ Item {
     property Item glass: null
     property real areaW: 1920
     property real areaH: 1080
+    z: drag.active ? 10 : follows ? 9 : 0     // the widget being dragged (and its group) goes over the others
     width: view.item ? view.item.implicitWidth : 10
     height: view.item ? view.item.implicitHeight : 10
 
@@ -87,7 +88,7 @@ Item {
         onActiveTranslationChanged: if (active) f.snapTo(x0 + activeTranslation.x, y0 + activeTranslation.y)
         onActiveChanged: {
             Widgets.dragging = active;
-            if (active) { x0 = f.x; y0 = f.y; Widgets.selected = f.wid; Widgets.dragDx = 0; Widgets.dragDy = 0; Widgets.dragGroup = f.cfg.group || ""; return }
+            if (active) { x0 = f.x; y0 = f.y; Widgets.dragDx = 0; Widgets.dragDy = 0; Widgets.dragGroup = f.cfg.group || ""; return }
             const pos = {}, dx = f.x - x0, dy = f.y - y0;
             pos[f.wid] = [f.x / f.areaW, f.y / f.areaH];
             if (f.cfg.group) for (const o of f.parent.children) if (o !== f && o.wid !== undefined && o.cfg.group === f.cfg.group) pos[o.wid] = [o.fx + dx / f.areaW, o.fy + dy / f.areaH];

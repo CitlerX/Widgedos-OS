@@ -10,7 +10,7 @@ Item {
     readonly property var it: Widgets.itemOf(Widgets.selected)
     readonly property var kind: it ? Widgets.kind(it.type) : null
     visible: !!it
-    width: 330; height: Math.min(col.implicitHeight + 36, 820)
+    width: 330; height: Math.min(col.implicitHeight + 36, 820, parent ? parent.height - y - 24 : 820)   // fits small screens
     GlassPanel { anchors.fill: parent; radius: 26; bezel: 22; fill: 0.82; tint: 0.04 }
     MouseArea { anchors.fill: parent }
 
