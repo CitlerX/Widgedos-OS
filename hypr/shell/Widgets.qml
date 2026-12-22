@@ -224,7 +224,6 @@ Singleton {
         if (t.accent) Prefs.accent = t.accent;
     }
     function applyPreset(p) {
-        if (p.layout && p.layout !== Prefs.layout) { Prefs.layout = p.layout; Prefs.reloadHypr() }
         if (p.wallpaper) Prefs.wallpaper = p.wallpaper;
         if (p.accent) Prefs.accent = p.accent;
         save(JSON.parse(JSON.stringify(p.items)));

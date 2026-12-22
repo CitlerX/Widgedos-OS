@@ -48,32 +48,31 @@ PanelWindow {
 
     Rectangle {
         id: menu
-        width: 250 * win.s; height: col.implicitHeight + 12 * win.s; radius: 12 * win.s
+        width: 250 * win.s; height: col.implicitHeight + 10 * win.s; radius: Theme.r.menu * win.s
         // at the pointer, kept on the screen (above the pointer when there is no room below, as in the taskbar)
         x: win.m ? Math.max(8, Math.min(win.m.x, win.width - width - 8)) : 0
         y: win.m ? (win.m.y + height + 8 > win.height ? Math.max(8, win.m.y - height) : win.m.y) : 0
-        color: Qt.rgba(0.14, 0.14, 0.15, Prefs.reduceTransparency ? 1 : 0.94)
-        border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
+        color: Theme.a(Theme.glassSolid, Prefs.reduceTransparency ? 1 : 0.96)
+        border.width: 1; border.color: Theme.edge
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         Column {
-            id: col; anchors.centerIn: parent; width: parent.width - 12 * win.s
+            id: col; anchors.centerIn: parent; width: parent.width - 10 * win.s
             Text {   // the app's name
-                width: parent.width; leftPadding: 12 * win.s; topPadding: 6 * win.s; bottomPadding: 6 * win.s; elide: Text.ElideRight
-                text: win.m && win.m.entry ? win.m.entry.name : ""; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 12 * win.s; font.weight: Font.DemiBold
+                width: parent.width; leftPadding: 12 * win.s; topPadding: 4 * win.s; bottomPadding: 4 * win.s; elide: Text.ElideRight
+                text: win.m && win.m.entry ? win.m.entry.name : ""; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 11 * win.s; font.weight: Font.DemiBold
             }
             Repeater {
                 model: win.items
                 Item {
                     required property var modelData
-                    width: col.width; height: modelData[0] === "-" ? 9 * win.s : 34 * win.s
-                    Rectangle { visible: modelData[0] === "-"; anchors.centerIn: parent; width: parent.width - 16 * win.s; height: 1; color: Qt.rgba(1, 1, 1, 0.12) }
+                    width: col.width; height: modelData[0] === "-" ? 9 * win.s : 24 * win.s
+                    Rectangle { visible: modelData[0] === "-"; anchors.centerIn: parent; width: parent.width - 16 * win.s; height: 1; color: Theme.fg(0.12) }
                     Rectangle {
-                        visible: modelData[0] !== "-"; anchors.fill: parent; radius: 7 * win.s
-                        color: mh.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                        visible: modelData[0] !== "-"; anchors.fill: parent; radius: Theme.r.row * win.s
+                        color: mh.hovered ? Theme.accent : "transparent"
                         Row {
                             anchors.verticalCenter: parent.verticalCenter; x: 10 * win.s; spacing: 10 * win.s
-                            Glyph { name: modelData[0]; font.pixelSize: 16 * win.s; color: Theme.dim }
-                            Text { text: modelData[1] || ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13.5 * win.s }
+                            Text { text: modelData[1] || ""; color: mh.hovered ? "white" : Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s }
                         }
                         HoverHandler { id: mh; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: { const f = modelData[2]; f(); win.close() } }   // f first: it reads the menu

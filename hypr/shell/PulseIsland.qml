@@ -90,7 +90,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         // in the macOS layout it hangs from the top of the screen like a notch
         y: win.hang ? 0 : 8 * win.s
-        Behavior on y { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }
+        Behavior on y { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         width: win.want.width * win.s
         height: (win.want.height + (win.hang ? 4 : 0)) * win.s
         radius: Math.min(height / 2, 36 * win.s)
@@ -98,8 +98,8 @@ PanelWindow {
         topRightRadius: win.hang ? 0 : radius
         color: "black"
         clip: true
-        Behavior on width { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }
-        Behavior on height { SpringAnimation { spring: 4.2; damping: 0.36; epsilon: 0.4 } }
+        Behavior on width { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+        Behavior on height { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
         TapHandler {
             onTapped: {
@@ -112,17 +112,17 @@ PanelWindow {
         SystemClock { id: clk; precision: SystemClock.Minutes }
         Text {
             visible: opacity > 0; opacity: win.mode === "idle" ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 180 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.popOut } }
             anchors.centerIn: parent
             text: Qt.formatTime(clk.date, Prefs.clock24 ? "HH:mm" : "h:mm") + "   " + Qt.formatDate(clk.date, "ddd d")
-            color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold
+            color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold
         }
 
         // compact: equaliser, the song (title, then artist), a divider and the time (and a running timer)
         Item {
             anchors.fill: parent; anchors.leftMargin: 16 * win.s; anchors.rightMargin: 16 * win.s
             visible: opacity > 0; opacity: ["music", "timer", "both"].indexOf(win.mode) >= 0 ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 180 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.popOut } }
             Row {   // equaliser
                 id: eq
                 anchors.verticalCenter: parent.verticalCenter
@@ -150,9 +150,9 @@ PanelWindow {
                 x: eq.width + 10 * win.s
                 width: parent.width - x - right.width - 12 * win.s; clip: true
                 spacing: 6 * win.s
-                Text { id: songT; anchors.baseline: artT.baseline; text: Player.title; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold
+                Text { id: songT; anchors.baseline: artT.baseline; text: Player.title; color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold
                        width: Math.min(implicitWidth, parent.width * 0.68); elide: Text.ElideRight }
-                Text { id: artT; anchors.verticalCenter: parent.verticalCenter; text: Player.artist; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 12 * win.s
+                Text { id: artT; anchors.verticalCenter: parent.verticalCenter; text: Player.artist; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.ui; font.pixelSize: 12 * win.s
                        width: Math.min(implicitWidth, parent.width - songT.width - 6 * win.s); elide: Text.ElideRight }
             }
             Row {
@@ -167,7 +167,7 @@ PanelWindow {
                 Text {
                     visible: win.mode !== "timer"; anchors.verticalCenter: parent.verticalCenter
                     text: Qt.formatTime(clk.date, Prefs.clock24 ? "HH:mm" : "h:mm")
-                    color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 }
+                    color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 }
                 }
             }
         }
@@ -176,7 +176,7 @@ PanelWindow {
         RowLayout {
             anchors.fill: parent; anchors.margins: 14 * win.s; spacing: 12 * win.s
             visible: opacity > 0; opacity: win.mode === "note" ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.popOut } }
             ClippingRectangle {
                 Layout.preferredWidth: 46 * win.s; Layout.preferredHeight: 46 * win.s; radius: 12 * win.s; color: "#2c2c2e"
                 Image {
@@ -187,8 +187,8 @@ PanelWindow {
             }
             ColumnLayout {
                 Layout.fillWidth: true; spacing: 1
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: win.visit ? win.visit.title || win.visit.app || "" : ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold }
-                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: win.visit ? (win.visit.body || win.visit.app || "").replace(/<[^>]*>/g, "") : ""; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 13 * win.s }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: win.visit ? win.visit.title || win.visit.app || "" : ""; color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold }
+                Text { Layout.fillWidth: true; elide: Text.ElideRight; text: win.visit ? (win.visit.body || win.visit.app || "").replace(/<[^>]*>/g, "") : ""; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.ui; font.pixelSize: 13 * win.s }
             }
         }
 
@@ -196,12 +196,12 @@ PanelWindow {
         RowLayout {
             anchors.fill: parent; anchors.leftMargin: 18 * win.s; anchors.rightMargin: 14 * win.s; spacing: 12 * win.s
             visible: opacity > 0; opacity: win.mode === "phones" ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.popOut } }
             Glyph { name: "headphones"; font.pixelSize: 26 * win.s }
             Column {
                 Layout.fillWidth: true
-                Text { text: "Connected"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 11 * win.s }
-                Text { width: parent.width; elide: Text.ElideRight; text: win.visit && win.visit.name ? win.visit.name : ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.DemiBold }
+                Text { text: "Connected"; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.ui; font.pixelSize: 11 * win.s }
+                Text { width: parent.width; elide: Text.ElideRight; text: win.visit && win.visit.name ? win.visit.name : ""; color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.DemiBold }
             }
             Ring {
                 visible: !!(win.visit && win.visit.dev && win.visit.dev.batteryAvailable)
@@ -215,14 +215,14 @@ PanelWindow {
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 18 * win.s; spacing: 12 * win.s
             visible: opacity > 0; opacity: win.mode === "open" ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 220 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.popOut } }
             RowLayout {
                 spacing: 14 * win.s
                 Vinyl { Layout.preferredWidth: 84 * win.s; Layout.preferredHeight: 84 * win.s; size: 84 * win.s; art: Player.art; spinning: Player.playing }
                 ColumnLayout {
                     Layout.fillWidth: true; spacing: 2
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.title || "Nothing playing"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 16 * win.s; font.weight: Font.Bold }
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.artist || (Player.active ? Player.active.identity : "Open Spotify to play music"); color: Theme.dim; font.family: Theme.ui; font.pixelSize: 13 * win.s }
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.title || "Nothing playing"; color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 16 * win.s; font.weight: Font.Bold }
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: Player.artist || (Player.active ? Player.active.identity : "Open Spotify to play music"); color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.ui; font.pixelSize: 13 * win.s }
                     Item { Layout.preferredHeight: 6 * win.s }
                     Rectangle {
                         Layout.fillWidth: true; height: 4 * win.s; radius: 2 * win.s; color: Qt.rgba(1, 1, 1, 0.2)
@@ -258,7 +258,7 @@ PanelWindow {
                         required property var modelData
                         width: tl.implicitWidth + 34 * win.s; height: 28 * win.s; radius: height / 2; color: "#2c2c2e"
                         Text { id: tl; x: 12 * win.s; anchors.verticalCenter: parent.verticalCenter; text: Timers.fmt(Timers.left(modelData)); color: "#ff9f0a"; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 } }
-                        Glyph { anchors.right: parent.right; anchors.rightMargin: 8 * win.s; anchors.verticalCenter: parent.verticalCenter; name: "close"; font.pixelSize: 14 * win.s; color: Theme.dim; TapHandler { onTapped: Timers.cancel(modelData.id) } }
+                        Glyph { anchors.right: parent.right; anchors.rightMargin: 8 * win.s; anchors.verticalCenter: parent.verticalCenter; name: "close"; font.pixelSize: 14 * win.s; color: Qt.rgba(1, 1, 1, 0.6); TapHandler { onTapped: Timers.cancel(modelData.id) } }
                     }
                 }
             }

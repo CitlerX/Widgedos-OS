@@ -47,7 +47,7 @@ Item {
                     width: 22; height: 22; radius: 11
                     color: modelData || "transparent"
                     border.width: (ins.it && (ins.it.hue || "") === modelData) ? 2.5 : 1
-                    border.color: (ins.it && (ins.it.hue || "") === modelData) ? "white" : Qt.rgba(1, 1, 1, 0.3)
+                    border.color: (ins.it && (ins.it.hue || "") === modelData) ? "white" : Theme.fg(0.3)
                     Text { visible: !modelData; anchors.centerIn: parent; text: "A"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 11; font.weight: Font.Bold }
                     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.setStyle(ins.it.id, "hue", modelData) }
                 }
@@ -74,7 +74,7 @@ Item {
                 Item {
                     required property string modelData
                     width: 40; height: 30
-                    Rectangle { anchors.fill: parent; radius: 8; color: Qt.rgba(1, 1, 1, 0.1) }
+                    Rectangle { anchors.fill: parent; radius: 8; color: Theme.fg(0.1) }
                     Finish { anchors.fill: parent; fin: modelData; radius: 8; tone: "#3a3d44" }
                     Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: (ins.it && (ins.it.fin || "") === modelData) ? 2.5 : 0; border.color: Theme.accent }
                     Text { visible: !modelData; anchors.centerIn: parent; text: "Glass"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 9 }
@@ -113,7 +113,7 @@ Item {
                 }
                 Rectangle {   // several lines (notes, HTML)
                     visible: modelData[3] === "area"
-                    Layout.fillWidth: true; implicitHeight: 120; radius: 7; color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.line
+                    Layout.fillWidth: true; implicitHeight: 120; radius: 7; color: Theme.fg(0.08); border.width: 1; border.color: Theme.line
                     Flickable {
                         id: af
                         anchors.fill: parent; anchors.margins: 6; clip: true; contentHeight: area.implicitHeight; boundsBehavior: Flickable.StopAtBounds
@@ -135,7 +135,7 @@ Item {
                 }
                 Rectangle {
                     visible: !(modelData[3] === "file" || modelData[3] === "folder" || modelData[3] === "area")
-                    Layout.fillWidth: true; implicitHeight: 28; radius: 7; color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.line
+                    Layout.fillWidth: true; implicitHeight: 28; radius: 7; color: Theme.fg(0.08); border.width: 1; border.color: Theme.line
                     TextInput {
                         id: fld
                         anchors.fill: parent; anchors.margins: 6; clip: true; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13

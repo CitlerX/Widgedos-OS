@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 
 // The desktop on each screen: the wallpaper and the Orchard widgets (under all windows).
 // "Edit widgets" lifts it above the windows: widgets wiggle, can be moved and removed, and the gallery adds new ones.
@@ -89,16 +90,23 @@ PanelWindow {
     property int rev: 0
     Connections { target: Widgets; function onItemsChanged() { win.sync() } }
     Component.onCompleted: sync()
+    // the widgets step back (40 %, no colour) while an app is in front and come back on the bare desktop
+    readonly property var hws: { const m = Hyprland.monitorFor(modelData); return m ? m.activeWorkspace : null }
+    readonly property bool busy: !Widgets.editing && !!hws && hws.toplevels.values.some(t => !Hypr.isMinimized(t))
     Item {
         anchors.fill: parent
         visible: Prefs.showWidgets || Widgets.editing
+        opacity: win.busy ? 0.4 : 1
+        Behavior on opacity { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+        layer.enabled: win.busy
+        layer.effect: MultiEffect { saturation: -1 }
         // edit mode: a frame around each group of widgets
         Repeater {
             model: Widgets.editing ? win.groupBoxes() : []
             Rectangle {
                 required property var modelData
                 x: modelData.x - 12 * win.s; y: modelData.y - 12 * win.s; width: modelData.w + 24 * win.s; height: modelData.h + 24 * win.s
-                radius: 44 * win.s; color: Qt.rgba(1, 1, 1, 0.05); border.width: 1.5; border.color: Qt.rgba(1, 1, 1, 0.35)
+                radius: 44 * win.s; color: Theme.fg(0.05); border.width: 1.5; border.color: Theme.fg(0.35)
             }
         }
         Repeater {
@@ -208,7 +216,7 @@ PanelWindow {
                 signal hit()
                 anchors.verticalCenter: parent.verticalCenter
                 width: pl.implicitWidth + 28 * win.s; height: 34 * win.s; radius: height / 2
-                color: on ? Theme.accent : Qt.rgba(1, 1, 1, ph.hovered ? 0.22 : 0.12)
+                color: on ? Theme.accent : Theme.fg(ph.hovered ? 0.22 : 0.12)
                 Text { id: pl; anchors.centerIn: parent; text: parent.label; color: "white"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.DemiBold }
                 HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
                 TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: parent.hit() }

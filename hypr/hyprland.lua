@@ -47,9 +47,25 @@ local function floatOver(w)
     hl.dispatch(hl.dsp.window.resize({ x = math.floor(ww), y = math.floor(wh), window = sel }))
     hl.dispatch(hl.dsp.window.move({ x = math.floor(ax + (aw - ww) / 2), y = math.floor(ay + bar + (ah - wh) / 2), window = sel }))
 end
+-- a new floating window opens a step right and down from the app's window in front of it, like macOS
+-- (the first one is centred by the float rule); back to the top left of the free area when it would not fit
+local function cascade(w)
+    local prev = hl.get_active_window()
+    if not w.floating or not prev or prev.address == w.address or not prev.floating or prev.class ~= w.class
+        or not prev.workspace or not w.workspace or prev.workspace.id ~= w.workspace.id then return end
+    local m = w.monitor or hl.get_active_monitor()
+    if not m then return end
+    local sc, r, g, bar, step = m.scale or 1, m.reserved, 8, 30, 26
+    local ax, ay = m.x + r.left + g, m.y + r.top + g + bar
+    local bx, by = m.x + m.width / sc - r.right - g, m.y + m.height / sc - r.bottom - g
+    local x, y = prev.at.x + step, prev.at.y + step
+    if x + w.size.x > bx or y + w.size.y > by then x, y = ax, ay end
+    hl.dispatch(hl.dsp.window.move({ x = math.floor(x), y = math.floor(y), window = "address:" .. w.address }))
+end
 -- a new window always gets the keyboard (on an empty desktop the shell's desktop layer kept it)
 hl.on("window.open", function(w)
     floatOver(w)
+    pcall(cascade, w)
     hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
 end)
 -- the shell's app switcher and Overview bring a window to the front with this (hyprctl eval)
@@ -77,15 +93,15 @@ hl.config({
         gaps_in = 6,
         gaps_out = 16,
         border_size = 1,
-        col = { active_border = "rgba(ffffff55)", inactive_border = "rgba(ffffff14)" },
+        col = { active_border = "rgba(ffffff26)", inactive_border = "rgba(ffffff14)" },
         layout = "dwindle",
     },
     decoration = {
-        rounding = 20,
+        rounding = 14,
         rounding_power = 2.4,
         active_opacity = 1.0,
         inactive_opacity = 0.97,
-        shadow = { enabled = true, range = 28, render_power = 3, color = 0x99000000 },
+        shadow = { enabled = true, range = 48, render_power = 3, color = 0x61000000 },
         blur = { enabled = true, size = 9, passes = 4, vibrancy = 0.25, contrast = 1.05, brightness = 0.9, noise = 0.015, popups = true },
     },
     animations = { enabled = true },
@@ -94,54 +110,47 @@ hl.config({
     input = {
         kb_layout = kb,
         kb_options = "grp:alt_shift_toggle",
-        follow_mouse = 1,
+        follow_mouse = 2,   -- click to focus like macOS; scrolling still reaches the window under the pointer
         touchpad = { natural_scroll = true },
     },
 })
 
--- Orchard window animations: windows spring open and shrink away, everything moves with one soft spring.
--- (Minimize is drawn by the shell: the window flows into its place in the PulseBar.)
-hl.curve("glide",  { type = "bezier", points = { {0.22, 1}, {0.36, 1} } })
-hl.curve("snappy", { type = "bezier", points = { {0.32, 0.72}, {0, 1} } })
-hl.curve("away",   { type = "bezier", points = { {0.55, 0}, {1, 0.45} } })
-hl.curve("soft",   { type = "spring", mass = 1, stiffness = 220, damping = 24 })
-hl.curve("bouncy", { type = "spring", mass = 1, stiffness = 260, damping = 19 })
-hl.animation({ leaf = "windowsIn",   enabled = true, speed = 4,   spring = "bouncy", style = "popin 82%" })
-hl.animation({ leaf = "windowsOut",  enabled = true, speed = 2.5, bezier = "away",   style = "popin 86%" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 4,   spring = "soft" })
-hl.animation({ leaf = "fadeIn",      enabled = true, speed = 2.5, bezier = "glide" })
-hl.animation({ leaf = "fadeOut",     enabled = true, speed = 2,   bezier = "away" })
-hl.animation({ leaf = "fadeSwitch",  enabled = true, speed = 3,   bezier = "glide" })
-hl.animation({ leaf = "border",      enabled = true, speed = 4,   bezier = "glide" })
-hl.animation({ leaf = "layersIn",    enabled = true, speed = 3,   bezier = "snappy", style = "slide" })
-hl.animation({ leaf = "layersOut",   enabled = true, speed = 2,   bezier = "away",   style = "fade" })
-hl.animation({ leaf = "workspaces",  enabled = true, speed = 4.5, bezier = "snappy", style = "slidefade 18%" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "snappy", style = "slidefadevert 30%" })
+-- one motion for the whole system (redesign/design-direction.md): a spring without overshoot, ~300 ms.
+-- Windows grow in from a little smaller and fade, close quicker; desktops slide as whole screens.
+-- (Minimize is drawn by the shell: the window flows into its place in the dock.)
+hl.curve("mac",    { type = "bezier", points = { {0.25, 0.9}, {0.3, 1} } })
+hl.curve("macOut", { type = "bezier", points = { {0.4, 0}, {0.9, 0.6} } })
+hl.animation({ leaf = "windowsIn",   enabled = true, speed = 2.6, bezier = "mac",    style = "popin 92%" })
+hl.animation({ leaf = "windowsOut",  enabled = true, speed = 1.8, bezier = "macOut", style = "popin 95%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 3,   bezier = "mac" })
+hl.animation({ leaf = "fadeIn",      enabled = true, speed = 2.2, bezier = "mac" })
+hl.animation({ leaf = "fadeOut",     enabled = true, speed = 1.6, bezier = "macOut" })
+hl.animation({ leaf = "fadeSwitch",  enabled = true, speed = 2,   bezier = "mac" })
+hl.animation({ leaf = "border",      enabled = true, speed = 2,   bezier = "mac" })
+hl.animation({ leaf = "layersIn",    enabled = true, speed = 2.2, bezier = "mac",    style = "fade" })
+hl.animation({ leaf = "layersOut",   enabled = true, speed = 1.6, bezier = "macOut", style = "fade" })
+hl.animation({ leaf = "workspaces",  enabled = true, speed = 3.5, bezier = "mac",    style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "mac", style = "slidefadevert 20%" })
 
 -- Liquid Glass everywhere (System Settings > Appearance, saved in the shell's settings.json):
 -- app windows turn see-through and the blur above frosts what is behind them
 local pf = io.open((os.getenv("HOME") or "") .. "/.config/widgdows/settings.json")
-local glassAll, macLayout = false, true
+local glassAll, light, still = false, false, false
 if pf then
     local txt = pf:read("*a") or ""
     glassAll = txt:find('"liquidGlass"%s*:%s*true') ~= nil
-    macLayout = txt:find('"layout"%s*:%s*"orchard"') == nil   -- the macOS layout is the default
+    light = txt:find('"darkMode"%s*:%s*false') ~= nil
+    still = txt:find('"reduceMotion"%s*:%s*true') ~= nil
     pf:close()
 end
--- macOS layout: windows float freely where they open (no tiling) with smaller, Mac-like corners;
--- drag to the screen edges or Super+Ctrl+arrows still tiles them
-if macLayout then
-    hl.config({ decoration = { rounding = 12 } })
-    -- macOS motion: windows grow in quickly from a little smaller without bouncing, shrink and fade away,
-    -- desktops slide sideways as whole screens
-    hl.curve("mac",    { type = "bezier", points = { {0.25, 0.9}, {0.3, 1} } })
-    hl.curve("macOut", { type = "bezier", points = { {0.4, 0}, {0.9, 0.6} } })
-    hl.animation({ leaf = "windowsIn",  enabled = true, speed = 2.6, bezier = "mac",    style = "popin 90%" })
-    hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.8, bezier = "macOut", style = "popin 94%" })
-    hl.animation({ leaf = "fadeIn",     enabled = true, speed = 2.2, bezier = "mac" })
-    hl.animation({ leaf = "fadeOut",    enabled = true, speed = 1.8, bezier = "macOut" })
-    hl.animation({ leaf = "workspaces", enabled = true, speed = 4,   bezier = "mac",    style = "slide" })
-    hl.window_rule({ match = { class = ".*" }, float = true, center = true })
+-- windows float freely where they open (no tiling); drag to the screen edges or Super+Ctrl+arrows still tiles them
+hl.window_rule({ match = { class = ".*" }, float = true, center = true })
+if light then hl.config({ general = { col = { active_border = "rgba(00000029)", inactive_border = "rgba(0000001a)" } } }) end
+-- Reduce motion (Settings > Appearance): fades only
+if still then
+    for _, leaf in ipairs({ "windowsIn", "windowsOut" }) do hl.animation({ leaf = leaf, enabled = true, speed = 2, bezier = "mac", style = "popin 100%" }) end
+    hl.animation({ leaf = "windowsMove", enabled = false, speed = 1, bezier = "mac" })
+    hl.animation({ leaf = "workspaces", enabled = true, speed = 2, bezier = "mac", style = "fade" })
 end
 if glassAll then
     -- a lens rather than plain blur (tried in VMware: plain opacity made dark windows look black)
@@ -155,7 +164,7 @@ end
 -- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls (only where they draw something:
 -- their full-screen click-catchers are fully transparent, so the rest of the screen stays sharp)
 -- (desktop widgets bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
-hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|board|desktop|overview|search|switcher|launchpad|banners)$" }, blur = true, ignore_alpha = 0.01 })
+hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|board|desktop|search|switcher|launchpad|banners)$" }, blur = true, ignore_alpha = 0.01 })
 -- these animate themselves; the island, the minimize effect and the desktop should not slide around
 hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|board|appmenu|island|fx|desktop|overview|search|switcher|launchpad|hotcorner|banners)$" }, no_anim = true })
 
@@ -186,8 +195,8 @@ hl.on("config.reloaded", function()
     if not (hl.plugin and hl.plugin.hyprbars) then return end
     hl.config({ plugin = { hyprbars = {
         bar_height = 30,
-        bar_color = glassAll and "rgba(26262899)" or "rgba(262628f0)",
-        ["col.text"] = "rgba(ffffffc8)",
+        bar_color = light and (glassAll and "rgba(f0f0f399)" or "rgba(f0f0f3f0)") or (glassAll and "rgba(26262899)" or "rgba(262628f0)"),
+        ["col.text"] = light and "rgba(000000b0)" or "rgba(ffffffc8)",
         bar_text_size = 11,
         bar_text_font = "Inter",
         bar_text_align = "center",

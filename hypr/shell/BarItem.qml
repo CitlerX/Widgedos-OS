@@ -34,7 +34,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: -b.u * b.zoom + b.u - 40 * (b.u / 52)
         width: tipText.implicitWidth + 20; height: 28; radius: 9
-        color: Qt.rgba(0.1, 0.1, 0.1, 0.88); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.12)
+        color: Theme.a(Theme.glassSolid, 0.96); border.width: 1; border.color: Theme.fg(0.12)
         Text { id: tipText; anchors.centerIn: parent; text: b.tip; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 }
     }
     HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }

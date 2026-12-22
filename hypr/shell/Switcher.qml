@@ -12,7 +12,8 @@ PanelWindow {
     screen: Quickshell.screens.find(x => mon && x.name === mon.name) || null
     visible: ShellState.switcherOpen
     readonly property real s: Math.max(0.6, (screen ? screen.height : 1080) / 1080)
-    anchors { top: true; bottom: true; left: true; right: true }
+    readonly property real pad: 36 * s           // room for the shadow; no anchors: the window sits in the middle
+    implicitWidth: panel.width + 2 * pad; implicitHeight: panel.height + 2 * pad
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "widgdows-switcher"
@@ -67,15 +68,15 @@ PanelWindow {
             else if (e.key === Qt.Key_Q && ShellState.switcherOpen) { const a = win.apps[ShellState.switcherIdx]; if (a) for (const t of a.wins) Hypr.close(t); win.cancel() }
         }
     }
-    MouseArea { anchors.fill: parent; onClicked: win.cancel() }
+    HyprlandFocusGrab { active: ShellState.switcherOpen; windows: [win]; onCleared: win.cancel() }
 
     Item {
         id: panel
-        anchors.centerIn: parent
+        x: win.pad; y: win.pad
         readonly property real cell: 112 * win.s
-        width: Math.min(win.width - 80 * win.s, row.implicitWidth + 32 * win.s)
+        width: Math.min((win.screen ? win.screen.width : 1920) - 80 * win.s, row.implicitWidth + 32 * win.s)
         height: cell + 62 * win.s
-        GlassPanel { anchors.fill: parent; radius: 30 * win.s; bezel: 24 * win.s; fill: 0.7; tint: 0.05 }
+        GlassPanel { anchors.fill: parent; radius: Theme.r.popover * win.s; shadow: true }
         MouseArea { anchors.fill: parent }
         Row {
             id: row
@@ -88,7 +89,7 @@ PanelWindow {
                     required property int index
                     readonly property bool cur: index === ShellState.switcherIdx
                     width: panel.cell; height: panel.cell
-                    Rectangle { anchors.fill: parent; anchors.margins: 4 * win.s; radius: 22 * win.s; color: Qt.rgba(1, 1, 1, cellItem.cur ? 0.18 : 0) }
+                    Rectangle { anchors.fill: parent; anchors.margins: 4 * win.s; radius: 22 * win.s; color: Theme.fg(cellItem.cur ? 0.18 : 0) }
                     IconImage {
                         anchors.centerIn: parent; width: 84 * win.s; height: width; asynchronous: true
                         source: Quickshell.iconPath(cellItem.modelData.entry ? cellItem.modelData.entry.icon : "", "application-x-executable")

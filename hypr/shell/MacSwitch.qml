@@ -6,7 +6,7 @@ Rectangle {
     property bool checked: false
     signal toggled(bool on)
     width: 40; height: 24; radius: 12
-    color: checked ? Theme.accent : Qt.rgba(1, 1, 1, 0.16)
+    color: checked ? Theme.accent : Theme.fg(0.16)
     Behavior on color { ColorAnimation { duration: 160 } }
     Rectangle {
         width: 20; height: 20; radius: 10; y: 2
