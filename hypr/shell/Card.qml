@@ -10,7 +10,7 @@ Item {
     property real pad: 24
     property var item: ({})
     readonly property string ui: Theme.fontOf(item ? item.font : "")
-    readonly property real corner: item && item.radius !== undefined ? item.radius : 34
+    readonly property real corner: item && item.radius !== undefined ? item.radius : Theme.r.widget
     default property alias content: inner.data
     readonly property string fin: item && item.fin ? item.fin : ""
     readonly property real r: Math.min(c.corner * c.s, Math.min(width, height) / 2)

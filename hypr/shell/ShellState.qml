@@ -39,7 +39,7 @@ Singleton {
     function openSettings(pane) { closeAll(); settingsPane = pane || settingsPane; settingsOpen = true; Hypr.bringBack("System Settings") }
     // GTK 4 apps follow color-scheme; GTK 3 apps (network editor, nwg-look, keyring prompt) need the dark theme itself
     function setDark(on) {
-        Prefs.darkMode = on;
+        Prefs.darkMode = on; Prefs.reloadHypr();   // window borders and title bars follow too
         Quickshell.execDetached(["sh", "-c", "gsettings set org.gnome.desktop.interface color-scheme " + (on ? "prefer-dark" : "default") +
             "; gsettings set org.gnome.desktop.interface gtk-theme " + (on ? "Adwaita-dark" : "Adwaita")]);
     }

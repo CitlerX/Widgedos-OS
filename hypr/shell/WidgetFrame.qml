@@ -27,7 +27,7 @@ Item {
 
     // appear: grow in softly
     scale: 0.85; opacity: 0
-    NumberAnimation on scale { to: 1; duration: 420; easing.type: Easing.OutBack; running: true }
+    NumberAnimation on scale { to: 1; duration: Theme.dur; easing.type: Theme.ease; running: true }
     NumberAnimation on opacity { to: 1; duration: 260; running: true }
 
     WidgetView {

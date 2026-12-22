@@ -9,13 +9,14 @@ Singleton {
     property alias weFps: data.weFps
     property alias weMuted: data.weMuted
     property alias accent: data.accent
-    property alias theme: data.theme                  // "grey", "burgundy" or "black" (Theme.themes)
+    property alias theme: data.theme                  // no longer used: the old colour themes are accent colours now
     property alias dockScale: data.dockScale
     property alias dockMagnify: data.dockMagnify
     property alias showWidgets: data.showWidgets
     property alias clock24: data.clock24
     property alias nightShift: data.nightShift
     property alias reduceTransparency: data.reduceTransparency
+    property alias reduceMotion: data.reduceMotion
     property alias liquidGlass: data.liquidGlass      // see-through, blurred app windows too (hyprland.lua reads it)
     property alias pinned: data.pinned                // taskbar (PulseBar)
     property alias startPinned: data.startPinned      // Start (Grove's "Pinned")
@@ -26,9 +27,9 @@ Singleton {
     property alias barAutoHide: data.barAutoHide
     property alias layout: data.layout                // "orchard" or "mac" (menu bar, notch, classic dock)
     property alias weatherCity: data.weatherCity      // empty: find the city from the internet connection
-    readonly property bool mac: data.layout === "mac"
+    readonly property bool mac: true                  // one macOS-like design; the Orchard layout is gone (redesign)
     property alias menuBar: data.menuBar              // the menu bar at the top (always on in the macOS layout)
-    readonly property bool showMenuBar: data.layout === "mac" || data.menuBar
+    readonly property bool showMenuBar: true
     property alias notch: data.notch
     property alias hotCorner: data.hotCorner          // the top-left corner opens Overview                  // the island becomes a notch when the pointer reaches the top
 
@@ -56,6 +57,7 @@ Singleton {
             property bool clock24: true
             property bool nightShift: false
             property bool reduceTransparency: false
+            property bool reduceMotion: false
             property bool liquidGlass: false
             // PulseBar apps (desktop file ids)
             property var pinned: ["org.gnome.Nautilus", "firefox", "kitty", "discord", "steam", "spotify-launcher"]

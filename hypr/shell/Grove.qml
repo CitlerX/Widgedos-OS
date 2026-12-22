@@ -64,9 +64,9 @@ PanelWindow {
         opacity: ShellState.groveOpen ? 1 : 0
         scale: ShellState.groveOpen ? 1 : 0.94
         transformOrigin: Item.Bottom
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-        Behavior on anchors.bottomMargin { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+        Behavior on scale { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         GlassPanel { anchors.fill: parent; radius: 36 * win.s; bezel: 30 * win.s; fill: 0.66; tint: 0.04 }
         MouseArea { anchors.fill: parent }
 
@@ -76,7 +76,7 @@ PanelWindow {
             // search
             Rectangle {
                 Layout.fillWidth: true; implicitHeight: 52 * win.s; radius: height / 2
-                color: Qt.rgba(1, 1, 1, 0.10); border.width: 1; border.color: search.activeFocus ? Qt.rgba(1, 1, 1, 0.28) : Theme.line
+                color: Theme.fg(0.10); border.width: 1; border.color: search.activeFocus ? Theme.fg(0.28) : Theme.line
                 Glyph { x: 18 * win.s; anchors.verticalCenter: parent.verticalCenter; name: "search"; font.pixelSize: 22 * win.s; color: Theme.dim }
                 TextInput {
                     id: search
@@ -106,7 +106,7 @@ PanelWindow {
                     required property var modelData
                     required property int index
                     width: results.width; height: 58 * win.s; radius: 16 * win.s
-                    color: index === win.sel ? Theme.accent : (rh.hovered ? Qt.rgba(1, 1, 1, 0.08) : "transparent")
+                    color: index === win.sel ? Theme.accent : (rh.hovered ? Theme.fg(0.08) : "transparent")
                     RowLayout {
                         anchors.fill: parent; anchors.leftMargin: 14 * win.s; anchors.rightMargin: 14 * win.s; spacing: 14 * win.s
                         Item {
@@ -117,9 +117,9 @@ PanelWindow {
                         Column {
                             Layout.fillWidth: true
                             Text { width: parent.width; elide: Text.ElideRight; text: modelData.title; color: Theme.text; font.family: Theme.ui; font.pixelSize: 16 * win.s; font.weight: Font.DemiBold }
-                            Text { width: parent.width; elide: Text.ElideRight; text: modelData.sub; visible: text !== ""; color: index === win.sel ? Qt.rgba(1, 1, 1, 0.8) : Theme.dim; font.family: Theme.ui; font.pixelSize: 13 * win.s }
+                            Text { width: parent.width; elide: Text.ElideRight; text: modelData.sub; visible: text !== ""; color: index === win.sel ? Theme.fg(0.8) : Theme.dim; font.family: Theme.ui; font.pixelSize: 13 * win.s }
                         }
-                        Text { visible: index === win.sel; text: modelData.kind === "calc" ? "Enter to copy" : "Enter"; color: Qt.rgba(1, 1, 1, 0.8); font.family: Theme.ui; font.pixelSize: 12 * win.s }
+                        Text { visible: index === win.sel; text: modelData.kind === "calc" ? "Enter to copy" : "Enter"; color: Theme.fg(0.8); font.family: Theme.ui; font.pixelSize: 12 * win.s }
                     }
                     HoverHandler { id: rh; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: win.act(modelData) }
@@ -140,7 +140,7 @@ PanelWindow {
                     Text { text: "Pinned"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 16 * win.s; font.weight: Font.Bold }
                     Item { Layout.fillWidth: true }
                     Rectangle {
-                        implicitWidth: allLbl.implicitWidth + 26 * win.s; implicitHeight: 30 * win.s; radius: height / 2; color: Qt.rgba(1, 1, 1, ah.hovered ? 0.16 : 0.09)
+                        implicitWidth: allLbl.implicitWidth + 26 * win.s; implicitHeight: 30 * win.s; radius: height / 2; color: Theme.fg(ah.hovered ? 0.16 : 0.09)
                         Text { id: allLbl; anchors.centerIn: parent; text: "All apps  ›"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s }
                         HoverHandler { id: ah; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: win.view = "all" }
@@ -168,7 +168,7 @@ PanelWindow {
                                 id: box
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 width: 104 * win.s; height: width; radius: 26 * win.s
-                                color: Qt.rgba(1, 1, 1, fh.hovered ? 0.16 : 0.10); border.width: 1; border.color: Theme.line
+                                color: Theme.fg(fh.hovered ? 0.16 : 0.10); border.width: 1; border.color: Theme.line
                                 scale: ft.pressed ? 0.94 : 1
                                 Behavior on scale { NumberAnimation { duration: 100 } }
                                 Grid {
@@ -225,7 +225,7 @@ PanelWindow {
                     Rectangle {
                         required property var modelData
                         implicitWidth: 40 * win.s; implicitHeight: 40 * win.s; radius: height / 2
-                        color: Qt.rgba(1, 1, 1, bh.hovered || (modelData[0] === "power" && win.powerOpen) ? 0.18 : 0.08)
+                        color: Theme.fg(bh.hovered || (modelData[0] === "power" && win.powerOpen) ? 0.18 : 0.08)
                         Glyph { anchors.centerIn: parent; name: modelData[0]; font.pixelSize: 20 * win.s }
                         HoverHandler { id: bh; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: modelData[2]() }
@@ -240,7 +240,7 @@ PanelWindow {
             anchors.right: parent.right; anchors.rightMargin: 20 * win.s
             anchors.bottom: parent.bottom; anchors.bottomMargin: 74 * win.s
             width: 200 * win.s; height: pcol.implicitHeight + 12 * win.s; radius: 12 * win.s
-            color: Qt.rgba(0.14, 0.14, 0.15, 0.97); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
+            color: Theme.a(Theme.glassSolid, 0.97); border.width: 1; border.color: Theme.fg(0.14)
             Column {
                 id: pcol; anchors.centerIn: parent; width: parent.width - 12 * win.s
                 Repeater {
@@ -249,7 +249,7 @@ PanelWindow {
                     Rectangle {
                         required property var modelData
                         width: pcol.width; height: 36 * win.s; radius: 7 * win.s
-                        color: ph.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                        color: ph.hovered ? Theme.fg(0.12) : "transparent"
                         Row {
                             anchors.verticalCenter: parent.verticalCenter; x: 10 * win.s; spacing: 10 * win.s
                             Glyph { name: modelData[0]; font.pixelSize: 17 * win.s; color: Theme.dim }

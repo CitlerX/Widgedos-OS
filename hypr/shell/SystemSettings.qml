@@ -117,8 +117,8 @@ FloatingWindow {
     Shortcut { sequences: ["Escape", "Ctrl+W"]; onActivated: ShellState.settingsOpen = false }
     Rectangle {   // window background (Hyprland blurs what shows through the sidebar)
         anchors.fill: parent; radius: 12
-        color: Qt.rgba(0.11, 0.11, 0.12, Prefs.liquidGlass ? 0.5 : 0.97)   // Liquid Glass: Hyprland frosts what shows through
-        border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.10)
+        color: Theme.a(Theme.window, Prefs.liquidGlass ? 0.5 : 0.97)   // Liquid Glass: Hyprland frosts what shows through
+        border.width: 1; border.color: Theme.fg(0.10)
     }
     RowLayout {
         anchors.fill: parent; spacing: 0
@@ -126,7 +126,7 @@ FloatingWindow {
         // ── sidebar ──
         Rectangle {
             Layout.preferredWidth: 240; Layout.fillHeight: true
-            color: Qt.rgba(0.17, 0.17, 0.18, 0.80); radius: 12
+            color: Theme.a(Theme.sidebar, 0.8); radius: 12
             Rectangle { anchors.right: parent.right; width: 12; height: parent.height; color: parent.color }
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.rgba(0, 0, 0, 0.5) }
             ColumnLayout {
@@ -152,7 +152,7 @@ FloatingWindow {
                     HoverHandler { id: lights }
                 }
                 Rectangle {   // search
-                    Layout.fillWidth: true; implicitHeight: 30; radius: 8; color: Qt.rgba(1, 1, 1, 0.08)
+                    Layout.fillWidth: true; implicitHeight: 30; radius: 8; color: Theme.fg(0.08)
                     Glyph { x: 8; anchors.verticalCenter: parent.verticalCenter; name: "search"; font.pixelSize: 15; color: Theme.dim }
                     TextInput {
                         id: find
@@ -164,7 +164,7 @@ FloatingWindow {
                 }
                 Rectangle {   // account
                     Layout.fillWidth: true; implicitHeight: 58; radius: 10
-                    color: acc.hovered ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
+                    color: acc.hovered ? Theme.fg(0.06) : "transparent"
                     RowLayout {
                         anchors.fill: parent; anchors.leftMargin: 6; spacing: 10
                         Rectangle {
@@ -191,7 +191,7 @@ FloatingWindow {
                         width: side.width; height: 30 + (gap ? 12 : 0)
                         Rectangle {
                             anchors.bottom: parent.bottom; width: parent.width; height: 30; radius: 7
-                            color: ShellState.settingsPane === modelData.id ? Theme.accent : (sh.hovered ? Qt.rgba(1, 1, 1, 0.06) : "transparent")
+                            color: ShellState.settingsPane === modelData.id ? Theme.accent : (sh.hovered ? Theme.fg(0.06) : "transparent")
                             RowLayout {
                                 anchors.fill: parent; anchors.leftMargin: 6; spacing: 8
                                 MacIcon { icon: modelData.icon; tone: modelData.tone; size: 22 }
@@ -211,7 +211,7 @@ FloatingWindow {
             RowLayout {   // title bar
                 Layout.fillWidth: true; Layout.preferredHeight: 52; Layout.leftMargin: 18; spacing: 10
                 Glyph { name: "chevronL"; font.pixelSize: 20; color: Theme.dim }
-                Glyph { name: "chevronR"; font.pixelSize: 20; color: Qt.rgba(1, 1, 1, 0.25) }
+                Glyph { name: "chevronR"; font.pixelSize: 20; color: Theme.fg(0.25) }
                 Label { text: win.pane.name; font.pixelSize: 15; font.weight: Font.Bold }
                 Item { Layout.fillWidth: true }
             }
@@ -275,18 +275,10 @@ FloatingWindow {
             icon: "darkMode"; tone: "#3a3a3c"; title: "Appearance"; description: "Colours, light or dark apps and how see-through the glass is."
             MacGroup {
                 MacRow {
-                    title: "Apps"
+                    title: "Appearance"; subtitle: "The dock, menus, panels and apps"
                     MacSegmented {
                         options: ["Light", "Dark"]; current: Prefs.darkMode ? 1 : 0
                         onPicked: i => ShellState.setDark(i === 1)
-                    }
-                }
-                MacRow {
-                    title: "Colour theme"; subtitle: "The tint of the dock, menu bar, menus and panels"
-                    MacSegmented {
-                        options: ["Grey", "Burgundy", "True Black"]
-                        current: ["grey", "burgundy", "black"].indexOf(Prefs.theme)
-                        onPicked: i => { const t = ["grey", "burgundy", "black"][i]; Prefs.theme = t; Prefs.accent = Theme.themes[t][2] }
                     }
                 }
                 MacRow {
@@ -294,12 +286,13 @@ FloatingWindow {
                     Row {
                         spacing: 9
                         Repeater {
-                            model: ["#0a84ff", "#bf5af2", "#ff375f", "#ff453a", "#ff9f0a", "#ffd60a", "#30d158", "#8e8e93"]
+                            model: Theme.accents
                             Rectangle {
-                                required property string modelData
-                                width: 18; height: 18; radius: 9; color: modelData
-                                border.width: Prefs.accent === modelData ? 2 : 0; border.color: "white"
-                                TapHandler { onTapped: Prefs.accent = modelData }
+                                required property var modelData
+                                width: 18; height: 18; radius: 9; color: modelData[1]
+                                border.width: Prefs.accent === modelData[1] ? 2 : 0; border.color: Theme.text
+                                TapHandler { onTapped: Prefs.accent = modelData[1] }
+                                HoverHandler { cursorShape: Qt.PointingHandCursor }
                             }
                         }
                     }
@@ -316,6 +309,7 @@ FloatingWindow {
                     }
                 }
                 MacRow { title: "Reduce transparency"; MacSwitch { checked: Prefs.reduceTransparency; onToggled: v => Prefs.reduceTransparency = v } }
+                MacRow { title: "Reduce motion"; subtitle: "Fades instead of movement"; MacSwitch { checked: Prefs.reduceMotion; onToggled: v => { Prefs.reduceMotion = v; Prefs.reloadHypr() } } }
                 MacRow { title: "App theme and icons"; subtitle: "GTK theme, icons, cursor and fonts"; divider: false; MacButton { text: "Open…"; onClicked: ShellState.run("nwg-look") } }
             }
         }
@@ -323,26 +317,17 @@ FloatingWindow {
     Component {
         id: deskPane
         MacPane {
-            icon: "dock"; tone: "#3a3a3c"; title: "Desktop & PulseBar"; description: "The bar at the bottom, the Pulse Island at the top and the widgets on your desktop."
+            icon: "dock"; tone: "#3a3a3c"; title: "Desktop & Dock"; description: "The dock, the menu bar and the widgets on your desktop."
             MacGroup {
-                title: "Layout"
-                footer: "Orchard: PulseBar with live widgets and the Pulse Island. macOS: a menu bar with the island as its notch, a classic dock and small widgets in the corner. Switching also lays out the widgets for that style."
-                MacRow {
-                    title: "Desktop layout"; divider: false
-                    MacSegmented { options: ["Orchard", "macOS"]; current: Prefs.mac ? 1 : 0; onPicked: i => { const n = i === 1 ? "mac" : "orchard"; if (Prefs.layout !== n) { Prefs.layout = n; Widgets.usePreset(n); Prefs.reloadHypr() } } }
-                }
-            }
-            MacGroup {
-                title: "PulseBar"
+                title: "Dock"
                 MacRow { title: "Size"; MacSlider { implicitWidth: 240; value: (Prefs.dockScale - 0.7) / 0.7; onMoved: v => Prefs.dockScale = 0.7 + v * 0.7 } }
                 MacRow { title: "Magnification"; MacSwitch { checked: Prefs.dockMagnify; onToggled: v => Prefs.dockMagnify = v } }
-                MacRow { title: "Automatically hide and show the PulseBar"; MacSwitch { checked: Prefs.barAutoHide; onToggled: v => Prefs.barAutoHide = v } }
-                MacRow { title: "Pinned apps"; subtitle: "Right-click an app in the PulseBar or in Grove and choose Pin to taskbar"; divider: false; Dim { text: Prefs.pinned.filter(id => !!DesktopEntries.byId(id)).length + " apps" } }
+                MacRow { title: "Automatically hide and show the dock"; MacSwitch { checked: Prefs.barAutoHide; onToggled: v => Prefs.barAutoHide = v } }
+                MacRow { title: "Pinned apps"; subtitle: "Right-click an app in the dock and choose Keep in Dock"; divider: false; Dim { text: Prefs.pinned.filter(id => !!DesktopEntries.byId(id)).length + " apps" } }
             }
             MacGroup {
-                title: "Pulse Island"
+                title: "Menu bar and corners"
                 MacRow { title: "Hot corner"; subtitle: "Push the pointer into the top-left corner to open Overview"; MacSwitch { checked: Prefs.hotCorner; onToggled: v => Prefs.hotCorner = v } }
-                MacRow { title: "Menu bar"; subtitle: "The bar at the top with menus, status and the clock (always on in the macOS layout)"; MacSwitch { checked: Prefs.showMenuBar; enabled: !Prefs.mac; onToggled: v => Prefs.menuBar = v } }
                 MacRow { title: "Notch"; subtitle: "Move the pointer to the top of the screen and the island docks there as a notch"; MacSwitch { checked: Prefs.notch; onToggled: v => Prefs.notch = v } }
                 MacRow { title: "Keep windows clear of the island"; divider: false; MacSwitch { checked: Prefs.islandReserve; onToggled: v => Prefs.islandReserve = v } }
             }
@@ -351,7 +336,7 @@ FloatingWindow {
                 MacRow {
                     title: "Weather location"; subtitle: "Leave empty to use where your internet connection is"
                     Rectangle {
-                        width: 200; height: 26; radius: 6; color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.line
+                        width: 200; height: 26; radius: 6; color: Theme.fg(0.08); border.width: 1; border.color: Theme.line
                         TextInput {
                             id: cityIn
                             anchors.fill: parent; anchors.margins: 5; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13; clip: true
@@ -475,7 +460,7 @@ FloatingWindow {
                             visible: wfp.asking === netRow.modelData.name
                             spacing: 8; leftPadding: 12; bottomPadding: 10
                             Rectangle {
-                                width: 260; height: 28; radius: 7; color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.line
+                                width: 260; height: 28; radius: 7; color: Theme.fg(0.08); border.width: 1; border.color: Theme.line
                                 TextInput {
                                     id: psk
                                     anchors.fill: parent; anchors.margins: 6; echoMode: TextInput.Password; color: Theme.text
@@ -653,7 +638,7 @@ FloatingWindow {
                         required property var modelData
                         title: modelData[1]
                         Rectangle {
-                            width: kt.implicitWidth + 14; height: 22; radius: 5; color: Qt.rgba(1, 1, 1, 0.1); border.width: 1; border.color: Theme.line
+                            width: kt.implicitWidth + 14; height: 22; radius: 5; color: Theme.fg(0.1); border.width: 1; border.color: Theme.line
                             Text { id: kt; anchors.centerIn: parent; text: modelData[0]; color: Theme.text; font.family: Theme.ui; font.pixelSize: 12 }
                         }
                     }

@@ -53,12 +53,14 @@ PanelWindow {
         Keys.onReturnPressed: { if (win.wins.length) win.go(win.wins[0]) }
     }
 
-    // darkened, blurred backdrop (Hyprland blurs this layer); a click on it goes back
+    // the wallpaper, sharp and undimmed, over the real windows (only the window pictures move); a click on it goes back
+    // (a Wallpaper Engine wallpaper can't be copied here: the desktop's own colour then)
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0.03, 0.03, 0.05, Prefs.reduceTransparency ? 0.92 : 0.55)
+        color: Theme.window
+        Image { anchors.fill: parent; source: Walls.path; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(win.width, win.height) }
         opacity: win.spread ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         MouseArea { anchors.fill: parent; onClicked: win.close() }
     }
 
@@ -67,7 +69,7 @@ PanelWindow {
         id: strip
         anchors.horizontalCenter: parent.horizontalCenter
         y: win.spread ? 20 * win.s : -height - 10
-        Behavior on y { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         spacing: 16 * win.s
         Repeater {
             model: win.desks
@@ -80,9 +82,9 @@ PanelWindow {
                 Rectangle {
                     id: pic
                     width: parent.width; height: width * (win.height / Math.max(1, win.width)); radius: 10 * win.s
-                    color: Qt.rgba(1, 1, 1, dh.hovered || desk.target ? 0.20 : 0.10)
+                    color: Theme.fg(dh.hovered || desk.target ? 0.20 : 0.10)
                     border.width: desk.here || desk.target ? 2 : 1
-                    border.color: desk.here || desk.target ? Theme.accent : Qt.rgba(1, 1, 1, 0.18)
+                    border.color: desk.here || desk.target ? Theme.accent : Theme.fg(0.18)
                     clip: true
                     // its windows as small shapes
                     Repeater {
@@ -92,7 +94,7 @@ PanelWindow {
                             readonly property var g: win.geo(modelData)
                             readonly property real k: pic.width / Math.max(1, win.width)
                             x: g[0] * k; y: g[1] * k; width: g[2] * k; height: g[3] * k
-                            radius: 3 * win.s; color: Qt.rgba(1, 1, 1, 0.22); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.3)
+                            radius: 3 * win.s; color: Theme.fg(0.22); border.width: 1; border.color: Theme.fg(0.3)
                             IconImage {
                                 anchors.centerIn: parent; width: Math.min(parent.width, parent.height, 22 * win.s) * 0.8; height: width
                                 source: { const e = Hypr.entry(parent.modelData); return Quickshell.iconPath(e ? e.icon : "", "application-x-executable") }
@@ -102,7 +104,7 @@ PanelWindow {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom
-                    text: "Desktop " + desk.modelData; color: Theme.text; font.family: Theme.ui; font.pixelSize: 12.5 * win.s
+                    text: "Desktop " + desk.modelData; color: "white"; style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.3); font.family: Theme.ui; font.pixelSize: 12.5 * win.s
                     font.weight: desk.here ? Font.DemiBold : Font.Normal
                 }
                 HoverHandler { id: dh; cursorShape: Qt.PointingHandCursor }
@@ -112,9 +114,9 @@ PanelWindow {
         // a new desktop
         Rectangle {
             width: 56 * win.s; height: 176 * win.s * (win.height / Math.max(1, win.width)); radius: 10 * win.s
-            color: Qt.rgba(1, 1, 1, ph.hovered ? 0.20 : 0.10); border.width: 1
+            color: Theme.fg(ph.hovered ? 0.20 : 0.10); border.width: 1
             readonly property int modelData: Math.max(0, ...win.desks) + 1   // a window dropped here moves to a new desktop
-            border.color: drag.overDesk === modelData ? Theme.accent : Qt.rgba(1, 1, 1, 0.18)
+            border.color: drag.overDesk === modelData ? Theme.accent : Theme.fg(0.18)
             Glyph { anchors.centerIn: parent; name: "plus"; font.pixelSize: 24 * win.s }
             HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: { win.close(); Hypr.run(`hl.dsp.focus({ workspace = ${Math.max(0, ...win.desks) + 1} })`) } }
@@ -134,7 +136,7 @@ PanelWindow {
         Text {
             visible: area.n === 0 && win.spread
             anchors.centerIn: parent
-            text: "No windows on this desktop"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 18 * win.s
+            text: "No windows on this desktop"; color: "white"; style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.3); font.family: Theme.ui; font.pixelSize: 18 * win.s
         }
 
         Repeater {
@@ -158,15 +160,15 @@ PanelWindow {
                 width: win.spread ? g[2] * k : g[2]
                 height: win.spread ? g[3] * k : g[3]
                 z: held ? 10 : 1
-                Behavior on x { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
-                Behavior on y { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
-                Behavior on width { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
-                Behavior on height { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+                Behavior on x { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+                Behavior on y { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+                Behavior on width { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+                Behavior on height { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
                 scale: th.hovered && !held ? 1.03 : (held ? 0.6 : 1)
                 Behavior on scale { NumberAnimation { duration: 140 } }
 
                 ClippingRectangle {
-                    anchors.fill: parent; radius: 12 * win.s; color: Qt.rgba(1, 1, 1, 0.08)
+                    anchors.fill: parent; radius: 12 * win.s; color: Theme.fg(0.08)
                     border.width: th.hovered ? 3 : 0; border.color: Theme.accent
                     ScreencopyView {
                         anchors.fill: parent
@@ -179,14 +181,14 @@ PanelWindow {
                 IconImage {
                     anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: parent.bottom
                     width: 44 * win.s; height: width; opacity: win.spread ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: 200 } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.popOut } }
                     source: { const e = Hypr.entry(tile.modelData); return Quickshell.iconPath(e ? e.icon : "", "application-x-executable") }
                 }
                 Rectangle {
                     visible: th.hovered && !tile.held
                     anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.bottom; anchors.topMargin: 26 * win.s
                     width: Math.min(name.implicitWidth + 20 * win.s, tile.width + 40 * win.s); height: 26 * win.s; radius: height / 2
-                    color: Qt.rgba(0.12, 0.12, 0.13, 0.9)
+                    color: Theme.a(Theme.glassSolid, 0.94)
                     Text { id: name; anchors.centerIn: parent; width: parent.width - 20 * win.s; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                            text: tile.modelData.title || ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 12.5 * win.s }
                 }
@@ -194,7 +196,7 @@ PanelWindow {
                 Rectangle {
                     visible: th.hovered && !tile.held
                     x: -8 * win.s; y: -8 * win.s; width: 24 * win.s; height: width; radius: width / 2
-                    color: closeH.hovered ? "#ff5f57" : Qt.rgba(0.2, 0.2, 0.22, 0.95); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.25)
+                    color: closeH.hovered ? "#ff5f57" : Theme.glassSolid; border.width: 1; border.color: Theme.fg(0.25)
                     Glyph { anchors.centerIn: parent; name: "close"; font.pixelSize: 14 * win.s }
                     HoverHandler { id: closeH; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: Hypr.close(tile.modelData) }

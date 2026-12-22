@@ -2,20 +2,46 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Widgdows OS look: black glass cards, white text, dot-matrix numbers
+// Widgdows OS look (redesign/design-direction.md): one quiet glass, one hairline, one motion.
+// Dark or light follows Settings > Appearance; colour comes from the wallpaper, the icons and the accent.
 Singleton {
-    readonly property color card: Qt.rgba(0.06, 0.06, 0.06, 0.58)
-    readonly property color cardHi: Qt.rgba(0.14, 0.14, 0.14, 0.72)
-    readonly property color line: Qt.rgba(1, 1, 1, 0.11)
-    readonly property color text: "#f4f4f4"
-    readonly property color dim: Qt.rgba(1, 1, 1, 0.55)
-    readonly property color on: "#f4f4f4"
+    readonly property bool dark: Prefs.darkMode
+    // text and lines: white on dark, black on light
+    function a(c, alpha) { return Qt.rgba(c.r, c.g, c.b, alpha) }
+    function fg(a) { return dark ? Qt.rgba(1, 1, 1, a) : Qt.rgba(0, 0, 0, a) }
+    readonly property color glass: Prefs.reduceTransparency ? glassSolid : dark ? Qt.rgba(0.118, 0.118, 0.125, 0.62) : Qt.rgba(0.965, 0.965, 0.973, 0.68)
+    readonly property color glassSolid: dark ? "#2a2a2c" : "#f2f2f4"
+    readonly property color window: dark ? "#1e1e20" : "#ffffff"
+    readonly property color sidebar: dark ? "#29292c" : "#f0f0f3"
+    readonly property color tile: fg(dark ? 0.07 : 0.045)       // a group or tile inside a window or popover
+    readonly property color hover: fg(dark ? 0.09 : 0.06)
+    readonly property color text: fg(dark ? 0.92 : 0.86)
+    readonly property color dim: fg(dark ? 0.60 : 0.55)
+    readonly property color faint: fg(dark ? 0.36 : 0.32)
+    readonly property color line: fg(dark ? 0.10 : 0.10)        // separators
+    readonly property color hairline: dark ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(0, 0, 0, 0.16)   // just outside glass
+    readonly property color edge: dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.7)        // just inside glass
+    readonly property color shadow: Qt.rgba(0, 0, 0, 0.28)
+    readonly property color good: dark ? "#30d158" : "#28a745"
+    readonly property color warn: dark ? "#ff9f0a" : "#e08600"
+    readonly property color bad: dark ? "#ff453a" : "#e0342b"
+    readonly property color card: glass
+    readonly property color cardHi: hover
+    readonly property color on: text
     readonly property color ink: "#0c0c0c"
     readonly property color accent: Prefs.accent
-    // colour themes (System Settings > Appearance): the tint of the dock, menus and panels
-    readonly property var themes: ({ grey: ["Grey", "transparent", "#0a84ff"], burgundy: ["Burgundy", Qt.rgba(0.40, 0.05, 0.11, 0.55), "#ff375f"],
-                                     black: ["True Black", Qt.rgba(0, 0, 0, 0.75), "#8e8e93"] })
-    readonly property color glassHue: (themes[Prefs.theme] || themes.grey)[1]
+    // accent choices (Settings > Appearance); the old colour themes live on as these
+    readonly property var accents: [["Blue", "#0a84ff"], ["Graphite", "#8e8e93"], ["Burgundy", "#c4314b"], ["Green", "#30d158"], ["Orange", "#ff9f0a"], ["Purple", "#bf5af2"]]
+    readonly property color glassHue: "transparent"
+    // corners: an inner corner is the outer one minus the padding
+    readonly property var r: ({ menu: 12, row: 7, popover: 20, tile: 14, window: 14, dock: 22, widget: 22, button: 8 })
+    // one motion: a spring without overshoot (mass 1, stiffness 440, damping 42) settles in about 300 ms;
+    // OutCubic over 300 ms follows it closely. Reduce motion: fades only, quicker.
+    readonly property int dur: Prefs.reduceMotion ? 160 : 300
+    readonly property int ease: Easing.OutCubic
+    readonly property int fast: 90          // hover and press colour
+    readonly property int menuOut: 140      // a menu closing (it opens on the next frame)
+    readonly property int popOut: 160       // a popover closing: a fade, no scale
     readonly property string dots: "Doto"
     readonly property string ui: "Inter"
     readonly property string icons: "Symbols Nerd Font"

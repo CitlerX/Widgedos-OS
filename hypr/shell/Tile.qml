@@ -13,16 +13,15 @@ Rectangle {
     signal toggled()
     signal more()
     implicitHeight: 64 * s
-    radius: 20 * s
-    color: Qt.rgba(1, 1, 1, h.hovered ? 0.14 : 0.09)
-    border.width: 1; border.color: Theme.line
+    radius: Theme.r.tile * s
+    color: h.hovered ? Theme.hover : Theme.tile
     RowLayout {
         anchors.fill: parent; anchors.leftMargin: 10 * t.s; anchors.rightMargin: 12 * t.s; spacing: 10 * t.s
         Rectangle {
             Layout.preferredWidth: 42 * t.s; Layout.preferredHeight: 42 * t.s; radius: width / 2
-            color: t.lit ? Theme.accent : Qt.rgba(1, 1, 1, 0.14)
-            Behavior on color { ColorAnimation { duration: 160 } }
-            Glyph { anchors.centerIn: parent; name: t.icon; font.pixelSize: 21 * t.s; color: "white" }
+            color: t.lit ? Theme.accent : Theme.fg(0.12)
+            Behavior on color { ColorAnimation { duration: Theme.fast } }
+            Glyph { anchors.centerIn: parent; name: t.icon; font.pixelSize: 21 * t.s; color: t.lit ? "white" : Theme.text }
         }
         Column {
             visible: t.wide

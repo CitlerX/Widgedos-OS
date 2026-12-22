@@ -12,7 +12,7 @@ Item {
     signal menu(real x, real y)
     width: 96 * s; height: 104 * s
     readonly property bool pinned: !!entry && Prefs.pinned.indexOf(entry.id) >= 0
-    Rectangle { anchors.fill: parent; radius: 18 * t.s; color: Qt.rgba(1, 1, 1, t.selected ? 0.16 : (h.hovered ? 0.09 : 0)) }
+    Rectangle { anchors.fill: parent; radius: 18 * t.s; color: Theme.fg(t.selected ? 0.16 : (h.hovered ? 0.09 : 0)) }
     IconImage {
         anchors.horizontalCenter: parent.horizontalCenter; y: 12 * t.s
         width: 54 * t.s; height: width; asynchronous: true

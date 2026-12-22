@@ -1,41 +1,56 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 
-// Liquid glass. With `source` (the frosted wallpaper) it bends the picture behind it at its edges;
-// without it, it is a see-through pane that Hyprland blurs.
-ShaderEffect {
+// The one Widgdows glass (redesign/design-direction.md): a quiet tint, a light edge just inside and a
+// hairline just outside. With `source` (the frosted wallpaper, on the desktop) it shows that through the
+// tint; without it the pane is see-through and Hyprland blurs what is behind it.
+// bezel, refraction, tint, dark, fill and pressed are kept so older callers still load; they do nothing.
+Item {
     id: g
-    property Item source: null                     // a texture of the frosted wallpaper covering the whole screen
-    property real radius: 30
-    property real bezel: 26
-    property real refraction: 30
-    property real tint: 0.06
-    property real dark: 0.22
-    property real fill: 0.18
+    property Item source: null
+    property real radius: Theme.r.popover
+    property color hue: "transparent"            // a widget's own colour, laid over the glass
+    property bool shadow: false                  // menus and popovers: 0 10 30 at 28 %
+    property real bezel: 0
+    property real refraction: 0
+    property real tint: 0
+    property real dark: 0
+    property real fill: 0
     property real pressed: 0
-    property color hue: Theme.glassHue            // coloured glass (Orchard widgets); else the colour theme's
-    property real reduce: Prefs.reduceTransparency ? 1 : 0
+    readonly property color tone: hue.a > 0 ? Qt.tint(Theme.glass, hue) : Theme.glass
 
-    // values the shader reads
-    property size itemSize: Qt.size(width, height)
-    property point origin: Qt.point(0, 0)
-    property size screenSize: Qt.size(Window.width > 0 ? Window.width : 1920, Window.height > 0 ? Window.height : 1080)
-    property real useSrc: source ? 1 : 0
-    property var srcTex: source ? source : blank
-
-    fragmentShader: Qt.resolvedUrl("shaders/glass.frag.qsb")
-    blending: true
-
-    function place() { const p = g.mapToItem(null, 0, 0); g.origin = Qt.point(p.x, p.y); }
-    onXChanged: Qt.callLater(place)
-    onYChanged: Qt.callLater(place)
-    onWidthChanged: Qt.callLater(place)
-    Component.onCompleted: Qt.callLater(place)
-    Timer { interval: Widgets.dragging ? 16 : 1000; repeat: true; running: g.source !== null; onTriggered: g.place() }
-
-    ShaderEffectSource {
-        id: blank
-        width: 1; height: 1; visible: false
-        sourceItem: Rectangle { width: 1; height: 1; color: "black" }
+    RectangularShadow {
+        visible: g.shadow; anchors.fill: parent; radius: g.radius
+        offset.y: 10; blur: 30; spread: -4; color: Theme.shadow
+    }
+    // the frosted wallpaper through the tint (desktop widgets)
+    ShaderEffect {
+        id: fx
+        visible: g.source !== null
+        anchors.fill: parent
+        property size itemSize: Qt.size(width, height)
+        property point origin: Qt.point(0, 0)
+        property size screenSize: Qt.size(Window.width > 0 ? Window.width : 1920, Window.height > 0 ? Window.height : 1080)
+        property real radius: g.radius
+        property color tint: Qt.rgba(g.tone.r, g.tone.g, g.tone.b, Prefs.reduceTransparency ? 0.94 : g.tone.a * 0.7)
+        property var srcTex: g.source ? g.source : blank
+        fragmentShader: Qt.resolvedUrl("shaders/frost.frag.qsb")
+        function place() { const p = fx.mapToItem(null, 0, 0); fx.origin = Qt.point(p.x, p.y) }
+        onXChanged: Qt.callLater(place)
+        onYChanged: Qt.callLater(place)
+        onWidthChanged: Qt.callLater(place)
+        Component.onCompleted: Qt.callLater(place)
+        Timer { interval: Widgets.dragging ? 16 : 1000; repeat: true; running: g.source !== null && g.visible; onTriggered: fx.place() }
+        ShaderEffectSource { id: blank; width: 1; height: 1; visible: false; sourceItem: Rectangle { width: 1; height: 1; color: "black" } }
+    }
+    Rectangle { visible: g.source === null; anchors.fill: parent; radius: g.radius; color: g.tone }
+    Rectangle {   // light edge inside
+        anchors.fill: parent; radius: g.radius; color: "transparent"
+        border.width: 1; border.color: Theme.edge
+    }
+    Rectangle {   // hairline outside
+        anchors.fill: parent; anchors.margins: -1; radius: g.radius + 1; color: "transparent"
+        border.width: 1; border.color: Theme.hairline; opacity: 0.7
     }
 }

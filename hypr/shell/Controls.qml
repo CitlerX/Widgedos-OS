@@ -51,10 +51,10 @@ PanelWindow {
         y: Prefs.showMenuBar ? (ShellState.controlsOpen ? 40 : 20) * win.s : parent.height - height - (ShellState.controlsOpen ? 96 : 60) * win.s
         opacity: ShellState.controlsOpen ? 1 : 0
         scale: ShellState.controlsOpen ? 1 : 0.95; transformOrigin: Prefs.showMenuBar ? Item.TopRight : Item.BottomRight
-        Behavior on opacity { NumberAnimation { duration: 180 } }
-        Behavior on scale { NumberAnimation { duration: 240; easing.type: Easing.OutBack } }
-        Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-        GlassPanel { anchors.fill: parent; radius: 32 * win.s; bezel: 28 * win.s; fill: 0.68; tint: 0.04 }
+        Behavior on opacity { NumberAnimation { duration: Theme.popOut } }
+        Behavior on scale { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+        Behavior on y { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+        GlassPanel { anchors.fill: parent; radius: Theme.r.popover * win.s; shadow: true }
         MouseArea { anchors.fill: parent }
         focus: ShellState.controlsOpen
         Keys.onEscapePressed: ShellState.controlsOpen = false
@@ -98,7 +98,7 @@ PanelWindow {
             // sliders
             Rectangle {
                 Layout.fillWidth: true; implicitHeight: sl.implicitHeight + 26 * win.s; radius: 20 * win.s
-                color: Qt.rgba(1, 1, 1, 0.09); border.width: 1; border.color: Theme.line
+                color: Theme.fg(0.09); border.width: 1; border.color: Theme.line
                 ColumnLayout {
                     id: sl; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     anchors.margins: 16 * win.s; spacing: 10 * win.s
@@ -139,7 +139,7 @@ PanelWindow {
             Rectangle {
                 visible: !!Player.active
                 Layout.fillWidth: true; implicitHeight: 74 * win.s; radius: 20 * win.s
-                color: Qt.rgba(1, 1, 1, 0.09); border.width: 1; border.color: Theme.line
+                color: Theme.fg(0.09); border.width: 1; border.color: Theme.line
                 RowLayout {
                     anchors.fill: parent; anchors.margins: 12 * win.s; spacing: 12 * win.s
                     ClippingRectangle {
@@ -169,7 +169,7 @@ PanelWindow {
                 Rectangle {
                     required property var modelData
                     Layout.fillWidth: true; implicitHeight: 62 * win.s; radius: 18 * win.s
-                    color: Qt.rgba(1, 1, 1, 0.09); border.width: 1; border.color: Theme.line
+                    color: Theme.fg(0.09); border.width: 1; border.color: Theme.line
                     RowLayout {
                         anchors.fill: parent; anchors.margins: 12 * win.s; spacing: 10 * win.s
                         Glyph { name: "bell"; font.pixelSize: 18 * win.s; color: Theme.dim }
@@ -205,7 +205,7 @@ PanelWindow {
                             ["restart", () => ShellState.power("reboot")], ["power", () => ShellState.power("poweroff")]]
                     Rectangle {
                         required property var modelData
-                        width: 40 * win.s; height: width; radius: width / 2; color: Qt.rgba(1, 1, 1, ph.hovered ? 0.2 : 0.1)
+                        width: 40 * win.s; height: width; radius: width / 2; color: Theme.fg(ph.hovered ? 0.2 : 0.1)
                         Glyph { anchors.centerIn: parent; name: modelData[0]; font.pixelSize: 19 * win.s }
                         HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: modelData[1]() }

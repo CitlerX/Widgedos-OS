@@ -102,7 +102,7 @@ FloatingWindow {
     Shortcut { sequences: ["Escape", "Ctrl+W"]; onActivated: ShellState.storeOpen = false }
     Rectangle {
         anchors.fill: parent; radius: 12
-        color: Qt.rgba(0.11, 0.11, 0.12, Prefs.liquidGlass ? 0.5 : 0.97); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.10)
+        color: Theme.a(Theme.window, Prefs.liquidGlass ? 0.5 : 0.97); border.width: 1; border.color: Theme.fg(0.10)
     }
     ColumnLayout {
         anchors.fill: parent; anchors.margins: 20; spacing: 14
@@ -112,7 +112,7 @@ FloatingWindow {
             Text { text: "Widgdows Store"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 20; font.weight: Font.Bold }
             Item { Layout.fillWidth: true }
             Rectangle {
-                Layout.preferredWidth: 320; implicitHeight: 34; radius: 17; color: Qt.rgba(1, 1, 1, 0.08); border.width: 1; border.color: Theme.line
+                Layout.preferredWidth: 320; implicitHeight: 34; radius: 17; color: Theme.fg(0.08); border.width: 1; border.color: Theme.line
                 Glyph { x: 10; anchors.verticalCenter: parent.verticalCenter; name: "search"; font.pixelSize: 16; color: Theme.dim }
                 TextInput {
                     id: search
@@ -146,7 +146,7 @@ FloatingWindow {
                 readonly property string doing: win.busy[modelData.id] || ""
                 width: grid.cellWidth; height: grid.cellHeight
                 Rectangle {
-                    anchors.fill: parent; anchors.margins: 5; radius: 12; color: Qt.rgba(1, 1, 1, ch.hovered ? 0.08 : 0.05)
+                    anchors.fill: parent; anchors.margins: 5; radius: 12; color: Theme.fg(ch.hovered ? 0.08 : 0.05)
                     HoverHandler { id: ch }
                     RowLayout {
                         anchors.fill: parent; anchors.margins: 12; spacing: 12

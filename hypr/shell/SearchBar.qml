@@ -64,7 +64,7 @@ PanelWindow {
         height: 64 * win.s + (list.count ? Math.min(list.contentHeight, 440 * win.s) + 14 * win.s : 0)
         anchors.horizontalCenter: parent.horizontalCenter
         y: win.height * 0.22
-        GlassPanel { anchors.fill: parent; radius: 22 * win.s; bezel: 20 * win.s; fill: 0.74; tint: 0.05 }
+        GlassPanel { anchors.fill: parent; radius: Theme.r.popover * win.s; shadow: true }
         MouseArea { anchors.fill: parent }
 
         Glyph { x: 20 * win.s; y: 32 * win.s - height / 2; name: "search"; font.pixelSize: 26 * win.s; color: Theme.dim }
@@ -91,7 +91,7 @@ PanelWindow {
                 required property var modelData
                 required property int index
                 width: list.width; height: 44 * win.s; radius: 10 * win.s
-                color: index === win.sel ? Theme.accent : (rh.hovered ? Qt.rgba(1, 1, 1, 0.07) : "transparent")
+                color: index === win.sel ? Theme.accent : (rh.hovered ? Theme.fg(0.07) : "transparent")
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 10 * win.s; anchors.rightMargin: 12 * win.s; spacing: 12 * win.s
                     Item {

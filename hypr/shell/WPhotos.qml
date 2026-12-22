@@ -31,9 +31,9 @@ Item {
         }
     }
     Timer { interval: 600000; repeat: true; running: true; onTriggered: find.running = true }
-    GlassPanel { anchors.fill: parent; source: w.glass; radius: (w.item && w.item.radius !== undefined ? w.item.radius : 30) * w.s; bezel: 26 * w.s; refraction: 26 * w.s; hue: Theme.styleHue(w.item, Theme.hue("photos", 0.4)) }
+    GlassPanel { anchors.fill: parent; source: w.glass; radius: (w.item && w.item.radius !== undefined ? w.item.radius : Theme.r.widget) * w.s; bezel: 26 * w.s; refraction: 26 * w.s; hue: Theme.styleHue(w.item, Theme.hue("photos", 0.4)) }
     ClippingRectangle {
-        anchors.fill: parent; anchors.margins: 7 * w.s; radius: Math.max(0, (w.item && w.item.radius !== undefined ? w.item.radius : 30) - 6) * w.s; color: "transparent"
+        anchors.fill: parent; anchors.margins: 7 * w.s; radius: Math.max(0, (w.item && w.item.radius !== undefined ? w.item.radius : Theme.r.widget) - 6) * w.s; color: "transparent"
         visible: w.pics.length > 0
         // two pictures that cross-fade
         Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 640; source: w.srcB }

@@ -22,7 +22,7 @@ Item {
                 Rectangle {
                     required property string modelData
                     implicitWidth: tl.implicitWidth + 28 * g.s; implicitHeight: 34 * g.s; radius: height / 2
-                    color: g.tab === modelData ? Qt.rgba(1, 1, 1, 0.22) : "transparent"
+                    color: g.tab === modelData ? Theme.fg(0.22) : "transparent"
                     Text { id: tl; anchors.centerIn: parent; text: modelData; color: Theme.text; font.family: Theme.ui; font.pixelSize: 17 * g.s; font.weight: Font.Bold }
                     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: g.tab = modelData }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -30,7 +30,7 @@ Item {
             }
             Rectangle {
                 visible: g.tab === "Widgets"
-                implicitWidth: 220 * g.s; implicitHeight: 32 * g.s; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.1); border.width: 1; border.color: Theme.line
+                implicitWidth: 220 * g.s; implicitHeight: 32 * g.s; radius: height / 2; color: Theme.fg(0.1); border.width: 1; border.color: Theme.line
                 Glyph { x: 10 * g.s; anchors.verticalCenter: parent.verticalCenter; name: "search"; font.pixelSize: 16 * g.s; color: Theme.dim }
                 TextInput {
                     id: fi
@@ -85,8 +85,8 @@ Item {
                     id: map
                     visible: !pc.modelData.save
                     width: parent.width; height: 141 * g.s; radius: 14 * g.s; clip: true
-                    color: Qt.rgba(1, 1, 1, ph.hovered ? 0.16 : 0.09); border.width: 1; border.color: Theme.line
-                    Rectangle { visible: pc.modelData.layout === "mac"; width: parent.width; height: 5 * g.s; color: Qt.rgba(1, 1, 1, 0.45) }
+                    color: Theme.fg(ph.hovered ? 0.16 : 0.09); border.width: 1; border.color: Theme.line
+                    Rectangle { visible: pc.modelData.layout === "mac"; width: parent.width; height: 5 * g.s; color: Theme.fg(0.45) }
                     Repeater {
                         model: pc.modelData.items || []
                         Rectangle {
@@ -99,7 +99,7 @@ Item {
                             color: modelData.hue || Theme.hues[k.hue] || "#8e8e93"; opacity: k.glass === false ? 0.5 : 0.85
                         }
                     }
-                    Rectangle { anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottomMargin: 4 * g.s; width: parent.width * 0.4; height: 7 * g.s; radius: 3 * g.s; color: Qt.rgba(1, 1, 1, 0.35) }
+                    Rectangle { anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottomMargin: 4 * g.s; width: parent.width * 0.4; height: 7 * g.s; radius: 3 * g.s; color: Theme.fg(0.35) }
                     HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
                     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Widgets.applyPreset(pc.modelData) }
                 }
@@ -119,12 +119,12 @@ Item {
                     width: parent.width; spacing: 10 * g.s
                     Rectangle {
                         width: parent.width; height: 141 * g.s; radius: 14 * g.s; color: "transparent"
-                        border.width: 1.5; border.color: Qt.rgba(1, 1, 1, 0.3)
+                        border.width: 1.5; border.color: Theme.fg(0.3)
                         Column {
                             anchors.centerIn: parent; spacing: 10 * g.s
                             Glyph { anchors.horizontalCenter: parent.horizontalCenter; name: "plus"; font.pixelSize: 30 * g.s }
                             Rectangle {
-                                width: 200 * g.s; height: 30 * g.s; radius: 8 * g.s; color: Qt.rgba(1, 1, 1, 0.1)
+                                width: 200 * g.s; height: 30 * g.s; radius: 8 * g.s; color: Theme.fg(0.1)
                                 TextInput {
                                     id: pname
                                     anchors.fill: parent; anchors.margins: 7 * g.s; clip: true; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * g.s
@@ -152,7 +152,7 @@ Item {
                     Rectangle {
                         id: chip
                         width: parent.width; height: 120 * g.s; radius: 16 * g.s; clip: true
-                        color: Qt.rgba(1, 1, 1, th.hovered ? 0.14 : 0.07); border.width: 1; border.color: Theme.line
+                        color: Theme.fg(th.hovered ? 0.14 : 0.07); border.width: 1; border.color: Theme.line
                         Grid {
                             anchors.centerIn: parent; columns: 3; spacing: 6 * g.s
                             Repeater {
@@ -161,8 +161,8 @@ Item {
                                     required property int index
                                     readonly property string c: tc.modelData.cols[index % tc.modelData.cols.length]
                                     width: 30 * g.s; height: 30 * g.s; radius: 8 * g.s
-                                    color: c ? Qt.rgba(Qt.color(c).r, Qt.color(c).g, Qt.color(c).b, Math.max(0.25, tc.modelData.strength + 0.25)) : Qt.rgba(1, 1, 1, 0.12)
-                                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.25)
+                                    color: c ? Qt.rgba(Qt.color(c).r, Qt.color(c).g, Qt.color(c).b, Math.max(0.25, tc.modelData.strength + 0.25)) : Theme.fg(0.12)
+                                    border.width: 1; border.color: Theme.fg(0.25)
                                 }
                             }
                         }

@@ -32,7 +32,7 @@ PanelWindow {
     Column {
         id: col
         width: parent.width; spacing: 8 * win.s
-        move: Transition { NumberAnimation { properties: "y"; duration: 220; easing.type: Easing.OutCubic } }
+        move: Transition { NumberAnimation { properties: "y"; duration: Theme.dur; easing.type: Theme.ease } }
         Repeater {
             model: list
             Item {
@@ -49,12 +49,12 @@ PanelWindow {
                 width: col.width; height: 72 * win.s + (body ? Math.min(2, Math.ceil(bodyText.implicitWidth / bodyText.width)) * 16 * win.s : 0)
                 property real slide: 1
                 Component.onCompleted: slide = 0
-                Behavior on slide { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+                Behavior on slide { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
                 transform: Translate { x: card.slide * (col.width + 20 * win.s) }
                 function done() { if (index >= 0 && index < list.count) list.remove(index) }
                 Timer { running: card.ms > 0 && !hov.hovered; interval: card.ms; onTriggered: card.done() }
 
-                GlassPanel { anchors.fill: parent; radius: 18 * win.s; bezel: 16 * win.s; fill: 0.78; tint: 0.05 }
+                GlassPanel { anchors.fill: parent; radius: Theme.r.popover * win.s; shadow: true }
                 IconImage {
                     id: ic
                     x: 12 * win.s; y: 12 * win.s; width: 36 * win.s; height: width; asynchronous: true
@@ -72,13 +72,13 @@ PanelWindow {
                     id: bodyText
                     x: ic.x + ic.width + 10 * win.s; y: 30 * win.s; width: card.width - x - 14 * win.s
                     text: card.body || card.app; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
-                    color: Qt.rgba(1, 1, 1, 0.78); font.family: Theme.ui; font.pixelSize: 12.5 * win.s
+                    color: Theme.fg(0.78); font.family: Theme.ui; font.pixelSize: 12.5 * win.s
                 }
                 // close, on hover (top left, like macOS)
                 Rectangle {
                     visible: hov.hovered
                     x: -6 * win.s; y: -6 * win.s; width: 20 * win.s; height: width; radius: width / 2
-                    color: Qt.rgba(0.22, 0.22, 0.24, 0.96); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.25)
+                    color: Theme.glassSolid; border.width: 1; border.color: Theme.fg(0.25)
                     Glyph { anchors.centerIn: parent; name: "close"; font.pixelSize: 12 * win.s }
                     TapHandler { onTapped: { if (card.note) card.note.dismiss(); card.done() } }
                 }

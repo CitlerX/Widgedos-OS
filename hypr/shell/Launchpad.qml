@@ -42,8 +42,8 @@ PanelWindow {
         anchors.fill: parent
         opacity: ShellState.launchpadOpen ? 1 : 0
         scale: ShellState.launchpadOpen ? 1 : 1.08
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+        Behavior on scale { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
 
         Rectangle {
             anchors.fill: parent; color: Qt.rgba(0.02, 0.02, 0.04, Prefs.reduceTransparency ? 0.94 : 0.45)
@@ -55,19 +55,19 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter; y: 46 * win.s
             width: 260 * win.s; height: 34 * win.s; radius: 9 * win.s
             color: Qt.rgba(1, 1, 1, 0.12); border.width: 1; border.color: Qt.rgba(1, 1, 1, field.activeFocus ? 0.3 : 0.16)
-            Glyph { x: 10 * win.s; anchors.verticalCenter: parent.verticalCenter; name: "search"; font.pixelSize: 17 * win.s; color: Theme.dim }
+            Glyph { x: 10 * win.s; anchors.verticalCenter: parent.verticalCenter; name: "search"; font.pixelSize: 17 * win.s; color: Qt.rgba(1, 1, 1, 0.6) }
             TextInput {
                 id: field
                 anchors.fill: parent; anchors.leftMargin: 34 * win.s; anchors.rightMargin: 10 * win.s
                 verticalAlignment: TextInput.AlignVCenter; clip: true
-                color: Theme.text; font.family: Theme.ui; font.pixelSize: 14.5 * win.s; selectionColor: Theme.accent
+                color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 14.5 * win.s; selectionColor: Theme.accent
                 onTextChanged: pager.currentIndex = 0
                 Keys.onEscapePressed: { if (text) text = ""; else ShellState.launchpadOpen = false }
                 Keys.onReturnPressed: { if (win.shown.length) win.launch(win.shown[0]) }
                 Keys.onEnterPressed: { if (win.shown.length) win.launch(win.shown[0]) }
                 Keys.onRightPressed: pager.incrementCurrentIndex()
                 Keys.onLeftPressed: pager.decrementCurrentIndex()
-                Text { visible: !field.text; anchors.verticalCenter: parent.verticalCenter; text: "Search"; color: Theme.dim; font: field.font }
+                Text { visible: !field.text; anchors.verticalCenter: parent.verticalCenter; text: "Search"; color: Qt.rgba(1, 1, 1, 0.6); font: field.font }
             }
         }
 
@@ -127,7 +127,7 @@ PanelWindow {
         }
         Text {
             visible: win.shown.length === 0; anchors.centerIn: parent
-            text: "No Results"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 22 * win.s
+            text: "No Results"; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.ui; font.pixelSize: 22 * win.s
         }
 
         // page dots

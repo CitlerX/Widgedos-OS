@@ -27,7 +27,7 @@ PanelWindow {
         anchors.top: parent.top; anchors.topMargin: (Prefs.showMenuBar ? 44 : 12) * win.s
         anchors.bottom: parent.bottom; anchors.bottomMargin: 96 * win.s
         x: ShellState.boardOpen ? 12 * win.s : -width - 20
-        Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         GlassPanel { anchors.fill: parent; radius: 28 * win.s; bezel: 24 * win.s; fill: 0.7; tint: 0.04 }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         focus: ShellState.boardOpen
@@ -42,7 +42,7 @@ PanelWindow {
                 Item { Layout.fillWidth: true }
                 Rectangle {
                     implicitWidth: 34 * win.s; implicitHeight: 34 * win.s; radius: height / 2
-                    color: Qt.rgba(1, 1, 1, ah.hovered || win.adding ? 0.18 : 0.08)
+                    color: Theme.fg(ah.hovered || win.adding ? 0.18 : 0.08)
                     Glyph { anchors.centerIn: parent; name: win.adding ? "close" : "plus"; font.pixelSize: 18 * win.s }
                     HoverHandler { id: ah; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: win.adding = !win.adding }
@@ -92,7 +92,7 @@ PanelWindow {
                 delegate: Rectangle {
                     required property var modelData
                     width: kinds.width; height: 38 * win.s; radius: 9 * win.s
-                    color: kh.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                    color: kh.hovered ? Theme.fg(0.12) : "transparent"
                     Text { x: 12 * win.s; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s }
                     Glyph { anchors.right: parent.right; anchors.rightMargin: 12 * win.s; anchors.verticalCenter: parent.verticalCenter; name: "plus"; font.pixelSize: 16 * win.s; color: Theme.dim }
                     HoverHandler { id: kh; cursorShape: Qt.PointingHandCursor }

@@ -65,11 +65,10 @@ PanelWindow {
     Rectangle {
         id: strip
         anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: bar.shown ? 0 : -bar.h }
-        Behavior on anchors.topMargin { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on anchors.topMargin { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         height: bar.h
         HoverHandler { id: stripHover }
-        color: Prefs.reduceTransparency ? "#1c1c1e" : Prefs.theme === "burgundy" ? Qt.rgba(0.24, 0.03, 0.08, 0.5)
-            : Prefs.theme === "black" ? Qt.rgba(0, 0, 0, 0.7) : Qt.rgba(0.08, 0.08, 0.10, 0.32)
+        color: Theme.glass
         MouseArea { anchors.fill: parent; onClicked: bar.open = "" }
 
         component BarText: Text { color: Theme.text; font.family: Theme.ui; font.pixelSize: 13.5 * bar.s; verticalAlignment: Text.AlignVCenter }
@@ -81,7 +80,7 @@ PanelWindow {
             implicitWidth: row.implicitWidth + 18 * bar.s; height: bar.h - 6 * bar.s
             anchors.verticalCenter: parent ? parent.verticalCenter : undefined
             radius: 6 * bar.s
-            color: (menu !== "" && bar.open === menu) || hh.hovered ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
+            color: (menu !== "" && bar.open === menu) || hh.hovered ? Theme.fg(0.16) : "transparent"
             Row { id: row; anchors.centerIn: parent; spacing: 6 * bar.s }
             HoverHandler { id: hh; onHoveredChanged: if (hovered && bar.open !== "" && hit.menu !== "" && bar.open !== hit.menu) bar.toggle(hit.menu, hit) }
             TapHandler { onTapped: hit.menu !== "" ? bar.toggle(hit.menu, hit) : (bar.open = "", hit.clicked()) }
@@ -129,21 +128,21 @@ PanelWindow {
         id: menu
         visible: bar.open !== ""
         x: Math.min(bar.openX, bar.width - width - 8 * bar.s); y: bar.h + 2 * bar.s
-        width: 250 * bar.s; height: mcol.implicitHeight + 10 * bar.s; radius: 10 * bar.s
-        color: Qt.rgba(0.16, 0.16, 0.17, Prefs.reduceTransparency ? 1 : 0.92)
-        border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
+        width: 250 * bar.s; height: mcol.implicitHeight + 10 * bar.s; radius: Theme.r.menu * bar.s
+        color: Theme.a(Theme.glassSolid, Prefs.reduceTransparency ? 1 : 0.96)
+        border.width: 1; border.color: Theme.edge
         Column {
             id: mcol; anchors.centerIn: parent; width: parent.width - 10 * bar.s
             Repeater {
                 model: bar.open ? bar.menus[bar.open] : []
                 Item {
                     required property var modelData
-                    width: mcol.width; height: modelData[0] === "-" ? 9 * bar.s : 26 * bar.s
-                    Rectangle { visible: modelData[0] === "-"; anchors.centerIn: parent; width: parent.width - 16 * bar.s; height: 1; color: Qt.rgba(1, 1, 1, 0.12) }
+                    width: mcol.width; height: modelData[0] === "-" ? 9 * bar.s : 24 * bar.s
+                    Rectangle { visible: modelData[0] === "-"; anchors.centerIn: parent; width: parent.width - 16 * bar.s; height: 1; color: Theme.fg(0.12) }
                     Rectangle {
-                        visible: modelData[0] !== "-"; anchors.fill: parent; radius: 5 * bar.s
+                        visible: modelData[0] !== "-"; anchors.fill: parent; radius: Theme.r.row * bar.s
                         color: mh.hovered ? Theme.accent : "transparent"
-                        Text { x: 12 * bar.s; anchors.verticalCenter: parent.verticalCenter; text: modelData[1] || ""; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13.5 * bar.s }
+                        Text { x: 10 * bar.s; anchors.verticalCenter: parent.verticalCenter; text: modelData[1] || ""; color: mh.hovered ? "white" : Theme.text; font.family: Theme.ui; font.pixelSize: 13 * bar.s }
                         HoverHandler { id: mh }
                         TapHandler { onTapped: { const f = modelData[2]; bar.open = ""; f() } }
                     }
