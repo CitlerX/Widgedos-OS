@@ -34,6 +34,7 @@ Singleton {
     readonly property var accents: [["Blue", "#0a84ff"], ["Graphite", "#8e8e93"], ["Burgundy", "#c4314b"], ["Green", "#30d158"], ["Orange", "#ff9f0a"], ["Purple", "#bf5af2"]]
     readonly property color glassHue: "transparent"
     // corners: an inner corner is the outer one minus the padding
+    readonly property int barH: 28          // menu bar height
     readonly property var r: ({ menu: 12, row: 7, popover: 20, tile: 14, window: 14, dock: 22, widget: 22, button: 8 })
     // one motion: a spring without overshoot (mass 1, stiffness 440, damping 42) settles in about 300 ms;
     // OutCubic over 300 ms follows it closely. Reduce motion: fades only, quicker.

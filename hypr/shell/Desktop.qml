@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 
 // The desktop on each screen: the wallpaper and the Orchard widgets (under all windows).
 // "Edit widgets" lifts it above the windows: widgets wiggle, can be moved and removed, and the gallery adds new ones.
@@ -89,9 +90,16 @@ PanelWindow {
     property int rev: 0
     Connections { target: Widgets; function onItemsChanged() { win.sync() } }
     Component.onCompleted: sync()
+    // the widgets step back (40 %, no colour) while an app is in front and come back on the bare desktop
+    readonly property var hws: { const m = Hyprland.monitorFor(modelData); return m ? m.activeWorkspace : null }
+    readonly property bool busy: !Widgets.editing && !!hws && hws.toplevels.values.some(t => !Hypr.isMinimized(t))
     Item {
         anchors.fill: parent
         visible: Prefs.showWidgets || Widgets.editing
+        opacity: win.busy ? 0.4 : 1
+        Behavior on opacity { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+        layer.enabled: win.busy
+        layer.effect: MultiEffect { saturation: -1 }
         // edit mode: a frame around each group of widgets
         Repeater {
             model: Widgets.editing ? win.groupBoxes() : []

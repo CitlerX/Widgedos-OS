@@ -12,7 +12,7 @@ PanelWindow {
     required property ShellScreen modelData
     screen: modelData
     readonly property real s: Math.max(0.6, (modelData ? modelData.height : 1080) / 1080)
-    readonly property real u: 50 * s * Prefs.dockScale
+    readonly property real u: 48 * s * Prefs.dockScale
     property bool reveal: false
     readonly property bool hidden: Prefs.barAutoHide && !reveal && !ShellState.groveOpen && !ShellState.controlsOpen
     Timer { id: hideLater; interval: 900; onTriggered: if (!hot.hovered && !edgeHover.hovered) bar.reveal = false }
@@ -66,10 +66,10 @@ PanelWindow {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: bar.hidden ? -(height + 10 * bar.s) : 12 * bar.s
+        anchors.bottomMargin: bar.hidden ? -(height + 10 * bar.s) : 8 * bar.s
         Behavior on anchors.bottomMargin { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         width: row.width + 22 * bar.s
-        height: bar.u + 18 * bar.s
+        height: bar.u + 16 * bar.s
         HoverHandler { id: hot; onHoveredChanged: if (hovered) bar.reveal = true; else hideLater.restart() }
         HoverHandler { id: track; onPointChanged: if (hovered) row.mx = point.position.x - row.x; onHoveredChanged: if (!hovered) row.mx = -9999 }
         GlassPanel { anchors.fill: parent; radius: Theme.r.dock * bar.s }
@@ -104,7 +104,7 @@ PanelWindow {
                         // macOS layout: one small dot; Orchard: a bar that grows for the app in front
                         width: (Prefs.mac ? 4 : (app.active ? 14 : 5)) * bar.s; height: 4 * bar.s; radius: height / 2
                         color: Prefs.mac ? Theme.fg(0.85) : (app.active ? Theme.accent : Theme.fg(0.75))
-                        Behavior on width { NumberAnimation { duration: 180 } }
+                        Behavior on width { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
                     }
                     onClicked: {
                         const w = modelData.wins;

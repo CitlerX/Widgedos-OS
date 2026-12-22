@@ -13,7 +13,7 @@ PanelWindow {
     screen: modelData
     visible: Prefs.showMenuBar
     readonly property real s: Math.max(0.6, (modelData ? modelData.height : 1080) / 1080)
-    readonly property real h: Math.round(32 * s)
+    readonly property real h: Math.round(Theme.barH * s)
     anchors { top: true; left: true; right: true }
     implicitHeight: h + 300 * s        // room for the open menus
     exclusiveZone: Math.round(48 * s)   // the bar plus the island that floats over it, so apps start below both
@@ -26,6 +26,9 @@ PanelWindow {
     // a full-screen window on this screen: the bar hides and comes down when the pointer reaches the top
     readonly property var ws: { const m = Hyprland.monitorFor(modelData); return m ? m.activeWorkspace : null }
     readonly property bool fs: !!ws && ws.hasFullscreen && ws.toplevels.values.some(t => ((t.lastIpcObject || {}).fullscreen | 0) & 2)
+    // no background until a window reaches up to the bar, then glass (like macOS 26)
+    readonly property bool touched: !!ws && ws.toplevels.values.some(t => { const o = t.lastIpcObject || {};
+        return o.at && !Hypr.isMinimized(t) && o.at[1] - modelData.y < bar.h + 60 * s })
     readonly property bool shown: !fs || hot.hovered || stripHover.hovered || open !== ""
     Item { id: hotArea; anchors { top: parent.top; left: parent.left; right: parent.right } height: 2; HoverHandler { id: hot } }
     // an open menu closes on Esc or a click anywhere else, like every other menu
@@ -68,10 +71,11 @@ PanelWindow {
         Behavior on anchors.topMargin { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         height: bar.h
         HoverHandler { id: stripHover }
-        color: Theme.glass
+        color: bar.touched || bar.open !== "" ? Theme.glass : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         MouseArea { anchors.fill: parent; onClicked: bar.open = "" }
 
-        component BarText: Text { color: Theme.text; font.family: Theme.ui; font.pixelSize: 13.5 * bar.s; verticalAlignment: Text.AlignVCenter }
+        component BarText: Text { color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * bar.s; verticalAlignment: Text.AlignVCenter }
         component Hit: Rectangle {
             id: hit
             property string menu: ""
@@ -96,7 +100,7 @@ PanelWindow {
                     Repeater { model: 4; Rectangle { width: 6 * bar.s; height: width; radius: 1.8 * bar.s; color: Theme.text } }
                 }
             }
-            Hit { menu: "app"; BarText { text: bar.frontName; font.weight: Font.Bold } }
+            Hit { menu: "app"; BarText { text: bar.frontName; font.weight: Font.DemiBold } }
             Hit { menu: "window"; BarText { text: "Window" } }
             Hit { onClicked: ShellState.toggleGrove(); BarText { text: "Apps" } }
             Hit { onClicked: ShellState.run("nautilus"); BarText { text: "Files" } }
@@ -112,13 +116,16 @@ PanelWindow {
                 BarText { text: Math.round(Sys.battery * 100) + "%" }
                 Glyph { name: Sys.charging ? "charging" : "battery"; font.pixelSize: 17 * bar.s }
             }
-            Hit {   // one button for Controls: network, controls, notifications and the clock
+            Hit { onClicked: ShellState.openSettings("wifi"); Glyph { name: Net.barIcon; font.pixelSize: 16 * bar.s; color: Theme.text } }
+            Hit {   // Control Center: a popover under this icon
+                onClicked: ShellState.toggleControls()
+                Glyph { name: "controls"; font.pixelSize: 16 * bar.s; color: Theme.text }
+            }
+            Hit {   // the clock; a dot while there are notifications you haven't seen
                 onClicked: { Notifs.unread = 0; ShellState.toggleControls() }
                 SystemClock { id: clk; precision: SystemClock.Minutes }
-                Glyph { name: Net.barIcon; font.pixelSize: 16 * bar.s }
-                Glyph { name: "controls"; font.pixelSize: 16 * bar.s }
-                Rectangle { visible: Notifs.unread > 0; anchors.verticalCenter: parent.verticalCenter; width: 7 * bar.s; height: width; radius: width / 2; color: "#ff453a" }
-                BarText { text: Qt.formatDateTime(clk.date, Prefs.clock24 ? "ddd d MMM   HH:mm" : "ddd d MMM   h:mm AP") }
+                Rectangle { visible: Notifs.unread > 0; anchors.verticalCenter: parent.verticalCenter; width: 6 * bar.s; height: width; radius: width / 2; color: Theme.accent }
+                BarText { text: Qt.formatDateTime(clk.date, Prefs.clock24 ? "ddd d MMM  HH:mm" : "ddd d MMM  h:mm AP"); font.features: { "tnum": 1 } }
             }
         }
     }

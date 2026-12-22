@@ -3,17 +3,22 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import Quickshell.Widgets
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
 
-// Controls: one glass panel for Wi-Fi, Bluetooth, sound, brightness, dark mode, music and notifications
+// Control Center: a popover under its icon in the menu bar, only as big as its content. The rest of the screen stays
+// live: a click anywhere else closes it and still reaches what you clicked (a Hyprland focus grab, no click-catcher).
 PanelWindow {
     id: win
     visible: ShellState.controlsOpen || panel.opacity > 0
     readonly property real s: Math.max(0.6, (screen ? screen.height : 1080) / 1080)
-    anchors { top: true; bottom: true; left: true; right: true }
+    readonly property real pad: 36 * s           // room for the shadow (left and below; 8 px to the screen's edge on the right)
+    anchors { top: true; right: true }
+    margins.top: Math.round(Theme.barH * s)
+    implicitWidth: panel.width + pad + 8 * s; implicitHeight: panel.height + pad + 6 * s
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "widgdows-controls"
@@ -40,20 +45,19 @@ PanelWindow {
         return null;
     }
 
-    MouseArea { anchors.fill: parent; enabled: ShellState.controlsOpen; onClicked: ShellState.controlsOpen = false }
+    HyprlandFocusGrab { active: ShellState.controlsOpen; windows: [win]; onCleared: ShellState.closePopover("controls") }
 
     Item {
         id: panel
-        width: 400 * win.s
-        height: col.implicitHeight + 40 * win.s
-        anchors.right: parent.right; anchors.rightMargin: (Prefs.showMenuBar ? 8 : 18) * win.s
-        // Orchard: above the PulseBar. macOS layout: under the menu bar, like Control Center
-        y: Prefs.showMenuBar ? (ShellState.controlsOpen ? 40 : 20) * win.s : parent.height - height - (ShellState.controlsOpen ? 96 : 60) * win.s
+        width: 320 * win.s
+        height: col.implicitHeight + 24 * win.s
+        x: win.pad; y: 6 * win.s
+        // grows from its icon: scale .96 to 1 and fade on the spring; closing is a fade only
         opacity: ShellState.controlsOpen ? 1 : 0
-        scale: ShellState.controlsOpen ? 1 : 0.95; transformOrigin: Prefs.showMenuBar ? Item.TopRight : Item.BottomRight
-        Behavior on opacity { NumberAnimation { duration: Theme.popOut } }
-        Behavior on scale { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
-        Behavior on y { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+        scale: ShellState.controlsOpen || opacity > 0 ? 1 : 0.96
+        transformOrigin: Item.TopRight
+        Behavior on opacity { NumberAnimation { duration: ShellState.controlsOpen ? Theme.dur : Theme.popOut; easing.type: Theme.ease } }
+        Behavior on scale { enabled: ShellState.controlsOpen; NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         GlassPanel { anchors.fill: parent; radius: Theme.r.popover * win.s; shadow: true }
         MouseArea { anchors.fill: parent }
         focus: ShellState.controlsOpen
@@ -62,8 +66,8 @@ PanelWindow {
         ColumnLayout {
             id: col
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-            anchors.margins: 20 * win.s
-            spacing: 12 * win.s
+            anchors.margins: 12 * win.s
+            spacing: 10 * win.s
 
             GridLayout {
                 Layout.fillWidth: true; columns: 4; columnSpacing: 10 * win.s; rowSpacing: 10 * win.s
@@ -97,8 +101,8 @@ PanelWindow {
 
             // sliders
             Rectangle {
-                Layout.fillWidth: true; implicitHeight: sl.implicitHeight + 26 * win.s; radius: 20 * win.s
-                color: Theme.fg(0.09); border.width: 1; border.color: Theme.line
+                Layout.fillWidth: true; implicitHeight: sl.implicitHeight + 26 * win.s; radius: Theme.r.tile * win.s
+                color: Theme.tile
                 ColumnLayout {
                     id: sl; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     anchors.margins: 16 * win.s; spacing: 10 * win.s
@@ -138,8 +142,8 @@ PanelWindow {
             // music
             Rectangle {
                 visible: !!Player.active
-                Layout.fillWidth: true; implicitHeight: 74 * win.s; radius: 20 * win.s
-                color: Theme.fg(0.09); border.width: 1; border.color: Theme.line
+                Layout.fillWidth: true; implicitHeight: 74 * win.s; radius: Theme.r.tile * win.s
+                color: Theme.tile
                 RowLayout {
                     anchors.fill: parent; anchors.margins: 12 * win.s; spacing: 12 * win.s
                     ClippingRectangle {
@@ -168,8 +172,8 @@ PanelWindow {
                 model: Notifs.list.slice().reverse().slice(0, 4)
                 Rectangle {
                     required property var modelData
-                    Layout.fillWidth: true; implicitHeight: 62 * win.s; radius: 18 * win.s
-                    color: Theme.fg(0.09); border.width: 1; border.color: Theme.line
+                    Layout.fillWidth: true; implicitHeight: 62 * win.s; radius: Theme.r.tile * win.s
+                    color: Theme.tile
                     RowLayout {
                         anchors.fill: parent; anchors.margins: 12 * win.s; spacing: 10 * win.s
                         Glyph { name: "bell"; font.pixelSize: 18 * win.s; color: Theme.dim }

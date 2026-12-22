@@ -23,19 +23,24 @@ Singleton {
     function closeAll() { launchpadOpen = false; overviewOpen = false; searchOpen = false; switcherOpen = false; groveOpen = false; controlsOpen = false; islandOpen = false; boardOpen = false; appMenu = null }
     function toggleBoard() { const o = !boardOpen; closeAll(); boardOpen = o }
     // item: what was clicked (x, y: the pointer in it); scr: its screen; top: where its window starts on that screen
-    function showAppMenu(entry, wins, item, x, y, scr, top) {
+    function showAppMenu(entry, wins, item, x, y, scr, top, left) {
         if (!entry || !item) return;
         const p = item.mapToItem(null, x, y);
-        appMenu = { entry: entry, wins: wins || [], screen: scr, x: p.x, y: p.y + (top || 0) };
+        appMenu = { entry: entry, wins: wins || [], screen: scr, x: p.x + (left || 0), y: p.y + (top || 0) };
     }
     // the macOS layout opens the full-screen app pages instead of Grove
     function toggleGrove() {
-        if (Prefs.mac) { const o = !launchpadOpen; closeAll(); launchpadOpen = o; return }
+        if (Prefs.mac) { if (!launchpadOpen && justClosed("launchpad")) return; const o = !launchpadOpen; closeAll(); launchpadOpen = o; return }
         const o = !groveOpen; closeAll(); groveOpen = o;
     }
     function toggleOverview() { const o = !overviewOpen; closeAll(); overviewOpen = o }
     function toggleSearch() { const o = !searchOpen; closeAll(); searchOpen = o }
-    function toggleControls() { const o = !controlsOpen; closeAll(); controlsOpen = o }
+    // a popover closed by a click outside it (its focus grab ended): when that click was on the popover's own
+    // button, the button's toggle that follows must not open it again
+    property var closedAt: ({})
+    function closePopover(name) { closedAt[name] = Date.now(); st[name + "Open"] = false }
+    function justClosed(name) { return Date.now() - (closedAt[name] || 0) < 300 }
+    function toggleControls() { if (!controlsOpen && justClosed("controls")) return; const o = !controlsOpen; closeAll(); controlsOpen = o }
     function openSettings(pane) { closeAll(); settingsPane = pane || settingsPane; settingsOpen = true; Hypr.bringBack("System Settings") }
     // GTK 4 apps follow color-scheme; GTK 3 apps (network editor, nwg-look, keyring prompt) need the dark theme itself
     function setDark(on) {
