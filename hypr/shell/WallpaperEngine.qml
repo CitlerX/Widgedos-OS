@@ -39,7 +39,7 @@ done`
                     const f = line.split("\t");
                     if (f.length < 3 || seen[f[0]]) continue;
                     seen[f[0]] = true;
-                    out.push({ id: f[0], title: f[1] || f[0], preview: f[2] ? "file://" + f[2] : "" });
+                    out.push({ id: f[0], title: f[1] || f[0], preview: f[2] ? Walls.url(f[2]) : "" });
                 }
                 we.available = avail; we.items = out;
             }

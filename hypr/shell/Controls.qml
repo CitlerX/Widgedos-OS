@@ -202,7 +202,7 @@ PanelWindow {
                 Repeater {
                     model: [["cog", () => ShellState.openSettings("general")], ["lock", () => ShellState.run("widgdows-lock")],
                             ["logout", () => ShellState.run("hyprctl dispatch 'hl.dsp.exit()'")],
-                            ["restart", () => ShellState.run("systemctl reboot")], ["power", () => ShellState.run("systemctl poweroff")]]
+                            ["restart", () => ShellState.power("reboot")], ["power", () => ShellState.power("poweroff")]]
                     Rectangle {
                         required property var modelData
                         width: 40 * win.s; height: width; radius: width / 2; color: Qt.rgba(1, 1, 1, ph.hovered ? 0.2 : 0.1)

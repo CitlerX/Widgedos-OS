@@ -66,37 +66,17 @@ jobs:
           compression-level: 0
           retention-days: 30
 
-      - name: Publish a release
+      - name: Pack the package repository for the publish job   # a tar: package names can hold a colon, which artifacts refuse
         if: github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd out
-          f=$(ls *.iso | head -n1)
-          size=$(stat -c %s "$f")
-          files=("$f.sha256")
-          if [ "$size" -gt 2000000000 ]; then split -b 1900M -d -a 1 "$f" "$f.part"; files+=("$f".part*); join="Download both .part files and put them together: on Windows (Command Prompt) \`copy /b $f.part0 + $f.part1 $f\`, on Linux \`cat $f.part* > $f\`."
-          else files+=("$f"); join="Download the .iso file."; fi
-          tag="hypr-v$(date +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
-          printf 'Widgdows OS, Hyprland edition: Arch Linux with Hyprland and the Widgdows desktop.\n\n%s\n\nTry it in VirtualBox (EFI on, 3D acceleration on) or write it to a USB stick with Rufus (DD mode) or Ventoy.\n' "$join" > notes.md
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target hyprland --prerelease --title "Widgdows OS Hyprland $(date +%Y.%m.%d)" --notes-file notes.md "${files[@]}"
+        run: tar -cf repo-out.tar -C repo-out .
 
-      - name: Publish the package repository (updates for installed systems)
+      - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # one fixed release, hypr-repo, holds the newest packages; installed systems have it in pacman.conf
-          cd repo-out
-          r=(--repo "$GITHUB_REPOSITORY")
-          gh release view hypr-repo "${r[@]}" >/dev/null 2>&1 || gh release create hypr-repo "${r[@]}" --target hyprland --prerelease \
-            --title "Widgdows OS package repository" --notes "The pacman repository installed Widgdows OS (Hyprland) systems update from. Every build replaces it. Not an ISO."
-          gh release upload hypr-repo "${r[@]}" --clobber *.pkg.tar.zst
-          gh release upload hypr-repo "${r[@]}" --clobber widgdows.db widgdows.files   # the index last, after the packages it lists
-          # packages from older builds go
-          gh release view hypr-repo "${r[@]}" --json assets --jq '.assets[].name' | while read -r a; do
-            [ -e "$a" ] || gh release delete-asset hypr-repo "$a" "${r[@]}" -y
-          done
+        with:
+          name: repo-out
+          path: repo-out.tar
+          compression-level: 0
+          retention-days: 3
 
   boot-test:
     name: Boot test (QEMU)
@@ -127,3 +107,56 @@ jobs:
           name: boot-test-${{ github.run_number }}
           path: boot-test/
           retention-days: 30
+
+  shell-test:
+    name: Shell functions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node hypr/tools/shell-test.js
+
+  publish:   # only what booted: installed systems update straight from the package repository
+    name: Publish
+    needs: [build, boot-test, shell-test]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.iso }}
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: repo-out
+      - run: mkdir repo-out && tar -xf repo-out.tar -C repo-out && rm repo-out.tar
+
+      - name: Publish a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          f=$(ls *.iso | head -n1)
+          size=$(stat -c %s "$f")
+          files=("$f.sha256")
+          if [ "$size" -gt 2000000000 ]; then split -b 1900M -d -a 1 "$f" "$f.part"; files+=("$f".part*); rm "$f"; join="Download both .part files and put them together: on Windows (Command Prompt) \`copy /b $f.part0 + $f.part1 $f\`, on Linux \`cat $f.part* > $f\`."
+          else files+=("$f"); join="Download the .iso file."; fi
+          tag="hypr-v$(date +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
+          printf 'Widgdows OS, Hyprland edition: Arch Linux with Hyprland and the Widgdows desktop.\n\n%s\n\nTry it in VirtualBox (EFI on, 3D acceleration on) or write it to a USB stick with Rufus (DD mode) or Ventoy.\n' "$join" > notes.md
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target hyprland --prerelease --title "Widgdows OS Hyprland $(date +%Y.%m.%d)" --notes-file notes.md "${files[@]}"
+
+      - name: Publish the package repository (updates for installed systems)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # one fixed release, hypr-repo, holds the newest packages; installed systems have it in pacman.conf
+          cd repo-out
+          r=(--repo "$GITHUB_REPOSITORY")
+          gh release view hypr-repo "${r[@]}" >/dev/null 2>&1 || gh release create hypr-repo "${r[@]}" --target hyprland --prerelease \
+            --title "Widgdows OS package repository" --notes "The pacman repository installed Widgdows OS (Hyprland) systems update from. Every build replaces it. Not an ISO."
+          gh release upload hypr-repo "${r[@]}" --clobber *.pkg.tar.zst
+          gh release upload hypr-repo "${r[@]}" --clobber widgdows.db widgdows.files   # the index last, after the packages it lists
+          # packages from older builds go
+          gh release view hypr-repo "${r[@]}" --json assets --jq '.assets[].name' | while read -r a; do
+            [ -e "$a" ] || gh release delete-asset hypr-repo "$a" "${r[@]}" -y
+          done

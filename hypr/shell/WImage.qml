@@ -16,7 +16,7 @@ Item {
     readonly property real corner: (item && item.radius !== undefined ? item.radius : 26) * s
     property var pics: []
     property int at: 0
-    readonly property string src: item.folder ? (pics.length ? "file://" + pics[at % pics.length] : "") : item.src ? (String(item.src).startsWith("/") ? "file://" + item.src : item.src) : ""
+    readonly property string src: item.folder ? (pics.length ? Walls.url(pics[at % pics.length]) : "") : item.src ? (String(item.src).startsWith("/") ? Walls.url(item.src) : item.src) : ""
     onItemChanged: if (item.folder) list.running = true
     Process {
         id: list; running: !!w.item.folder

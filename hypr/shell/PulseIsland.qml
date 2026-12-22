@@ -181,7 +181,7 @@ PanelWindow {
                 Layout.preferredWidth: 46 * win.s; Layout.preferredHeight: 46 * win.s; radius: 12 * win.s; color: "#2c2c2e"
                 Image {
                     anchors.fill: parent; fillMode: Image.PreserveAspectCrop; sourceSize.width: 96
-                    source: !win.visit ? "" : win.visit.image ? win.visit.image : !win.visit.icon ? "" : win.visit.icon.startsWith("/") ? "file://" + win.visit.icon : win.visit.icon.indexOf("://") > 0 ? win.visit.icon : Quickshell.iconPath(win.visit.icon, true)
+                    source: !win.visit ? "" : win.visit.image ? win.visit.image : !win.visit.icon ? "" : win.visit.icon.startsWith("/") ? Walls.url(win.visit.icon) : win.visit.icon.indexOf("://") > 0 ? win.visit.icon : Quickshell.iconPath(win.visit.icon, true)
                 }
                 Glyph { anchors.centerIn: parent; name: "bell"; font.pixelSize: 22 * win.s; visible: !win.visit || (!win.visit.image && !win.visit.icon) }
             }

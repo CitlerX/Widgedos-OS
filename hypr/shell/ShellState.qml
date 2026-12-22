@@ -43,6 +43,11 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", "gsettings set org.gnome.desktop.interface color-scheme " + (on ? "prefer-dark" : "default") +
             "; gsettings set org.gnome.desktop.interface gtk-theme " + (on ? "Adwaita-dark" : "Adwaita")]);
     }
+    // restart and shut down ask first (they close every app); without a dialog program they just do it
+    function power(what) {
+        const off = what === "poweroff";
+        run("zenity --question --no-markup --title='" + (off ? "Shut down" : "Restart") + "' --text='" + (off ? "Shut down" : "Restart") + " the computer now? Open apps are closed.' --ok-label='" + (off ? "Shut Down" : "Restart") + "' --cancel-label=Cancel; [ $? = 1 ] || systemctl " + what);
+    }
     function run(cmd) { closeAll(); Quickshell.execDetached(["sh", "-c", cmd]) }
     function launch(entry) { closeAll(); if (entry) entry.execute() }
 }

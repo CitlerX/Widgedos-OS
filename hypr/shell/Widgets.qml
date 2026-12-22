@@ -30,6 +30,7 @@ Singleton {
     // move several widgets at once: { id: [fx, fy] }
     function moveMany(pos) { save(items.map(i => pos[i.id] ? Object.assign({}, i, { x: Math.max(0, Math.min(0.95, pos[i.id][0])), y: Math.max(0, Math.min(0.92, pos[i.id][1])) }) : i)) }
     readonly property var items: data.items
+    readonly property var board: data.board     // what the widgets in the Widgets panel remember (notes, to-dos, style): id -> settings
 
     // the gallery: type, name, colour, size in units of 1080p pixels
     readonly property var kinds: [
@@ -146,8 +147,19 @@ Singleton {
     }
     function remove(id) { save(items.filter(i => i.id !== id)) }
     function move(id, fx, fy) { save(items.map(i => i.id === id ? Object.assign({}, i, { x: Math.max(0, Math.min(0.95, fx)), y: Math.max(0, Math.min(0.92, fy)) }) : i)) }
+    // change one widget's settings; ids from the Widgets panel start with "board-" and are not in items
+    function edit(id, change) {
+        if (id.startsWith("board-")) { const b = Object.assign({}, board); b[id] = change(b[id] || {}); data.board = b }
+        else save(items.map(i => i.id === id ? change(i) : i));
+    }
     function setStyle(id, key, value) {
-        save(items.map(i => { if (i.id !== id) return i; const n = Object.assign({}, i); if (value === undefined || value === "") delete n[key]; else n[key] = value; return n }));
+        edit(id, i => { const n = Object.assign({}, i); if (value === undefined || value === "") delete n[key]; else n[key] = value; return n });
+    }
+    // panel entries are "notes", or "notes#<number>" for a second one, so each keeps its own content when others come and go
+    function boardAdd(type) { Prefs.boardWidgets = Prefs.boardWidgets.concat([Prefs.boardWidgets.indexOf(type) >= 0 ? type + "#" + Date.now() : type]) }
+    function boardRemove(index) {
+        const l = Prefs.boardWidgets.slice(), id = "board-" + l.splice(index, 1)[0], b = Object.assign({}, board);
+        delete b[id]; data.board = b; Prefs.boardWidgets = l;
     }
     function clearStyle(id) { save(items.map(i => { if (i.id !== id) return i; const n = Object.assign({}, i); for (const k of ["hue", "strength", "radius", "font", "scale", "fin", "ink"]) delete n[k]; return n })) }
     function duplicate(id) {
@@ -156,7 +168,7 @@ Singleton {
         save(items.concat([n])); selected = n.id;
     }
     function itemOf(id) { return items.find(i => i.id === id) || null }
-    function setNote(id, text) { save(items.map(i => i.id === id ? Object.assign({}, i, { note: text }) : i)) }
+    function setNote(id, text) { edit(id, i => Object.assign({}, i, { note: text })) }
     function reset() { save(Prefs.mac ? macDefaults : defaults) }
     // the macOS layout: small calendar and weather in the top-left corner, a wide photo under them
     readonly property var macDefaults: [
@@ -212,7 +224,7 @@ Singleton {
         if (t.accent) Prefs.accent = t.accent;
     }
     function applyPreset(p) {
-        if (p.layout) Prefs.layout = p.layout;
+        if (p.layout && p.layout !== Prefs.layout) { Prefs.layout = p.layout; Prefs.reloadHypr() }
         if (p.wallpaper) Prefs.wallpaper = p.wallpaper;
         if (p.accent) Prefs.accent = p.accent;
         save(JSON.parse(JSON.stringify(p.items)));
@@ -254,6 +266,7 @@ Singleton {
         JsonAdapter {
             id: data
             property var items: []
+            property var board: ({})
             property bool snap: true
         }
     }

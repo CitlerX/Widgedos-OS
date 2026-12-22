@@ -191,8 +191,8 @@ Singleton {
         case "worldlist": return { kind: "rows", title: "World clock", rows: lines(o.zones).slice(0, 6).map(z => { const t = tzDate(z); return { l: z.split("/").pop().replace(/_/g, " "), r: t ? hm(t) : "--:--", s: t ? (t.getDate() !== d.getDate() ? (t > d ? "Tomorrow" : "Yesterday") : "Today") : "" } }) };
         case "qtoggles": return { kind: "toggles" };
         case "typodate": return { kind: "typo", a: Qt.formatDate(d, "dddd"), b: Qt.formatDate(d, "d MMMM") };
-        case "weekend": { const t = new Date(d); t.setHours(+o.hour || 16, 0, 0, 0); let add = ((+o.day || 5) - d.getDay() + 7) % 7; t.setDate(d.getDate() + add); if (t < d && (d.getDay() === 0 || d.getDay() === 6 || d.getDay() >= (+o.day || 5))) return { kind: "stat", big: "It's the weekend!", sub: "Enjoy", bigSize: 0.5 };
-            if (t < d) t.setDate(t.getDate() + 7); const sec = (t - d) / 1000; return { kind: "stat", top: "Weekend in", big: Math.floor(sec / 86400) + "d " + p2(Math.floor(sec % 86400 / 3600)) + ":" + p2(Math.floor(sec % 3600 / 60)), sub: "", bigSize: 0.8 } }
+        case "weekend": { const t = new Date(d); t.setHours(+o.hour || 16, 0, 0, 0); const wd = d.getDay(), day = +o.day || 5; t.setDate(d.getDate() + (day - wd + 7) % 7); if (wd === 0 || wd === 6 || wd > day || t < d) return { kind: "stat", big: "It's the weekend!", sub: "Enjoy", bigSize: 0.5 };
+            const sec = (t - d) / 1000; return { kind: "stat", top: "Weekend in", big: Math.floor(sec / 86400) + "d " + p2(Math.floor(sec % 86400 / 3600)) + ":" + p2(Math.floor(sec % 3600 / 60)), sub: "", bigSize: 0.8 } }
         case "workday": { const mins = x => { const p = String(x).split(":"); return +p[0] * 60 + (+p[1] || 0) }, a = mins(o.from), b = mins(o.to), n = d.getHours() * 60 + d.getMinutes(), p = Math.max(0, Math.min(1, (n - a) / (b - a)));
             return { kind: "stat", big: n < a ? "Starts " + o.from : n >= b ? "Done for today" : dur((b - n) * 60) + " left", sub: o.from + " – " + o.to, bar: p, bigSize: 0.55 } }
         case "since": { const a = dateOf(o.date); return { kind: "stat", big: a ? String(Math.max(0, days(a, d))) : "—", sub: o.label } }
@@ -248,6 +248,7 @@ Singleton {
         if (key === "C") { s.expr = ""; s.disp = "0"; return }
         if (key === "⌫") { e = e.slice(0, -1) }
         else if (key === "=") { const r = Find.calc(e); s.disp = r === null ? "Error" : String(r); s.expr = r === null ? "" : String(r); return }
+        else if (key === "()") e += e.split("(").length > e.split(")").length && /[\d)%.]$/.test(e) ? ")" : "(";   // one key: closes what is open
         else e += key;
         s.expr = e; s.disp = e || "0";
     }

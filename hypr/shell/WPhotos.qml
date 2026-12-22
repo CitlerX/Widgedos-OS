@@ -21,12 +21,12 @@ Item {
     property bool showA: true
     property string srcA: ""
     property string srcB: ""
-    onPicsChanged: { at = 0; srcA = pics.length ? "file://" + pics[0] : ""; showA = true }
+    onPicsChanged: { at = 0; srcA = pics.length ? Walls.url(pics[0]) : ""; showA = true }
     Timer {
         interval: 15000; repeat: true; running: w.pics.length > 1
         onTriggered: {
             w.at = (w.at + 1) % w.pics.length;
-            if (w.showA) w.srcB = "file://" + w.pics[w.at]; else w.srcA = "file://" + w.pics[w.at];
+            if (w.showA) w.srcB = Walls.url(w.pics[w.at]); else w.srcA = Walls.url(w.pics[w.at]);
             w.showA = !w.showA;
         }
     }
