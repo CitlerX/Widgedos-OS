@@ -164,9 +164,9 @@ end
 -- liquid glass: Hyprland blurs what is behind the PulseBar, Grove and Controls (only where they draw something:
 -- their full-screen click-catchers are fully transparent, so the rest of the screen stays sharp)
 -- (desktop widgets bend the wallpaper themselves; with a Wallpaper Engine wallpaper Hyprland blurs behind them too)
-hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|board|desktop|search|switcher|launchpad|banners)$" }, blur = true, ignore_alpha = 0.01 })
+hl.layer_rule({ match = { namespace = "^widgdows-(pulsebar|menubar|grove|controls|notes|island|board|desktop|search|switcher|launchpad|banners)$" }, blur = true, ignore_alpha = 0.01 })
 -- these animate themselves; the island, the minimize effect and the desktop should not slide around
-hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|board|appmenu|island|fx|desktop|overview|search|switcher|launchpad|hotcorner|banners)$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^widgdows-(grove|controls|notes|board|appmenu|island|fx|desktop|overview|search|switcher|launchpad|hotcorner|banners)$" }, no_anim = true })
 
 -- apps don't maximize themselves: kitty remembered the "maximized" state Hyprland reports for tiled windows and
 -- opened maximized over everything from its second start (the green button uses a dispatcher and still works)

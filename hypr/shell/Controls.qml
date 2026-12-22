@@ -25,6 +25,25 @@ PanelWindow {
     WlrLayershell.keyboardFocus: ShellState.controlsOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
 
+    // the thick slider of Control Center: the icon sits inside it, drag or click anywhere on it
+    component Thick: Rectangle {
+        id: th
+        property real value: 0
+        property string icon: ""
+        signal moved(real v)
+        implicitHeight: 28 * win.s; radius: height / 2; color: Theme.fg(0.12)
+        Rectangle {
+            width: Math.max(th.height, th.value * th.width); height: th.height; radius: th.radius
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Theme.accent
+        }
+        Glyph { x: 7 * win.s; anchors.verticalCenter: parent.verticalCenter; name: th.icon; font.pixelSize: 15 * win.s; color: Theme.dark ? "#1c1c1e" : "white" }
+        MouseArea {
+            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+            function at(x) { th.moved(Math.max(0, Math.min(1, x / width))) }
+            onPressed: e => at(e.x)
+            onPositionChanged: e => { if (pressed) at(e.x) }
+        }
+    }
     readonly property var sink: Pipewire.defaultAudioSink
     PwObjectTracker { objects: [win.sink] }
     property int bright: -2           // -2: not read yet, -1: no backlight
@@ -109,9 +128,8 @@ PanelWindow {
                     Text { visible: win.bright >= 0; text: "Display"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold }
                     RowLayout {
                         visible: win.bright >= 0; spacing: 10 * win.s
-                        Glyph { name: "brightness"; font.pixelSize: 18 * win.s; color: Theme.dim }
-                        MacSlider {
-                            Layout.fillWidth: true; value: win.bright / 100
+                        Thick {
+                            Layout.fillWidth: true; icon: "brightness"; value: win.bright / 100
                             onMoved: v => { win.bright = Math.max(1, Math.round(v * 100)); setBright.v = win.bright; setBright.restart() }
                         }
                     }
@@ -123,15 +141,12 @@ PanelWindow {
                     Text { text: "Sound"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold }
                     RowLayout {
                         spacing: 10 * win.s
-                        Glyph {
-                            name: win.sink && win.sink.audio && win.sink.audio.muted ? "mute" : "volume"; font.pixelSize: 18 * win.s; color: Theme.dim
-                            TapHandler { onTapped: if (win.sink && win.sink.audio) win.sink.audio.muted = !win.sink.audio.muted }
-                        }
                         Text { visible: !win.sink; text: "No sound device found"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 13 * win.s }
-                        MacSlider {
+                        Thick {
                             visible: !!win.sink
                             Layout.fillWidth: true
-                            value: win.sink && win.sink.audio ? Math.min(1, win.sink.audio.volume) : 0
+                            icon: win.sink && win.sink.audio && win.sink.audio.muted ? "mute" : "volume"
+                            value: win.sink && win.sink.audio && !win.sink.audio.muted ? Math.min(1, win.sink.audio.volume) : 0
                             onMoved: v => { if (win.sink && win.sink.audio) { win.sink.audio.muted = false; win.sink.audio.volume = v } }
                         }
                         Glyph { name: "chevronR"; font.pixelSize: 16 * win.s; color: Theme.dim; TapHandler { onTapped: ShellState.openSettings("sound") } }
@@ -158,39 +173,6 @@ PanelWindow {
                     Glyph { name: "prev"; font.pixelSize: 22 * win.s; TapHandler { onTapped: Player.prev() } }
                     Glyph { name: Player.playing ? "pause" : "play"; font.pixelSize: 26 * win.s; TapHandler { onTapped: Player.toggle() } }
                     Glyph { name: "next"; font.pixelSize: 22 * win.s; TapHandler { onTapped: Player.next() } }
-                }
-            }
-
-            // notifications
-            RowLayout {
-                visible: Notifs.list.length > 0
-                Text { text: "Notifications"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold }
-                Item { Layout.fillWidth: true }
-                Text { text: "Clear"; color: Theme.accent; font.family: Theme.ui; font.pixelSize: 13 * win.s; TapHandler { onTapped: Notifs.clearAll() } }
-            }
-            Repeater {
-                model: Notifs.list.slice().reverse().slice(0, 4)
-                Rectangle {
-                    required property var modelData
-                    Layout.fillWidth: true; implicitHeight: 62 * win.s; radius: Theme.r.tile * win.s
-                    color: Theme.tile
-                    RowLayout {
-                        anchors.fill: parent; anchors.margins: 12 * win.s; spacing: 10 * win.s
-                        Glyph { name: "bell"; font.pixelSize: 18 * win.s; color: Theme.dim }
-                        Column {
-                            Layout.fillWidth: true
-                            Text { width: parent.width; elide: Text.ElideRight; text: modelData.summary || modelData.appName; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold }
-                            Text { width: parent.width; elide: Text.ElideRight; text: (modelData.body || modelData.appName || "").replace(/<[^>]*>/g, ""); color: Theme.dim; font.family: Theme.ui; font.pixelSize: 12 * win.s }
-                        }
-                        Glyph { name: "close"; font.pixelSize: 16 * win.s; color: Theme.dim; TapHandler { onTapped: modelData.dismiss() } }
-                    }
-                    TapHandler {
-                        onTapped: {
-                            const a = modelData.actions.find(x => x.identifier === "default");
-                            if (a) a.invoke(); else modelData.dismiss();
-                            ShellState.controlsOpen = false;
-                        }
-                    }
                 }
             }
 

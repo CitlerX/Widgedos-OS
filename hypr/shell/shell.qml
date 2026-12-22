@@ -17,6 +17,7 @@ ShellRoot {
     Variants { model: Quickshell.screens; delegate: Component { HotCorner {} } }
     Grove {}
     Controls {}
+    NotifCenter {}
     WidgetBoard {}
     SystemSettings {}
     Store {}

@@ -6,8 +6,9 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import Quickshell.Bluetooth
 
-// Pulse Island: the black pill at the top. It grows for music, timers, notifications and headphones,
-// and opens into controls when you click it.
+// Live activity: a small pill inside the menu bar while music plays or a timer runs (nothing when idle);
+// click it and it opens as a popover under the bar with the player and timers. Headphones that connect
+// show a short card under the bar. (Notifications are banners: Banners.qml.)
 PanelWindow {
     id: win
     required property ShellScreen modelData
@@ -24,14 +25,15 @@ PanelWindow {
     readonly property var ws: { const m = Hyprland.monitorFor(modelData); return m ? m.activeWorkspace : null }
     visible: !(ws && ws.hasFullscreen && ws.toplevels.values.some(t => ((t.lastIpcObject || {}).fullscreen | 0) & 2))
     WlrLayershell.namespace: "widgdows-island"
-    mask: Region { item: island; Region { item: Prefs.notch ? edge : null } }
+    HyprlandFocusGrab { active: ShellState.islandOpen; windows: [win]; onCleared: ShellState.closePopover("island") }
+    mask: Region { item: win.mode === "idle" ? null : island; Region { item: null } }
 
     // Notch: push the pointer against the top of the screen and the island docks there as a notch
     // (on top of the menu bar and every app); move away and it floats again
     readonly property bool notched: Prefs.notch && (edgeHover.hovered || (stay.running || hov.hovered) && wasNotched)
     property bool wasNotched: false
     // with the menu bar it always hangs from the top edge, like the notch on a Mac
-    readonly property bool hang: notched || Prefs.showMenuBar
+    readonly property bool hang: false   // the notch is gone: activities live inside the menu bar
     onNotchedChanged: { if (notched) wasNotched = true; else wasNotched = false }
     Timer { id: stay; interval: 700 }
     Item {
@@ -72,15 +74,15 @@ PanelWindow {
         : Timers.next ? "timer" : "idle"
     // pointing at the island makes it swell a little (more when it is a notch); clicking opens it
     readonly property bool swell: hov.hovered && ["idle", "music", "timer", "both"].indexOf(mode) >= 0
-    readonly property size want: Qt.size(baseWant.width + (swell ? 36 : 0), baseWant.height + (swell ? 8 : 0))
+    readonly property size want: baseWant
     readonly property size baseWant: {
         switch (mode) {
         case "open": return Qt.size(480, Timers.list.length ? 250 : 206);
         case "note": return Qt.size(430, 78);
         case "phones": return Qt.size(330, 60);
-        case "both": return Qt.size(400, 38);
-        case "music": return Qt.size(360, 38);
-        case "timer": return Qt.size(220, 38);
+        case "both": return Qt.size(330, Theme.barH - 6);
+        case "music": return Qt.size(260, Theme.barH - 6);
+        case "timer": return Qt.size(110, Theme.barH - 6);
         default: return win.notched ? Qt.size(230, 34) : Qt.size(180, Prefs.showMenuBar ? 28 : 34);
         }
     }
@@ -89,14 +91,16 @@ PanelWindow {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
         // in the macOS layout it hangs from the top of the screen like a notch
-        y: win.hang ? 0 : 8 * win.s
+        y: win.hang ? 0 : (["open", "note", "phones"].indexOf(win.mode) >= 0 ? Theme.barH + 6 : 3) * win.s
+        opacity: win.mode === "idle" ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: Theme.popOut } }
         Behavior on y { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         width: win.want.width * win.s
         height: (win.want.height + (win.hang ? 4 : 0)) * win.s
-        radius: Math.min(height / 2, 36 * win.s)
+        radius: Math.min(height / 2, Theme.r.popover * win.s)
         topLeftRadius: win.hang ? 0 : radius
         topRightRadius: win.hang ? 0 : radius
-        color: "black"
+        color: Theme.a("#1c1c1e", 0.96)
         clip: true
         Behavior on width { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
         Behavior on height { NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
@@ -104,7 +108,7 @@ PanelWindow {
         TapHandler {
             onTapped: {
                 if (win.mode === "note" && win.visit.n) { win.visit = null; Notifs.unread = 0; ShellState.toggleControls() }
-                else ShellState.islandOpen = !ShellState.islandOpen;
+                else if (!ShellState.justClosed("island")) ShellState.islandOpen = !ShellState.islandOpen;
             }
         }
 
@@ -120,13 +124,13 @@ PanelWindow {
 
         // compact: equaliser, the song (title, then artist), a divider and the time (and a running timer)
         Item {
-            anchors.fill: parent; anchors.leftMargin: 16 * win.s; anchors.rightMargin: 16 * win.s
+            anchors.fill: parent; anchors.leftMargin: 10 * win.s; anchors.rightMargin: 10 * win.s
             visible: opacity > 0; opacity: ["music", "timer", "both"].indexOf(win.mode) >= 0 ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.popOut } }
             Row {   // equaliser
                 id: eq
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 2.5 * win.s; height: 16 * win.s
+                spacing: 2 * win.s; height: 12 * win.s
                 visible: win.mode !== "timer"
                 Repeater {
                     model: 4
@@ -137,22 +141,22 @@ PanelWindow {
                         height: (Player.playing ? 6 : 4 + index * 2) * win.s
                         SequentialAnimation on height {
                             running: Player.playing; loops: Animation.Infinite
-                            NumberAnimation { to: (9 + index * 2.5) * win.s; duration: 260 + index * 70; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: (7 + index * 1.5) * win.s; duration: 260 + index * 70; easing.type: Easing.InOutSine }
                             NumberAnimation { to: 4 * win.s; duration: 300 + index * 50; easing.type: Easing.InOutSine }
                         }
                     }
                 }
             }
-            Glyph { visible: win.mode === "timer"; anchors.verticalCenter: parent.verticalCenter; name: "timer"; color: "#ff9f0a"; font.pixelSize: 18 * win.s }
+            Glyph { visible: win.mode === "timer"; anchors.verticalCenter: parent.verticalCenter; name: "timer"; color: "#ff9f0a"; font.pixelSize: 12.5 * win.s }
             Row {
                 visible: win.mode !== "timer"
                 anchors.verticalCenter: parent.verticalCenter
                 x: eq.width + 10 * win.s
                 width: parent.width - x - right.width - 12 * win.s; clip: true
                 spacing: 6 * win.s
-                Text { id: songT; anchors.baseline: artT.baseline; text: Player.title; color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold
+                Text { id: songT; anchors.baseline: artT.baseline; text: Player.title; color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 12.5 * win.s; font.weight: Font.Bold
                        width: Math.min(implicitWidth, parent.width * 0.68); elide: Text.ElideRight }
-                Text { id: artT; anchors.verticalCenter: parent.verticalCenter; text: Player.artist; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.ui; font.pixelSize: 12 * win.s
+                Text { id: artT; anchors.verticalCenter: parent.verticalCenter; text: Player.artist; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.ui; font.pixelSize: 11 * win.s
                        width: Math.min(implicitWidth, parent.width - songT.width - 6 * win.s); elide: Text.ElideRight }
             }
             Row {
@@ -161,13 +165,12 @@ PanelWindow {
                 Text {
                     visible: !!Timers.next; anchors.verticalCenter: parent.verticalCenter
                     text: Timers.next ? Timers.fmt(Timers.left(Timers.next)) : ""
-                    color: "#ff9f0a"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 }
+                    color: "#ff9f0a"; font.family: Theme.ui; font.pixelSize: 12.5 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 }
                 }
-                Rectangle { visible: win.mode !== "timer"; anchors.verticalCenter: parent.verticalCenter; width: 1; height: 18 * win.s; color: Qt.rgba(1, 1, 1, 0.3) }
                 Text {
-                    visible: win.mode !== "timer"; anchors.verticalCenter: parent.verticalCenter
+                    visible: false; anchors.verticalCenter: parent.verticalCenter
                     text: Qt.formatTime(clk.date, Prefs.clock24 ? "HH:mm" : "h:mm")
-                    color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 }
+                    color: "#f4f4f4"; font.family: Theme.ui; font.pixelSize: 12.5 * win.s; font.weight: Font.Bold; font.features: { "tnum": 1 }
                 }
             }
         }
