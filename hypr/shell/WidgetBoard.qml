@@ -63,13 +63,15 @@ PanelWindow {
                             id: cell
                             required property string modelData
                             required property int index
+                            readonly property string type: modelData.split("#")[0]
+                            readonly property string wid: "board-" + modelData
                             // as big as on the desktop, smaller when it would not fit the panel
-                            readonly property real fit: Math.min(win.s, flow.width / Math.max(1, Widgets.kind(modelData).w))
+                            readonly property real fit: Math.min(win.s, flow.width / Math.max(1, Widgets.kind(type).w))
                             width: v.item ? v.item.implicitWidth : 10; height: v.item ? v.item.implicitHeight : 10
-                            WidgetView { id: v; type: cell.modelData; s: cell.fit; config: ({ id: "board-" + cell.index + "-" + cell.modelData, type: cell.modelData }) }
+                            WidgetView { id: v; type: cell.type; s: cell.fit; config: Object.assign({}, Widgets.board[cell.wid], { id: cell.wid, type: cell.type }) }
                             TapHandler {
                                 acceptedButtons: Qt.RightButton
-                                onTapped: { const l = Prefs.boardWidgets.slice(); l.splice(cell.index, 1); Prefs.boardWidgets = l }
+                                onTapped: Widgets.boardRemove(cell.index)
                             }
                         }
                     }
@@ -94,7 +96,7 @@ PanelWindow {
                     Text { x: 12 * win.s; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s }
                     Glyph { anchors.right: parent.right; anchors.rightMargin: 12 * win.s; anchors.verticalCenter: parent.verticalCenter; name: "plus"; font.pixelSize: 16 * win.s; color: Theme.dim }
                     HoverHandler { id: kh; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: { Prefs.boardWidgets = Prefs.boardWidgets.concat([modelData.type]); win.adding = false } }
+                    TapHandler { onTapped: { Widgets.boardAdd(modelData.type); win.adding = false } }
                 }
             }
             Text {

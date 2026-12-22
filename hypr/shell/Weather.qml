@@ -33,7 +33,7 @@ Singleton {
     }
     Component.onCompleted: refresh()
     Connections { target: Prefs; function onWeatherCityChanged() { wx.ok = false; wx.refresh() } }
-    Timer { interval: 20 * 60 * 1000; running: true; repeat: true; onTriggered: wx.refresh() }
+    Timer { interval: wx.ok ? 20 * 60 * 1000 : 30 * 1000; running: true; repeat: true; onTriggered: wx.refresh() }
 
     Process {
         id: place

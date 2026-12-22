@@ -36,6 +36,7 @@ Singleton {
                 let r; try { r = JSON.parse(line) } catch (e) { return }
                 const k = f.waiting[r.id]; if (k === undefined) return;
                 delete f.waiting[r.id];
+                const t = f.ttl[k.split("|")[0]] || 6e4; if (r.data && r.data.error && t > 3e4) f.stamp[k] = Date.now() - t + 3e4;   // no internet just now: try again in 30 s
                 const d = Object.assign({}, f.data); d[k] = r.data; f.data = d;
             }
         }

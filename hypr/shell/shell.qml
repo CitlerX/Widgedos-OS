@@ -92,7 +92,7 @@ ShellRoot {
     }
     IpcHandler {
         target: "layout"
-        function set(name: string): void { if (name === "mac" || name === "orchard") { Prefs.layout = name; Widgets.usePreset(name) } }
+        function set(name: string): void { if (name === "mac" || name === "orchard") { Prefs.layout = name; Widgets.usePreset(name); Prefs.reloadHypr() } }
     }
     IpcHandler {
         target: "timer"

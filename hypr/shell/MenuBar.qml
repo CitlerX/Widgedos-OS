@@ -46,8 +46,8 @@ PanelWindow {
     readonly property var menus: ({
         system: [["about", "About This Computer", () => ShellState.openSettings("general")], ["-"],
                  ["cog", "System Settings…", () => ShellState.openSettings("general")], ["update", "Software Update…", () => ShellState.openSettings("update")], ["-"],
-                 ["sleepMode", "Sleep", () => ShellState.run("systemctl suspend")], ["restart", "Restart…", () => ShellState.run("systemctl reboot")],
-                 ["power", "Shut Down…", () => ShellState.run("systemctl poweroff")], ["-"],
+                 ["sleepMode", "Sleep", () => ShellState.run("systemctl suspend")], ["restart", "Restart…", () => ShellState.power("reboot")],
+                 ["power", "Shut Down…", () => ShellState.power("poweroff")], ["-"],
                  ["lock", "Lock Screen", () => ShellState.run("widgdows-lock")], ["logout", "Log Out", () => Hypr.run("hl.dsp.exit()")]],
         app: [["about", "About " + bar.frontName, () => {
                   const e = bar.frontEntry;

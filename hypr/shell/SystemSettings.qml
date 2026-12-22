@@ -52,14 +52,15 @@ FloatingWindow {
             "echo \"gpu=$(lspci 2>/dev/null | grep -Ei 'vga|3d' | head -n1 | cut -d: -f3 | sed 's/^ //')\"; " +
             "echo \"ram=$(awk '/MemTotal/ {printf \"%.0f GB\", $2/1048576}' /proc/meminfo)\"; " +
             "echo \"disk=$(df -h / | awk 'NR==2 {print $4\" free of \"$2}')\"; echo \"user=$(id -un)\"; echo \"name=$(getent passwd $(id -un) | cut -d: -f5 | cut -d, -f1)\"; " +
-            "echo \"updates=$(checkupdates 2>/dev/null | wc -l)\"; echo \"tz=$(timedatectl show -p Timezone --value 2>/dev/null)\""]
+            "echo \"tz=$(timedatectl show -p Timezone --value 2>/dev/null)\""]
         stdout: StdioCollector {
             onStreamFinished: {
                 const o = {};
                 for (const l of text.split("\n")) { const i = l.indexOf("="); if (i > 0) o[l.slice(0, i)] = l.slice(i + 1).trim() }
-                win.about = o;
+                win.about = Object.assign({}, win.about, o);
             }
         }
+        onStarted: updCount.running = true
     }
     // Software Update: runs in a terminal in its own session (setsid), so nothing that happens to the shell can stop
     // pacman half-way; when the desktop package changed, the shell restarts once the window is closed.
@@ -74,9 +75,12 @@ FloatingWindow {
     }
     Process {
         id: updCount
-        command: ["sh", "-c", "checkupdates 2>/dev/null | wc -l"]
+        // checkupdates: 0 = there are some, 2 = none, anything else = it could not check
+        command: ["sh", "-c", "u=$(checkupdates 2>/dev/null); r=$?; [ $r = 0 ] || [ $r = 2 ] || { echo '?'; exit; }; " +
+            "echo $(( $(printf %s \"$u\" | grep -c .) + $(flatpak remote-ls --updates 2>/dev/null | grep -c .) ))"]
         stdout: StdioCollector { onStreamFinished: win.about = Object.assign({}, win.about, { updates: text.trim() }) }
     }
+    readonly property string updText: about.updates === undefined ? "Checking for updates…" : about.updates === "?" ? "Could not check for updates (no internet?)" : about.updates > 0 ? about.updates + " updates available" : ""
     readonly property string userName: about.name || about.user || "You"
 
     // time zones for General > Time zone
@@ -238,7 +242,7 @@ FloatingWindow {
                 MacRow { title: "Kernel"; divider: false; Dim { text: win.about.kernel || "…" } }
             }
             MacGroup {
-                MacRow { icon: "update"; tone: "#8e8e93"; title: "Software Update"; subtitle: win.about.updates > 0 ? win.about.updates + " updates available" : "Widgdows OS is up to date"; clickable: true; onClicked: ShellState.settingsPane = "update"; Glyph { name: "chevronR"; color: Theme.dim; font.pixelSize: 16 } }
+                MacRow { icon: "update"; tone: "#8e8e93"; title: "Software Update"; subtitle: win.updText || "Widgdows OS is up to date"; clickable: true; onClicked: ShellState.settingsPane = "update"; Glyph { name: "chevronR"; color: Theme.dim; font.pixelSize: 16 } }
                 MacRow { icon: "clockO"; tone: "#8e8e93"; title: "24-hour time"; MacSwitch { checked: Prefs.clock24; onToggled: v => Prefs.clock24 = v } }
                 MacRow {
                     icon: "web"; tone: "#0a84ff"; title: "Time zone"; subtitle: win.tzFailed ? "Could not change the time zone (permission was refused)" : "The clock follows it (the time itself comes from the internet)"; divider: false
@@ -258,7 +262,7 @@ FloatingWindow {
             description: "Updates bring new widgets, fixes and apps. Widgdows OS updates come with the rest of the system."
             MacGroup {
                 MacRow {
-                    title: win.about.updates > 0 ? win.about.updates + " updates available" : "Your system is up to date"
+                    title: win.updText || "Your system is up to date"
                     subtitle: "System, apps and Flatpak apps"; divider: false
                     MacButton { text: "Update Now"; primary: true; onClicked: updRun.running = true }
                 }
@@ -383,7 +387,7 @@ FloatingWindow {
             id: wp
             icon: "image"; tone: "#32ade6"; title: "Wallpaper"
             Component.onCompleted: { Walls.refresh(); WallpaperEngine.refresh() }
-            readonly property var all: Walls.photos.concat(Walls.mine).map(p => ({ id: p.id, title: p.title, preview: "file://" + p.path }))
+            readonly property var all: Walls.photos.concat(Walls.mine).map(p => ({ id: p.id, title: p.title, preview: Walls.url(p.path) }))
                 .concat([{ id: "widgdows", title: "Widgdows glass", preview: "file:///usr/share/widgdows/wallpapers/widgdows-glass-1920x1080.png" }])
             MacGroup {
                 title: "Pictures"

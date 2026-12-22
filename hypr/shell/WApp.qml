@@ -328,11 +328,11 @@ Card {
             GridLayout {
                 Layout.fillWidth: true; Layout.fillHeight: true; columns: 4; rowSpacing: 6 * w.s; columnSpacing: 6 * w.s
                 Repeater {
-                    model: ["C", "⌫", "%", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "(", "="]
+                    model: ["C", "⌫", "%", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "()", "="]
                     Rectangle {
                         required property string modelData
                         Layout.fillWidth: true; Layout.fillHeight: true; radius: height / 2
-                        color: "/*-+=".indexOf(modelData) >= 0 ? "#ff9f0a" : "C⌫%(".indexOf(modelData) >= 0 ? Qt.rgba(1, 1, 1, 0.3) : Qt.rgba(1, 1, 1, 0.14)
+                        color: "/*-+=".indexOf(modelData) >= 0 ? "#ff9f0a" : "C⌫%()".indexOf(modelData) >= 0 ? Qt.rgba(1, 1, 1, 0.3) : Qt.rgba(1, 1, 1, 0.14)
                         opacity: ct.pressed ? 0.6 : 1
                         T { anchors.centerIn: parent; text: modelData === "*" ? "×" : modelData === "/" ? "÷" : modelData; font.pixelSize: 18 * w.s; font.weight: Font.DemiBold }
                         TapHandler { id: ct; onTapped: w.act(modelData) }

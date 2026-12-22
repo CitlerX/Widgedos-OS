@@ -56,7 +56,7 @@ Singleton {
     }
     // "12*(3+4)" -> 84
     function calc(q) {
-        const t = q.replace(/,/g, ".").replace(/\s/g, "").replace(/x/gi, "*");
+        const t = q.replace(/,/g, ".").replace(/\s/g, "").replace(/x/gi, "*").replace(/(\d*\.?\d+)%(?![\d(.])/g, "($1/100)").replace(/\)%(?![\d(.])/g, ")/100");   // 50% is a half, 7%3 the remainder
         if (!/^[-+*/%().\d^]+$/.test(t) || !/\d/.test(t) || !/[-+*/%^]/.test(t)) return null;
         try { const r = Function("return (" + t.replace(/\^/g, "**") + ")")(); return isFinite(r) ? +r.toFixed(10) : null } catch (e) { return null }
     }

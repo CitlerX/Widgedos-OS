@@ -256,7 +256,7 @@ PanelWindow {
                             Text { text: modelData[1]; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s }
                         }
                         HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: { win.powerOpen = false; ShellState.run(modelData[2]) } }
+                        TapHandler { onTapped: { win.powerOpen = false; modelData[2].startsWith("systemctl ") && modelData[2] !== "systemctl suspend" ? ShellState.power(modelData[2].slice(10)) : ShellState.run(modelData[2]) } }
                     }
                 }
             }

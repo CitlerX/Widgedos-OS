@@ -13,12 +13,13 @@ Singleton {
     readonly property string path: pathOf(current)
 
     function title(n) { return n.replace(/\.[a-z]+$/i, "").replace(/[-_]/g, " ").replace(/\b\w/g, c => c.toUpperCase()) }
+    function url(path) { return "file://" + path.split("/").map(encodeURIComponent).join("/") }   // a # or % in a name is not part of the address
     function pathOf(id) {
         if (id.startsWith("photo:")) {
-            for (const p of photos) if (p.id === id) return "file://" + p.path;
-            return photos.length ? "file://" + photos[0].path : "file://" + dir + "widgdows-glass-3840x2160.png";
+            for (const p of photos) if (p.id === id) return url(p.path);
+            return photos.length ? url(photos[0].path) : "file://" + dir + "widgdows-glass-3840x2160.png";
         }
-        if (id.startsWith("file:")) return "file://" + id.slice(5);
+        if (id.startsWith("file:")) return url(id.slice(5));
         return "file://" + dir + "widgdows-glass-3840x2160.png";
     }
     function refresh() { scan.running = true }

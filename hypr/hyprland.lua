@@ -3,6 +3,13 @@
 local W  = "/usr/share/widgdows"
 local qs = "qs -p " .. W .. "/shell"
 
+-- the keyboard chosen at install, then English (Alt+Shift switches); Danish on the live system
+local kb = "dk,us"
+local kbp = io.popen([[[ -d /run/archiso ] && exit; k=$(localectl status 2>/dev/null | sed -n 's/.*X11 Layout: *//p' | head -n1)
+[ -n "$k" ] || k=$(sed -n 's/^KEYMAP=//p' /etc/vconsole.conf 2>/dev/null | tr -d '"' | cut -d- -f1); k=${k%%,*}
+case "$k" in uk) k=gb;; sv) k=se;; esac; [ -n "$k" ] && [ -e "/usr/share/X11/xkb/symbols/$k" ] && echo "$k"]])
+if kbp then local k = (kbp:read("*l") or ""):gsub("%s", ""); kbp:close(); if k == "us" then kb = "us" elseif k ~= "" then kb = k .. ",us" end end
+
 -- In a virtual machine (VirtualBox, VMware, QEMU...) the 3D driver can't serve Qt and GTK apps, which then show
 -- nothing; there apps draw with the processor instead. Hyprland itself keeps using the 3D driver.
 -- (io.popen: os.execute always reports failure inside Hyprland, so the VM fixes never applied)
@@ -85,7 +92,7 @@ hl.config({
     dwindle = { preserve_split = true },
     misc = { force_default_wallpaper = 0, disable_hyprland_logo = true },
     input = {
-        kb_layout = "dk,us",
+        kb_layout = kb,
         kb_options = "grp:alt_shift_toggle",
         follow_mouse = 1,
         touchpad = { natural_scroll = true },

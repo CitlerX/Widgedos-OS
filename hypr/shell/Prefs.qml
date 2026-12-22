@@ -19,7 +19,7 @@ Singleton {
     property alias liquidGlass: data.liquidGlass      // see-through, blurred app windows too (hyprland.lua reads it)
     property alias pinned: data.pinned                // taskbar (PulseBar)
     property alias startPinned: data.startPinned      // Start (Grove's "Pinned")
-    property alias boardWidgets: data.boardWidgets    // the Widgets panel (widget types)
+    property alias boardWidgets: data.boardWidgets    // the Widgets panel (widget types, see Widgets.boardAdd)
     property alias islandReserve: data.islandReserve
     property alias dnd: data.dnd
     property alias darkMode: data.darkMode
