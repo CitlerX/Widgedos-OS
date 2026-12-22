@@ -6,7 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Networking
 
 // The macOS layout's menu bar: system menu, the app in front and its window menu on the left,
-// status icons and the clock on the right. The Pulse Island sits in the middle as the notch.
+// status icons, Control Center and the clock on the right. Music and timers show as a pill in the middle.
 PanelWindow {
     id: bar
     required property ShellScreen modelData
@@ -16,7 +16,7 @@ PanelWindow {
     readonly property real h: Math.round(Theme.barH * s)
     anchors { top: true; left: true; right: true }
     implicitHeight: h + 300 * s        // room for the open menus
-    exclusiveZone: Math.round(48 * s)   // the bar plus the island that floats over it, so apps start below both
+    exclusiveZone: h
     color: "transparent"
     // Overlay, so it can come down over a full-screen window like on macOS (the island, made after it, stays above it)
     WlrLayershell.layer: WlrLayer.Overlay
@@ -109,7 +109,6 @@ PanelWindow {
         Row {
             anchors { right: parent.right; rightMargin: 10 * bar.s; verticalCenter: parent.verticalCenter }
             spacing: 2 * bar.s
-            Hit { visible: Player.playing; onClicked: ShellState.islandOpen = !ShellState.islandOpen; Glyph { name: "pause"; font.pixelSize: 15 * bar.s } }
             Hit { onClicked: Sys.nextLayout(); BarText { text: Sys.layout; font.weight: Font.DemiBold } }
             Hit {
                 visible: Sys.hasBattery; onClicked: ShellState.openSettings("battery")
@@ -122,7 +121,7 @@ PanelWindow {
                 Glyph { name: "controls"; font.pixelSize: 16 * bar.s; color: Theme.text }
             }
             Hit {   // the clock; a dot while there are notifications you haven't seen
-                onClicked: { Notifs.unread = 0; ShellState.toggleControls() }
+                onClicked: ShellState.toggleNotes()
                 SystemClock { id: clk; precision: SystemClock.Minutes }
                 Rectangle { visible: Notifs.unread > 0; anchors.verticalCenter: parent.verticalCenter; width: 6 * bar.s; height: width; radius: width / 2; color: Theme.accent }
                 BarText { text: Qt.formatDateTime(clk.date, Prefs.clock24 ? "ddd d MMM  HH:mm" : "ddd d MMM  h:mm AP"); font.features: { "tnum": 1 } }

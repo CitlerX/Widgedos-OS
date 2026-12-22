@@ -327,9 +327,7 @@ FloatingWindow {
             }
             MacGroup {
                 title: "Menu bar and corners"
-                MacRow { title: "Hot corner"; subtitle: "Push the pointer into the top-left corner to open Overview"; MacSwitch { checked: Prefs.hotCorner; onToggled: v => Prefs.hotCorner = v } }
-                MacRow { title: "Notch"; subtitle: "Move the pointer to the top of the screen and the island docks there as a notch"; MacSwitch { checked: Prefs.notch; onToggled: v => Prefs.notch = v } }
-                MacRow { title: "Keep windows clear of the island"; divider: false; MacSwitch { checked: Prefs.islandReserve; onToggled: v => Prefs.islandReserve = v } }
+                MacRow { divider: false; title: "Hot corner"; subtitle: "Push the pointer into the top-left corner to open Overview"; MacSwitch { checked: Prefs.hotCorner; onToggled: v => Prefs.hotCorner = v } }
             }
             MacGroup {
                 title: "Widgets"

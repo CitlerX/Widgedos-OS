@@ -7,6 +7,7 @@ Singleton {
     id: st
     property bool groveOpen: false
     property bool controlsOpen: false
+    property bool notesOpen: false        // Notification Center (NotifCenter.qml)
     property bool settingsOpen: false     // the System Settings window
     property bool storeOpen: false        // the Widgdows Store window
     property string settingsPane: "general"
@@ -20,7 +21,7 @@ Singleton {
     property double switchedAt: 0         // when the switcher last closed: the Super release that follows must not open Grove
     property var appMenu: null    // the open right-click menu on an app (AppMenu.qml)
     property var bars: ({})       // screen name -> PulseBar (for where minimized windows go)
-    function closeAll() { launchpadOpen = false; overviewOpen = false; searchOpen = false; switcherOpen = false; groveOpen = false; controlsOpen = false; islandOpen = false; boardOpen = false; appMenu = null }
+    function closeAll() { launchpadOpen = false; overviewOpen = false; searchOpen = false; switcherOpen = false; groveOpen = false; controlsOpen = false; notesOpen = false; islandOpen = false; boardOpen = false; appMenu = null }
     function toggleBoard() { const o = !boardOpen; closeAll(); boardOpen = o }
     // item: what was clicked (x, y: the pointer in it); scr: its screen; top: where its window starts on that screen
     function showAppMenu(entry, wins, item, x, y, scr, top, left) {
@@ -40,6 +41,7 @@ Singleton {
     property var closedAt: ({})
     function closePopover(name) { closedAt[name] = Date.now(); st[name + "Open"] = false }
     function justClosed(name) { return Date.now() - (closedAt[name] || 0) < 300 }
+    function toggleNotes() { if (!notesOpen && justClosed("notes")) return; const o = !notesOpen; closeAll(); notesOpen = o; if (o) Notifs.unread = 0 }
     function toggleControls() { if (!controlsOpen && justClosed("controls")) return; const o = !controlsOpen; closeAll(); controlsOpen = o }
     function openSettings(pane) { closeAll(); settingsPane = pane || settingsPane; settingsOpen = true; Hypr.bringBack("System Settings") }
     // GTK 4 apps follow color-scheme; GTK 3 apps (network editor, nwg-look, keyring prompt) need the dark theme itself
