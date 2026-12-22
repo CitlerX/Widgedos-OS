@@ -1,0 +1,34 @@
+#!/bin/bash
+# Installs Widgdows OS with the Arch Linux installer (archinstall). Widgdows' settings are filled in already.
+clear
+printf '\n   \033[1mInstall Widgdows OS\033[0m\n\n'
+printf '   In the menu, set at least:\n'
+printf '     - Disk configuration   (the disk to install on: everything on it is erased)\n'
+printf '     - Authentication       (your user name and password)\n'
+printf '     - Graphics driver      (under Profile: pick Nvidia for an Nvidia card)\n'
+printf '   Then choose Install.\n\n   Press Enter to start. '
+read -r
+# (not ping: many networks, and some virtual machines, block it)
+if ! curl -fsI --max-time 8 https://archlinux.org >/dev/null 2>&1; then
+    printf '\n   No internet. Connect first (Super + I, then Network), then run this again.\n   Press Enter. '
+    read -r; exit 1
+fi
+cfg=/tmp/widgdows-archinstall.json
+sudo pacman -Sy >/dev/null 2>&1
+# only packages that can be found right now (one missing package would stop the whole installation)
+python3 - "$cfg" <<'PY'
+import json, subprocess, sys
+c = json.load(open('/usr/share/widgdows/archinstall.json'))
+ok = [p for p in c['packages'] if subprocess.run(['pacman', '-Si', p], capture_output=True).returncode == 0]
+skipped = sorted(set(c['packages']) - set(ok))
+if skipped: print('   Left out (not available right now):', ', '.join(skipped))
+c['packages'] = ok
+json.dump(c, open(sys.argv[1], 'w'), indent=2)
+PY
+if sudo archinstall --config "$cfg"; then
+    printf '\n   Done. Restart the computer and take out the USB stick. Press Enter. '
+else
+    printf '\n   The installation stopped. What went wrong is at the end of /var/log/archinstall/install.log\n'
+    printf '   (open it with: sudo tail -n 40 /var/log/archinstall/install.log). Press Enter. '
+fi
+read -r

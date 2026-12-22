@@ -1,0 +1,29 @@
+#!/bin/sh
+# Widgdows OS live, in a virtual machine only: writes the desktop's logs to the first serial port, which the
+# test scripts point at a file on the host. That way a broken desktop can be diagnosed without a working screen.
+out=/dev/ttyS0
+[ -w "$out" ] || exit 0
+dump() {
+    {
+        printf '\n\n######## Widgdows OS log %s (%s) ########\n' "$1" "$(date '+%F %T')"
+        echo '--- processes'; ps -eo pid,etimes,cmd | grep -E 'Hyprland|start-hyprland|qs |quickshell|kitty|widgdows' | grep -v grep
+        echo '--- crashes'; coredumpctl list --no-pager 2>&1 | tail -n 20
+        echo '--- shell.log'; tail -n 150 /home/liveuser/.cache/widgdows/shell.log 2>&1
+        for f in /run/user/1000/hypr/*/hyprland.log; do
+            echo "--- $f (no DEBUG lines)"; grep -v 'DEBUG' "$f" | tail -n 200
+        done
+        sig=$(ls -t /run/user/1000/hypr 2>/dev/null | head -n1)
+        hc() { runuser -u liveuser -- env XDG_RUNTIME_DIR=/run/user/1000 HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl "$@" 2>&1; }
+        echo '--- hyprctl configerrors'; hc configerrors
+        echo '--- hyprctl layers'; hc layers
+        echo '--- hyprctl clients'; hc clients | grep -E 'class|title|pid'
+        echo '--- config files'; ls -la /home/liveuser/.config/hypr /usr/share/widgdows 2>&1
+        echo '--- hyprland.log: config, lua, exec, errors (first 150)'
+        grep -i -E 'config|lua|exec|spawn|error|warn|safe|plugin' "/run/user/1000/hypr/$sig/hyprland.log" 2>&1 | grep -v -E 'libinput|aquamarine' | head -n 150
+        echo '--- user processes'; ps -u liveuser -o pid,etimes,cmd 2>&1 | head -n 60
+        echo '--- journal (warnings and errors)'; journalctl -b -p warning --no-pager 2>&1 | tail -n 120
+        echo '--- graphics'; ls -l /dev/dri 2>&1; systemd-detect-virt 2>&1; lspci -k 2>/dev/null | grep -A3 -i vga
+    } > "$out" 2>&1
+}
+sleep 60;  dump "1 minute after boot"
+sleep 120; dump "3 minutes after boot"

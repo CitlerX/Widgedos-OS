@@ -1,0 +1,203 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import Quickshell.Hyprland
+import Quickshell.Widgets
+import Quickshell.Bluetooth
+import Quickshell.Networking
+import Quickshell.Services.Pipewire
+
+// Control Center: a popover under its icon in the menu bar, only as big as its content. The rest of the screen stays
+// live: a click anywhere else closes it and still reaches what you clicked (a Hyprland focus grab, no click-catcher).
+PanelWindow {
+    id: win
+    visible: ShellState.controlsOpen || panel.opacity > 0
+    readonly property real s: Math.max(0.6, (screen ? screen.height : 1080) / 1080)
+    readonly property real pad: 36 * s           // room for the shadow (left and below; 8 px to the screen's edge on the right)
+    anchors { top: true; right: true }
+    margins.top: Math.round(Theme.barH * s)
+    implicitWidth: panel.width + pad + 8 * s; implicitHeight: panel.height + pad + 6 * s
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "widgdows-controls"
+    WlrLayershell.keyboardFocus: ShellState.controlsOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    color: "transparent"
+
+    // the thick slider of Control Center: the icon sits inside it, drag or click anywhere on it
+    component Thick: Rectangle {
+        id: th
+        property real value: 0
+        property string icon: ""
+        signal moved(real v)
+        implicitHeight: 28 * win.s; radius: height / 2; color: Theme.fg(0.12)
+        Rectangle {
+            width: Math.max(th.height, th.value * th.width); height: th.height; radius: th.radius
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Theme.accent
+        }
+        Glyph { x: 7 * win.s; anchors.verticalCenter: parent.verticalCenter; name: th.icon; font.pixelSize: 15 * win.s; color: Theme.dark ? "#1c1c1e" : "white" }
+        MouseArea {
+            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+            function at(x) { th.moved(Math.max(0, Math.min(1, x / width))) }
+            onPressed: e => at(e.x)
+            onPositionChanged: e => { if (pressed) at(e.x) }
+        }
+    }
+    readonly property var sink: Pipewire.defaultAudioSink
+    PwObjectTracker { objects: [win.sink] }
+    property int bright: -2           // -2: not read yet, -1: no backlight
+    Process {
+        id: readBright
+        command: ["sh", "-c", "brightnessctl -m -c backlight 2>/dev/null | head -n1 | cut -d, -f4 | tr -d %"]
+        stdout: StdioCollector { onStreamFinished: win.bright = text.trim() === "" ? -1 : parseInt(text) }
+    }
+    Timer { id: setBright; interval: 60; property int v: 0; onTriggered: Quickshell.execDetached(["brightnessctl", "-c", "backlight", "set", v + "%"]) }
+    Process { id: nightOn; command: ["sh", "-c", "pkill hyprsunset; hyprsunset -t 4200 >/dev/null 2>&1 &"] }
+    Process { id: nightOff; command: ["pkill", "hyprsunset"] }
+    Connections {
+        target: ShellState
+        function onControlsOpenChanged() { if (ShellState.controlsOpen) readBright.running = true }
+    }
+    readonly property var btDev: {
+        for (const d of (Bluetooth.devices ? Bluetooth.devices.values : [])) if (d.connected) return d;
+        return null;
+    }
+
+    HyprlandFocusGrab { active: ShellState.controlsOpen; windows: [win]; onCleared: ShellState.closePopover("controls") }
+
+    Item {
+        id: panel
+        width: 320 * win.s
+        height: col.implicitHeight + 24 * win.s
+        x: win.pad; y: 6 * win.s
+        // grows from its icon: scale .96 to 1 and fade on the spring; closing is a fade only
+        opacity: ShellState.controlsOpen ? 1 : 0
+        scale: ShellState.controlsOpen || opacity > 0 ? 1 : 0.96
+        transformOrigin: Item.TopRight
+        Behavior on opacity { NumberAnimation { duration: ShellState.controlsOpen ? Theme.dur : Theme.popOut; easing.type: Theme.ease } }
+        Behavior on scale { enabled: ShellState.controlsOpen; NumberAnimation { duration: Theme.dur; easing.type: Theme.ease } }
+        GlassPanel { anchors.fill: parent; radius: Theme.r.popover * win.s; shadow: true }
+        MouseArea { anchors.fill: parent }
+        focus: ShellState.controlsOpen
+        Keys.onEscapePressed: ShellState.controlsOpen = false
+
+        ColumnLayout {
+            id: col
+            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+            anchors.margins: 12 * win.s
+            spacing: 10 * win.s
+
+            GridLayout {
+                Layout.fillWidth: true; columns: 4; columnSpacing: 10 * win.s; rowSpacing: 10 * win.s
+                Tile {
+                    s: win.s; Layout.columnSpan: 2; Layout.fillWidth: true
+                    icon: Networking.wifiEnabled ? "wifi" : "wifiOff"; title: Net.wired ? "Network" : "Wi-Fi"; detail: Net.label; lit: Networking.wifiEnabled || !!Net.wired
+                    onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
+                    onMore: ShellState.openSettings("wifi")
+                }
+                Tile {
+                    s: win.s; Layout.columnSpan: 2; Layout.fillWidth: true
+                    readonly property var ad: Bluetooth.defaultAdapter
+                    icon: ad && ad.enabled ? "bluetooth" : "bluetoothOff"; title: "Bluetooth"
+                    detail: win.btDev ? (win.btDev.name || win.btDev.deviceName) : (ad && ad.enabled ? "On" : "Off"); lit: !!(ad && ad.enabled)
+                    onToggled: if (ad) ad.enabled = !ad.enabled
+                    onMore: ShellState.openSettings("bluetooth")
+                }
+                Tile { s: win.s; wide: false; Layout.fillWidth: true; icon: Prefs.dnd ? "bellOff" : "bell"; lit: Prefs.dnd; onToggled: Prefs.dnd = !Prefs.dnd }
+                Tile {
+                    s: win.s; wide: false; Layout.fillWidth: true; icon: "darkMode"; lit: Prefs.darkMode
+                    onToggled: {
+                        ShellState.setDark(!Prefs.darkMode);
+                    }
+                }
+                Tile {
+                    s: win.s; wide: false; Layout.fillWidth: true; icon: "moon"; lit: Prefs.nightShift
+                    onToggled: { Prefs.nightShift = !Prefs.nightShift; (Prefs.nightShift ? nightOn : nightOff).running = true }
+                }
+                Tile { s: win.s; wide: false; Layout.fillWidth: true; icon: "image"; lit: false; onToggled: ShellState.run("sleep 0.4; grim -g \"$(slurp)\" - | wl-copy && notify-send -a Screenshot 'Screenshot copied'") }
+            }
+
+            // sliders
+            Rectangle {
+                Layout.fillWidth: true; implicitHeight: sl.implicitHeight + 26 * win.s; radius: Theme.r.tile * win.s
+                color: Theme.tile
+                ColumnLayout {
+                    id: sl; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    anchors.margins: 16 * win.s; spacing: 10 * win.s
+                    Text { visible: win.bright >= 0; text: "Display"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold }
+                    RowLayout {
+                        visible: win.bright >= 0; spacing: 10 * win.s
+                        Thick {
+                            Layout.fillWidth: true; icon: "brightness"; value: win.bright / 100
+                            onMoved: v => { win.bright = Math.max(1, Math.round(v * 100)); setBright.v = win.bright; setBright.restart() }
+                        }
+                    }
+                    Text {   // desktop monitors and virtual machines have no backlight the computer can set
+                        visible: win.bright === -1; Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        text: "Brightness: this screen sets its own brightness (use its buttons)."
+                        color: Theme.dim; font.family: Theme.ui; font.pixelSize: 12 * win.s
+                    }
+                    Text { text: "Sound"; color: Theme.text; font.family: Theme.ui; font.pixelSize: 13 * win.s; font.weight: Font.DemiBold }
+                    RowLayout {
+                        spacing: 10 * win.s
+                        Text { visible: !win.sink; text: "No sound device found"; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 13 * win.s }
+                        Thick {
+                            visible: !!win.sink
+                            Layout.fillWidth: true
+                            icon: win.sink && win.sink.audio && win.sink.audio.muted ? "mute" : "volume"
+                            value: win.sink && win.sink.audio && !win.sink.audio.muted ? Math.min(1, win.sink.audio.volume) : 0
+                            onMoved: v => { if (win.sink && win.sink.audio) { win.sink.audio.muted = false; win.sink.audio.volume = v } }
+                        }
+                        Glyph { name: "chevronR"; font.pixelSize: 16 * win.s; color: Theme.dim; TapHandler { onTapped: ShellState.openSettings("sound") } }
+                    }
+                }
+            }
+
+            // music
+            Rectangle {
+                visible: !!Player.active
+                Layout.fillWidth: true; implicitHeight: 74 * win.s; radius: Theme.r.tile * win.s
+                color: Theme.tile
+                RowLayout {
+                    anchors.fill: parent; anchors.margins: 12 * win.s; spacing: 12 * win.s
+                    ClippingRectangle {
+                        Layout.preferredWidth: 50 * win.s; Layout.preferredHeight: 50 * win.s; radius: 10 * win.s; color: "#333"
+                        Image { anchors.fill: parent; source: Player.art; fillMode: Image.PreserveAspectCrop; sourceSize.width: 128 }
+                    }
+                    Column {
+                        Layout.fillWidth: true
+                        Text { width: parent.width; elide: Text.ElideRight; text: Player.title; color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.DemiBold }
+                        Text { width: parent.width; elide: Text.ElideRight; text: Player.artist; color: Theme.dim; font.family: Theme.ui; font.pixelSize: 12 * win.s }
+                    }
+                    Glyph { name: "prev"; font.pixelSize: 22 * win.s; TapHandler { onTapped: Player.prev() } }
+                    Glyph { name: Player.playing ? "pause" : "play"; font.pixelSize: 26 * win.s; TapHandler { onTapped: Player.toggle() } }
+                    Glyph { name: "next"; font.pixelSize: 22 * win.s; TapHandler { onTapped: Player.next() } }
+                }
+            }
+
+            // bottom row: battery, settings, lock, power
+            RowLayout {
+                Layout.fillWidth: true; spacing: 8 * win.s
+                Text {
+                    visible: Sys.hasBattery
+                    text: Math.round(Sys.battery * 100) + "%" + (Sys.charging ? " ⚡" : "")
+                    color: Theme.text; font.family: Theme.ui; font.pixelSize: 14 * win.s; font.weight: Font.DemiBold
+                }
+                Item { Layout.fillWidth: true }
+                Repeater {
+                    model: [["cog", () => ShellState.openSettings("general")], ["lock", () => ShellState.run("widgdows-lock")],
+                            ["logout", () => ShellState.run("hyprctl dispatch 'hl.dsp.exit()'")],
+                            ["restart", () => ShellState.power("reboot")], ["power", () => ShellState.power("poweroff")]]
+                    Rectangle {
+                        required property var modelData
+                        width: 40 * win.s; height: width; radius: width / 2; color: Theme.fg(ph.hovered ? 0.2 : 0.1)
+                        Glyph { anchors.centerIn: parent; name: modelData[0]; font.pixelSize: 19 * win.s }
+                        HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: modelData[1]() }
+                    }
+                }
+            }
+        }
+    }
+}
