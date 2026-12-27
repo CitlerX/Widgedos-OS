@@ -22,6 +22,7 @@ PanelWindow {
 
     // one entry per app: { entry, wins (most recent first) }, the app used last first
     property var apps: []
+    property double releasedAt: 0     // Super let go while the switcher was closed
     function collect() {
         const byApp = {}, order = [];
         const ws = Hypr.windows.slice().sort((a, b) => ((a.lastIpcObject || {}).focusHistoryID ?? 99) - ((b.lastIpcObject || {}).focusHistoryID ?? 99));
@@ -42,12 +43,14 @@ PanelWindow {
             ShellState.switcherIdx = apps.length > 1 ? (d > 0 ? 1 : apps.length - 1) : 0;
             ShellState.switcherOpen = true;
             keys.forceActiveFocus();
+            // a very quick Super+Tab: the messages come from separate processes, and "let go" overtook "Tab"
+            if (Date.now() - releasedAt < 250) commit();
             return;
         }
         ShellState.switcherIdx = (ShellState.switcherIdx + d + apps.length) % apps.length;
     }
     function commit() {
-        if (!ShellState.switcherOpen) return;
+        if (!ShellState.switcherOpen) { releasedAt = Date.now(); return }
         const a = apps[ShellState.switcherIdx];
         ShellState.switcherOpen = false;
         ShellState.switchedAt = Date.now();

@@ -9,6 +9,11 @@ on:
     branches: [hyprland]
     paths-ignore: ['docs/**']
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Also publish the ISO as a release (off: only the updates for installed systems)"
+        type: boolean
+        default: true
 
 concurrency:
   group: build-hypr-${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
@@ -132,6 +137,7 @@ jobs:
       - run: mkdir repo-out && tar -xf repo-out.tar -C repo-out && rm repo-out.tar
 
       - name: Publish a release
+        if: github.event_name != 'workflow_dispatch' || inputs.release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
