@@ -20,7 +20,7 @@ jobs:
       - name: Versions in Arch now
         id: v
         run: |
-          docker run --rm public.ecr.aws/docker/library/archlinux:base sh -c 'pacman -Sy >/dev/null && LC_ALL=C pacman -Si hyprland quickshell qt6-base' > si.txt
+          docker run --rm ghcr.io/archlinux/archlinux:base sh -c 'pacman -Sy >/dev/null && LC_ALL=C pacman -Si hyprland quickshell qt6-base' > si.txt
           sed -n 's/^\(Name\|Version\) *: *//p' si.txt | paste -sd' ' | tee versions.txt
           [ "$(wc -w < versions.txt)" = 6 ]
           echo "key=arch-$(sha256sum versions.txt | cut -c1-16)" >> "$GITHUB_OUTPUT"
