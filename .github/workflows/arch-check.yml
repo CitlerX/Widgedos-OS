@@ -1,0 +1,40 @@
+name: Rebuild when Arch changes
+
+# Installed Widgdows OS systems get Hyprland and Qt from Arch, but the window-buttons plugin and the shell from us.
+# Our packages must be rebuilt when those change, or the desktop can stop working after an update. This looks every
+# day and starts a build of the hyprland branch (boot-tested, updates only, no new ISO). GitHub runs schedules only
+# from the default branch, so this file lives on main.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Versions in Arch now
+        id: v
+        run: |
+          docker run --rm ghcr.io/archlinux/archlinux:base sh -c 'pacman -Sy >/dev/null && LC_ALL=C pacman -Si hyprland quickshell qt6-base' > si.txt
+          sed -n 's/^\(Name\|Version\) *: *//p' si.txt | paste -sd' ' | tee versions.txt
+          [ "$(wc -w < versions.txt)" = 6 ]
+          echo "key=arch-$(sha256sum versions.txt | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4   # remembers the versions already built for
+        id: seen
+        with:
+          path: versions.txt
+          key: ${{ steps.v.outputs.key }}
+      - name: Build the hyprland branch again
+        if: steps.seen.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          r=(--repo "$GITHUB_REPOSITORY")
+          # a new build would cancel one that is running, and that one gets the new versions anyway
+          if [ "$(gh run list "${r[@]}" --workflow build-hypr.yml --branch hyprland --status in_progress --json databaseId --jq length)" != 0 ]; then echo "already building"; exit 0; fi
+          gh workflow run build-hypr.yml "${r[@]}" --ref hyprland -f release=false
