@@ -23,7 +23,7 @@ jobs:
           docker run --rm ghcr.io/archlinux/archlinux:base sh -c 'pacman -Sy >/dev/null && LC_ALL=C pacman -Si hyprland quickshell qt6-base' > si.txt
           sed -n 's/^\(Name\|Version\) *: *//p' si.txt | paste -sd' ' | tee versions.txt
           [ "$(wc -w < versions.txt)" = 6 ]
-          echo "key=arch-$(sha256sum versions.txt | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "key=archtest-$(sha256sum versions.txt | cut -c1-16)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4   # remembers the versions already built for
         id: seen
         with:
