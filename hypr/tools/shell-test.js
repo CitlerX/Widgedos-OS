@@ -24,6 +24,15 @@ w('setStyle')('board-' + two, 'hue', 'red'); w('boardRemove')(0);
 assert.deepStrictEqual(Prefs.boardWidgets, ['notes', two]); assert.deepStrictEqual(data.board, { 'board-notes': { note: 'milk' }, ['board-' + two]: { hue: 'red' } });
 w('setNote')('calendar-1', 'x'); assert.strictEqual(data.items[0].note, 'x');
 
+// Super+Tab: normal, and so quick that letting go arrives before Tab
+for (const quick of [false, true]) {
+    const St = { switcherOpen: false, closeAll() {} }, focused = [], X = read('Switcher');
+    const code = ['step', 'commit'].map(n => X.match(new RegExp(`function ${n}\\([\\s\\S]*?\\n    \\}\\n`))[0]).join('\n');
+    const sw = new Function('ShellState', 'Hypr', 'keys', 'collect', `let apps = [], releasedAt = 0; ${code}; return { step, commit }`)(St, { focusSoon: w => focused.push(w) }, { forceActiveFocus() {} }, () => [{ wins: ['a'] }, { wins: ['b'] }]);
+    if (quick) sw.commit(); sw.step(1); assert.strictEqual(St.switcherOpen, !quick); if (!quick) sw.commit();
+    assert.deepStrictEqual(focused, ['b']); assert.strictEqual(St.switcherOpen, false);
+}
+
 // file names with # and %
 assert.strictEqual(fn(read('Walls'), 'url')('/home/a/50% #1.jpg'), 'file:///home/a/50%25%20%231.jpg');
 console.log('shell functions ok');

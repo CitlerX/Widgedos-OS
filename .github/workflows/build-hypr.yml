@@ -9,6 +9,11 @@ on:
     branches: [hyprland]
     paths-ignore: ['docs/**']
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Also publish the ISO as a release (off: only the updates for installed systems)"
+        type: boolean
+        default: true
 
 concurrency:
   group: build-hypr-${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
@@ -25,7 +30,7 @@ jobs:
     outputs:
       iso: ${{ steps.iso.outputs.name }}
     container:
-      image: public.ecr.aws/docker/library/archlinux:base-devel   # Docker Hub's official image via the AWS mirror (Docker Hub sign-in failed on the runners)
+      image: ghcr.io/archlinux/archlinux:base-devel   # the Arch project's own image; Docker Hub and its AWS mirror both refuse the runners at times
       options: --privileged
       volumes:
         - /usr/share/dotnet:/host/dotnet
@@ -132,6 +137,7 @@ jobs:
       - run: mkdir repo-out && tar -xf repo-out.tar -C repo-out && rm repo-out.tar
 
       - name: Publish a release
+        if: github.event_name != 'workflow_dispatch' || inputs.release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
