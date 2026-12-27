@@ -1,0 +1,19 @@
+#!/bin/sh
+# Starts the Widgdows OS desktop (Hyprland with the Widgdows Shell).
+# The shell is started from here as well as from the Hyprland config, so the desktop comes up even if Hyprland
+# never runs its start commands (widgdows-shell-start runs only once).
+(
+    rt="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    i=0
+    while [ $i -lt 60 ]; do
+        sig=$(ls -t "$rt/hypr" 2>/dev/null | head -n1)
+        [ -n "$sig" ] && [ -S "$rt/hypr/$sig/.socket.sock" ] && break
+        i=$((i + 1)); sleep 1
+    done
+    sleep 4
+    export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+    [ -n "$WAYLAND_DISPLAY" ] || WAYLAND_DISPLAY=$(cd "$rt" && ls -d wayland-[0-9] 2>/dev/null | head -n1)
+    export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}"
+    exec widgdows-shell-start
+) &
+if command -v start-hyprland >/dev/null 2>&1; then exec start-hyprland; else exec Hyprland; fi

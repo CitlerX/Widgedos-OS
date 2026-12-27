@@ -1,0 +1,2 @@
+# after an update (not the first install: the installer runs widgdows-apply itself, and the live USB has none)
+post_upgrade() { [ -x /usr/bin/widgdows-apply ] && /usr/bin/widgdows-apply || true; }

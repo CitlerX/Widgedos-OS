@@ -1,0 +1,29 @@
+#!/bin/sh
+# The Widgdows OS login screen (greetd runs this as the "greeter" user): the Quickshell greeter, full screen in cage.
+# If it doesn't come up within 30 s, or stops without starting a session, a plain text login (tuigreet) takes over,
+# so a broken login screen can never lock anyone out.
+rt="${XDG_RUNTIME_DIR:-/tmp}"
+rm -f "$rt/widgdows-greeter-up" "$rt/widgdows-greeter-launched"
+
+# the keyboard layout chosen at install (cage reads XKB_DEFAULT_LAYOUT), so the password types as on the desktop
+kb=$(localectl status 2>/dev/null | sed -n 's/.*X11 Layout: *//p' | head -n1)
+[ -n "$kb" ] || kb=$(sed -n 's/^KEYMAP=//p' /etc/vconsole.conf 2>/dev/null | cut -d- -f1)
+[ -n "$kb" ] && export XKB_DEFAULT_LAYOUT="$kb"
+# no 3D in many VMs: draw everything on the processor
+if systemd-detect-virt -q 2>/dev/null; then export WLR_RENDERER=pixman; fi
+export QT_QUICK_BACKEND=software QT_QPA_PLATFORM=wayland
+
+fallback() { exec tuigreet --time --remember --asterisks --cmd widgdows-session; }
+command -v cage >/dev/null && command -v qs >/dev/null || fallback
+
+cage -s -d -- qs -p /usr/share/widgdows/greeter >"$rt/widgdows-greeter.log" 2>&1 &
+pid=$!
+i=0
+while [ ! -f "$rt/widgdows-greeter-up" ]; do
+    kill -0 "$pid" 2>/dev/null || fallback
+    i=$((i + 1)); [ $i -ge 60 ] && { kill "$pid"; wait "$pid"; fallback; }
+    sleep 0.5
+done
+wait "$pid"
+[ -f "$rt/widgdows-greeter-launched" ] && exit 0
+fallback

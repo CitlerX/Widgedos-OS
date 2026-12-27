@@ -5,6 +5,7 @@ name: Build Widgdows OS ISO
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**']  # notes only: no ISO build
   workflow_dispatch:
     inputs:
       release:

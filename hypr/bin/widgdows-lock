@@ -1,0 +1,8 @@
+#!/bin/sh
+# Lock the screen. A user without a password (the live USB's liveuser) could never unlock again, so don't lock then.
+if [ "$USER" = liveuser ] || passwd -S "$USER" 2>/dev/null | grep -q '^[^ ]* NP '; then
+    notify-send -i system-lock-screen "Screen not locked" "This user has no password, so a locked screen could not be opened again."
+    exit 0
+fi
+pidof -q hyprlock && exit 0   # already locked
+exec hyprlock -c /usr/share/widgdows/hyprlock.conf

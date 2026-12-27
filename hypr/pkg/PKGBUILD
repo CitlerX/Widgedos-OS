@@ -1,0 +1,77 @@
+# Widgdows Shell: the Widgdows OS desktop for Hyprland (Quickshell), with its settings, wallpaper and font.
+# Built by build-hypr.sh from the files in ../ (the hypr folder).
+pkgname=widgdows-shell
+pkgver=2.0.${WIDGDOWS_BUILD:-0}   # the build number: every build is a newer version for pacman
+pkgrel=1
+install=widgdows-shell.install   # runs widgdows-apply after an update, so fixes to it reach installed systems
+pkgdesc="Widgdows OS desktop for Hyprland (Orchard): PulseBar, Pulse Island, Grove, Controls, desktop widgets, window animations, System Settings"
+arch=(any)
+url="https://github.com/CitlerX/Widgedos-OS"
+license=(MIT OFL-1.1 CC0-1.0)
+depends=(hyprland quickshell qt6-svg qt6-imageformats qt6-wayland hyprlock hyprpolkitagent
+         xdg-desktop-portal-hyprland xdg-desktop-portal-gtk kitty foot nautilus sushi ttf-nerd-fonts-symbols inter-font
+         noto-fonts noto-fonts-emoji brightnessctl playerctl networkmanager network-manager-applet bluez bluez-utils
+         blueman pipewire pipewire-pulse wireplumber pavucontrol nwg-look nwg-displays grim slurp wl-clipboard hyprsunset power-profiles-daemon pacman-contrib pciutils
+         libnotify flatpak adwaita-icon-theme adwaita-icon-theme-legacy gsettings-desktop-schemas fakeroot gnome-keyring zram-generator hypridle gnome-themes-extra sound-theme-freedesktop glib2 qt6-declarative curl git make gcc pkgconf nodejs wl-clipboard zenity
+         greetd cage greetd-tuigreet widgdows-themes)
+
+optdepends=('widgdows-hyprbars: title bars with traffic lights on every window'
+            'linux-wallpaperengine: Wallpaper Engine wallpapers from Steam' 'steam: games, and Wallpaper Engine wallpapers')
+
+package() {
+  local h="$startdir/.."
+  install -d "$pkgdir/usr/share/widgdows"
+  cp -r "$h/shell" "$pkgdir/usr/share/widgdows/shell"
+  # the login screen (greetd + cage + a Quickshell greeter; widgdows-apply switches to it)
+  cp -r "$h/greeter" "$pkgdir/usr/share/widgdows/greeter"
+  printf '[terminal]\nvt = 1\n\n[default_session]\ncommand = "widgdows-greeter"\nuser = "greeter"\n' | install -Dm644 /dev/stdin "$pkgdir/usr/share/widgdows/greetd.toml"
+  install -Dm644 "$h/hyprland.lua" "$h/hyprlock.conf" "$h/hypridle.conf" "$h/archinstall.json" "$h/os-release" -t "$pkgdir/usr/share/widgdows/"
+  install -Dm644 "$h"/wallpapers/*.png -t "$pkgdir/usr/share/widgdows/wallpapers/"
+  install -Dm644 "$h"/wallpapers/*.png -t "$pkgdir/usr/share/backgrounds/widgdows/"
+  # Orchard photo wallpapers (CC0, from budgie-backgrounds)
+  if compgen -G "$h/wallpapers/photos/*.jp*g" >/dev/null || compgen -G "$h/wallpapers/photos/*.png" >/dev/null; then
+    install -d "$pkgdir/usr/share/widgdows/wallpapers/photos"
+    find "$h/wallpapers/photos" -maxdepth 1 \( -name '*.jpg' -o -name '*.png' \) -exec install -m644 -t "$pkgdir/usr/share/widgdows/wallpapers/photos/" {} +
+    [ -f "$h/wallpapers/photos/LICENSE" ] && install -Dm644 "$h/wallpapers/photos/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/photos-LICENSE"
+  fi
+  # live data for the app widgets: the Widgdows app's own feeds.js, run by Node
+  install -Dm644 "$h"/feeds/feeds.js "$h"/feeds/widgdows-feeds.js -t "$pkgdir/usr/share/widgdows/feeds/"
+  install -Dm644 "$h/fonts/Doto.ttf" "$pkgdir/usr/share/fonts/widgdows/Doto.ttf"
+  install -Dm644 "$h/fonts/Doto-OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/Doto-OFL.txt"
+  install -Dm755 "$h"/bin/widgdows-session "$h"/bin/widgdows-apply "$h"/bin/widgdows-titlebars-build "$h"/bin/widgdows-shell-start "$h"/bin/widgdows-lock "$h"/bin/widgdows-glass "$h"/bin/widgdows-greeter -t "$pkgdir/usr/bin/"
+  install -Dm644 "$h/hyprbars/snap.patch" "$pkgdir/usr/share/widgdows/hyprbars-snap.patch"   # edge tiling, for widgdows-titlebars-build
+  install -Dm644 "$h/skel/.config/hypr/hyprland.lua" "$pkgdir/etc/skel/.config/hypr/hyprland.lua"
+  # apps draw no minimize/maximize/close buttons of their own: the traffic lights on every window do that
+  # (GTK 3 and 4 read this key on Wayland)
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/glib-2.0/schemas/90_widgdows.gschema.override" <<'GS'
+[org.gnome.desktop.wm.preferences]
+button-layout=':'
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
+GS
+  # compressed swap in RAM: without swap, Steam's first update filled all memory and froze the system
+  printf '[zram0]\nzram-size = ram\ncompression-algorithm = zstd\nswap-priority = 100\n' | install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/zram-generator.conf"
+  printf 'vm.swappiness = 150\nvm.page-cluster = 0\n' | install -Dm644 /dev/stdin "$pkgdir/usr/lib/sysctl.d/99-widgdows-zram.conf"
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/wayland-sessions/widgdows.desktop" <<DESK
+[Desktop Entry]
+Name=Widgdows OS
+Comment=Hyprland with the Widgdows desktop
+Exec=widgdows-session
+Type=Application
+DESK
+  # the login screen lists only this session (widgdows-apply points ly here): it preselected plain "Hyprland"
+  # before, which skips widgdows-session (and its backup shell start)
+  install -d "$pkgdir/usr/share/widgdows/wayland-sessions"
+  ln -s /usr/share/wayland-sessions/widgdows.desktop "$pkgdir/usr/share/widgdows/wayland-sessions/widgdows.desktop"
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/widgdows-store.desktop" <<DESK
+[Desktop Entry]
+Type=Application
+Name=Widgdows Store
+Comment=Find and install apps and games
+Exec=qs -p /usr/share/widgdows/shell ipc call store open
+Icon=system-software-install
+Categories=System;PackageManager;
+DESK
+}

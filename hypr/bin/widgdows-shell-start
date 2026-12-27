@@ -1,0 +1,41 @@
+#!/bin/sh
+# Starts the Widgdows Shell (Quickshell) and keeps it running.
+# - its output goes to ~/.cache/widgdows/shell.log
+# - if it stops right after starting (seen in virtual machines, where the 3D driver can't serve Qt), it is started
+#   again with software rendering
+# - if that fails too, a terminal opens with the end of the log, so the desktop is never just an empty grey screen
+# only one copy (it is started both by Hyprland and by widgdows-session)
+lock="${XDG_RUNTIME_DIR:-/tmp}/widgdows-shell.lock"
+# (waits up to a minute: right after a logout the old session's copy can still hold the lock, and giving up
+#  then left the new session with no shell at all)
+exec 9>"$lock"; flock -w 60 9 || exit 0
+# in a virtual machine the 3D driver can't serve Qt: draw with the processor
+systemd-detect-virt --quiet --vm 2>/dev/null && export LIBGL_ALWAYS_SOFTWARE=1
+dir="${XDG_CACHE_HOME:-$HOME/.cache}/widgdows"; mkdir -p "$dir"; log="$dir/shell.log"
+: > "$log"
+printf 'widgdows-shell-start: pid %s, started by %s, WAYLAND_DISPLAY=%s\n' "$$" "$(cat /proc/$PPID/comm 2>/dev/null)" "$WAYLAND_DISPLAY" >> "$log"
+fails=0
+# our own Hyprland is still running (a new session's Hyprland must not count, or the old copy kept restarting the
+# shell for a session that had ended): its process id is in its instance's hyprland.lock.
+# hyprctl's exit code can't be trusted for this.
+hpid=$(head -n1 "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.lock" 2>/dev/null)
+alive() {
+    if [ -n "$hpid" ]; then kill -0 "$hpid" 2>/dev/null
+    else pgrep -u "$(id -u)" -x Hyprland >/dev/null 2>&1; fi
+}
+while alive; do
+    printf '\n=== %s Widgdows Shell start (LIBGL_ALWAYS_SOFTWARE=%s) ===\n' "$(date '+%F %T')" "${LIBGL_ALWAYS_SOFTWARE:-0}" >> "$log"
+    t0=$(date +%s)
+    qs -p /usr/share/widgdows/shell >> "$log" 2>&1
+    alive || exit 0                                    # the session ended
+    if [ $(( $(date +%s) - t0 )) -gt 30 ]; then fails=0; continue; fi   # ran a while: just start it again
+    fails=$((fails + 1))
+    case $fails in
+        1) export LIBGL_ALWAYS_SOFTWARE=1 ;;             # second try: software rendering
+        2) export QT_QUICK_BACKEND=software ;;           # third try: Qt's own software renderer (fewer effects)
+        *) hyprctl notify 3 30000 0 "Widgdows Shell could not start. The log is open in a terminal." >/dev/null 2>&1
+           foot --app-id widgdows-welcome --title "Widgdows Shell log" \
+               sh -c "echo 'Widgdows Shell could not start. The end of $log:'; echo; tail -n 60 '$log'; echo; echo 'Press Enter to close.'; read x" &
+           exit 1 ;;
+    esac
+done

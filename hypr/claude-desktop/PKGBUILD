@@ -1,0 +1,23 @@
+# Claude, the desktop app: Anthropic's official Linux build (a .deb for Debian/Ubuntu), repackaged for Arch.
+# build-hypr.sh reads the newest version from Anthropic's apt repository and passes it in CLAUDE_VER / CLAUDE_DEB.
+pkgname=claude-desktop
+pkgver=${CLAUDE_VER:-0}
+pkgver=${pkgver//-/_}
+pkgrel=1
+pkgdesc="Claude desktop app (Anthropic's official Linux build)"
+arch=(x86_64)
+url="https://claude.ai/download"
+license=(LicenseRef-Anthropic)
+depends=(gtk3 nss alsa-lib libsecret libxss libnotify xdg-utils at-spi2-core libdrm mesa gnome-keyring)
+options=(!strip !debug)
+source=("claude-desktop.deb::https://downloads.claude.ai/claude-desktop/apt/stable/${CLAUDE_DEB}")
+sha256sums=(SKIP)   # the version is picked at build time; the file comes from Anthropic over HTTPS
+noextract=(claude-desktop.deb)
+
+package() {
+  cd "$srcdir"
+  bsdtar -xf claude-desktop.deb
+  bsdtar -xf data.tar.* -C "$pkgdir"
+  # the .deb's own apt-repository setup is for Debian; Arch updates come with a new Widgdows OS build
+  rm -rf "$pkgdir/etc/apt" "$pkgdir/etc/cron.daily"
+}
